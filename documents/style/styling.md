@@ -7,3 +7,7 @@
 <img src="https://i.imgur.com/WNTMtaO.png" width="64" height="64">
 <img src="https://i.imgur.com/WNTMtaO.png" width="32" height="32">
 <img src="https://i.imgur.com/WNTMtaO.png" width="16" height="16">
+
+# Logo font
+![alt text](https://i.imgur.com/1RLb2Kt.png "GEARGUARD") 
+Montserrat semi-bold + bold https://fonts.google.com/specimen/Montserrat

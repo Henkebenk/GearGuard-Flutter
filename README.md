@@ -1,8 +1,8 @@
-![alt text](https://i.imgur.com/1RLb2Kt.png "GEARGUARD") 
+![alt text](https://i.imgur.com/1RLb2Kt.png "GearGuard") 
 ## Description
-GEARGUARD is an app designed to help cyclists manage their bikes and stay ahead of maintenance tasks. The core functionality revolves around keeping track of bike components, scheduling maintenance and offering ste-by-step guidance for DIY repairs. Users can register their bikes, receive notifications for regular upkeep, and follow step-by-step maintenance guides to ensure their bikes remain in good condition.
+GearGuard is an app designed to help cyclists manage their bikes and stay ahead of maintenance tasks. The core functionality revolves around keeping track of bike components, scheduling maintenance and offering step-by-step guidance for DIY repairs. Users can register their bikes, receive notifications for regular upkeep, and follow step-by-step maintenance guides to ensure their bikes remain in good condition.
 
-For example, Steve, a mountainbiker, registers his bike into GEARGUARD and links components like tires, brakes and the chain. The app then keeps track of his riding distance through third party health applications, and sends reminders when it's time to replace parts or perform maintenance.
+For example, Steve, a mountainbiker, registers his bike into GearGuard and links components like tires, brakes and the chain. The app then keeps track of his riding distance through third party health applications, and sends reminders when it's time to replace parts or perform maintenance.
 
 Alex on the other hand, is a novice rider and just got a flat tire. She uses the apps step-by-step guide to perform her first tire-change. After a suprisingly easy procedure, she posts about it in the community forum to get advice for any future repairs.
 
