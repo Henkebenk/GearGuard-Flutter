@@ -27,4 +27,5 @@ In both cases the user has the final decision in what the components service int
 ### Tracking bike usage
 Bike usage will increase the dinstance traveled, for each component registered for the specific bike, in kilometers. Bike usage can either be increased by the user manually or automatically if the user has connected a third-party health app like strava, that can keep track of gear usage based on ride sessions.
 
-
+## User interface
+![alt text](https://i.imgur.com/5mX4Ctd.png "GearGuard") 
