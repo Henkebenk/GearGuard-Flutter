@@ -1,6 +1,6 @@
 ![alt text](https://i.imgur.com/CFcqJ1b.png "GearGuard") 
 # Competitor analysis
-GearGuard is an app designed to help cyclists manage their bikes and stay ahead of maintenance tasks. The core functionality revolves around keeping track of bike components, scheduling maintenance and offering step-by-step guidance for DIY repairs. Users can register their bikes, receive notifications for regular upkeep, and follow step-by-step maintenance guides to ensure their bikes remain in good condition. (from [readme](../README.md))
+GearGuard is an app designed to help cyclists manage their bikes and stay ahead of maintenance tasks. The core functionality revolves around keeping track of bike components, scheduling maintenance and offering step-by-step guidance for DIY repairs. Users can register their bikes, receive notifications for regular upkeep, and follow step-by-step maintenance guides to ensure their bikes remain in good condition. (from [application description](./application_description.md))
 
 This competitor analysis is done to better understand what the market offers and how GearGuard can position itself on it.
 
