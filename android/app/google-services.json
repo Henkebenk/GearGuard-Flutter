@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "684200024420",
+    "project_id": "gearguard-cb08b",
+    "storage_bucket": "gearguard-cb08b.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:684200024420:android:52b2f3c48b046751df8271",
+        "android_client_info": {
+          "package_name": "com.example.gearguard"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBHNynYoE_yhnbiqpotYJeDW9G3oE8NI2w"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
