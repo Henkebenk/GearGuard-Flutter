@@ -9,7 +9,7 @@ class SettingsScreen extends StatefulWidget {
 }
 
 class _SettingsScreenState extends State<SettingsScreen> {
-  bool dark_mode = true;
+  bool darkMode = true;
 
   @override
   Widget build(BuildContext context) {
@@ -28,12 +28,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ListTile(
               title: const Text("Dark mode"),
               trailing: Switch(
-                value: dark_mode,
+                value: darkMode,
                 // activeColor: Colors.red,
                 onChanged: (bool value) {
                   // This is called when the user toggles the switch.
                   setState(() {
-                    dark_mode = value;
+                    darkMode = value;
                   });
                 },
               ),

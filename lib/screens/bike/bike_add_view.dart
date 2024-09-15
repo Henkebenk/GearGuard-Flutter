@@ -1,30 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:gearguard/view_model/bike_view_model.dart';
 import 'package:go_router/go_router.dart';
-import 'package:image_picker/image_picker.dart';
-import 'dart:io';
+import 'package:provider/provider.dart';
 
-class BikeAddView extends StatefulWidget {
+class BikeAddView extends StatelessWidget {
   const BikeAddView({super.key});
 
   @override
-  State<BikeAddView> createState() => _BikeAddViewState();
-}
-
-class _BikeAddViewState extends State<BikeAddView> {
-  XFile? _pickedImage;
-
-  Future<void> pickImage() async {
-    final imagePicker = ImagePicker();
-    final pickedFile = await imagePicker.pickImage(source: ImageSource.gallery);
-    if (pickedFile != null) {
-      setState(() {
-        _pickedImage = pickedFile;
-      });
-    }
-  }
-
-  @override
   Widget build(BuildContext context) {
+    final viewModel = Provider.of<BikeViewModel>(context);
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('Add bike'),
@@ -36,20 +21,20 @@ class _BikeAddViewState extends State<BikeAddView> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          if (_pickedImage != null)
+          if (viewModel.imageFile != null)
             Container(
               height: 200,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(24),
                 image: DecorationImage(
-                  image: FileImage(File(_pickedImage!.path)),
+                  image: FileImage(viewModel.imageFile!),
                   fit: BoxFit.cover,
                 ),
               ),
             ),
           const SizedBox(height: 16),
           ElevatedButton(
-            onPressed: pickImage,
+            onPressed: viewModel.pickImage,
             child: const Text('Pick Image'),
           ),
           TextFormField(
@@ -57,12 +42,14 @@ class _BikeAddViewState extends State<BikeAddView> {
               border: UnderlineInputBorder(),
               labelText: 'Brand',
             ),
+            onChanged: (value) => viewModel.updateCurrentBike(brand: value),
           ),
           TextFormField(
             decoration: const InputDecoration(
               border: UnderlineInputBorder(),
               labelText: 'Model',
             ),
+            onChanged: (value) => viewModel.updateCurrentBike(model: value),
           ),
           TextFormField(
             keyboardType: TextInputType.number,
@@ -70,11 +57,16 @@ class _BikeAddViewState extends State<BikeAddView> {
               border: UnderlineInputBorder(),
               labelText: 'Mileage in km',
             ),
+            // TODO: Validate input
+            onChanged: (value) => viewModel.updateCurrentBike(mileage: int.tryParse(value)),
           ),
           const SizedBox(height: 16),
           ElevatedButton(
-            onPressed: () => context.pop(),
-            child: const Text('Done'),
+            onPressed: () async {
+              await viewModel.saveBike();
+              // context.pop;
+            },
+            child: const Text('Save Bike'),
           ),
         ],
       ),

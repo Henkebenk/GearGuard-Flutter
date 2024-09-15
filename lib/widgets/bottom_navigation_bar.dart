@@ -19,19 +19,14 @@ class _BottomNavigationBarScaffoldState
     switch (index) {
       case 0:
         context.go('/');
-        break;
       case 1:
         context.go('/forum');
-        break;
       case 2:
         context.go('/guide');
-        break;
       case 3:
         context.go('/profile');
-        break;
       default:
         context.go('/');
-        break;
     }
     setState(() {
       currentIndex = index;
