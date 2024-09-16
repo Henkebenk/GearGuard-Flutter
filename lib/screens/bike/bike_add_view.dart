@@ -55,6 +55,22 @@ class BikeAddView extends StatelessWidget {
             keyboardType: TextInputType.number,
             decoration: const InputDecoration(
               border: UnderlineInputBorder(),
+              labelText: 'year model',
+            ),
+            // TODO: Validate input
+            onChanged: (value) => viewModel.updateCurrentBike(year: int.tryParse(value)),
+          ),
+          TextFormField(
+            decoration: const InputDecoration(
+              border: UnderlineInputBorder(),
+              labelText: 'Bike type',
+            ),
+            onChanged: (value) => viewModel.updateCurrentBike(type: value),
+          ),
+          TextFormField(
+            keyboardType: TextInputType.number,
+            decoration: const InputDecoration(
+              border: UnderlineInputBorder(),
               labelText: 'Mileage in km',
             ),
             // TODO: Validate input

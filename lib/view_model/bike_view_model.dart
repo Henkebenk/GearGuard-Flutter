@@ -3,9 +3,12 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import 'auth_view_model.dart';
 import '../model/bike_model.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 class BikeViewModel extends ChangeNotifier {
+  final FirebaseAuth _auth = FirebaseAuth.instance;
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
   final FirebaseStorage _storage = FirebaseStorage.instance;
 
@@ -18,13 +21,16 @@ class BikeViewModel extends ChangeNotifier {
   File? _imageFile;
   File? get imageFile => _imageFile;
 
-  Future<void> fetchBikes() async {
+  Future<void> fetchUserBikes() async {
     try {
-      final snapshot = await _firestore.collection('bikes').get();
-      _bikes = snapshot.docs.map((doc) => Bike.fromMap(doc.data())).toList();
+      await _firestore.collection('bikes').where('userId', isEqualTo: _auth.currentUser!.uid).get().then(
+        (querySnapshot) {
+          _bikes = querySnapshot.docs.map((doc) => Bike.fromMap(doc.data())).toList();
+        },
+      );
       notifyListeners();
-    } catch (e) {
-      print('Error fetching bikes: $e');
+    }catch (e) {
+      print('Error fetching user bikes: $e');
     }
   }
 
@@ -56,14 +62,19 @@ class BikeViewModel extends ChangeNotifier {
       }
 
       final newBike = Bike(
+        userId: _auth.currentUser!.uid,
         brand: _currentBike!.brand,
         model: _currentBike!.model,
+        year: _currentBike!.year,
+        type: _currentBike!.type,
         mileage: _currentBike!.mileage,
         imageUrl: imageUrl ?? _currentBike!.imageUrl,
+        createdAt: DateTime.now(),
+        lastUpdate: DateTime.now(),
       );
 
       // Add new bike to Firestore
-      await _firestore.collection('bikes').add(newBike.toMap());
+      await _firestore.collection('bikes').doc().set(newBike.toMap());
 
       // Update local list
       _bikes.add(newBike);
@@ -75,15 +86,29 @@ class BikeViewModel extends ChangeNotifier {
     }
   }
 
-  void updateCurrentBike({String? brand, String? model, int? mileage}) {
+  void updateCurrentBike({String? brand, String? model, int? year, String? type, int? mileage}) {
     if (_currentBike == null) {
-      _currentBike = Bike(brand: brand ?? 'Unknown', model: model ?? 'Unknown', mileage: mileage ?? 0);
+      _currentBike = Bike(
+        userId: _auth.currentUser!.uid,
+        brand: brand ?? 'Unknown', 
+        model: model ?? 'Unknown', 
+        year: year ?? 0, 
+        type: type ?? 'Unknown', 
+        mileage: mileage ?? 0,
+        createdAt: _currentBike?.createdAt ?? DateTime.now(),
+        lastUpdate: DateTime.now()
+        );
     } else {
       _currentBike = Bike(
+        userId: _currentBike!.userId,
         brand: brand ?? _currentBike!.brand,
         model: model ?? _currentBike!.model,
+        year: year ?? _currentBike!.year, 
+        type: type ?? _currentBike!.type, 
         mileage: mileage ?? _currentBike!.mileage,
         imageUrl: _currentBike!.imageUrl,
+        createdAt: _currentBike!.createdAt,
+        lastUpdate: DateTime.now()
       );
     }
     notifyListeners();

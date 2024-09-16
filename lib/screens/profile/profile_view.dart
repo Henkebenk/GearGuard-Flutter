@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:gearguard/view_model/auth_view_model.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import '../../view_model/bike_view_model.dart';
@@ -9,6 +10,7 @@ class ProfileScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bikeViewModel = Provider.of<BikeViewModel>(context);
+    final authViewModel = Provider.of<AuthViewModel>(context);
 
     return Scaffold(
       appBar: AppBar(
@@ -19,6 +21,15 @@ class ProfileScreen extends StatelessWidget {
             onPressed: () {
               context.go('/profile/settings');
             },
+          ),
+          IconButton(
+            icon: authViewModel.currentUser!.imageUrl != null
+                ? ClipRRect(
+                    borderRadius: BorderRadius.circular(36),
+                    child: Image.network(authViewModel.currentUser!.imageUrl!,
+                        fit: BoxFit.cover, width: 36, height: 36))
+                : Icon(Icons.person),
+            onPressed: () => {authViewModel.signOut(), context.go('/welcome')},
           ),
           SizedBox(
             width: 8,
@@ -68,8 +79,7 @@ class ProfileScreen extends StatelessWidget {
                                       borderRadius: BorderRadius.circular(24),
                                       image: DecorationImage(
                                         image: NetworkImage(bikeViewModel
-                                            .bikes[index]
-                                            .imageUrl!), // Use NetworkImage instead of Image.network
+                                            .bikes[index].imageUrl!),
                                         fit: BoxFit.cover,
                                       ),
                                     ),
@@ -95,43 +105,19 @@ class ProfileScreen extends StatelessWidget {
                   );
                 },
               ),
-              ElevatedButton(
-                  onPressed: bikeViewModel.fetchBikes,
-                  child: Text("Fetch bikes"))
+              SizedBox(
+                height: 64,
+              ),
+              Center(
+                child: ElevatedButton(
+                  onPressed: bikeViewModel.fetchUserBikes,
+                  child: Text("Fetch user bikes"),
+                ),
+              ),
             ],
           ),
         ),
       ),
-
-      // GridView.count(
-      //   mainAxisSpacing: 16,
-      //   crossAxisSpacing: 16,
-      //   crossAxisCount: 2,
-      //   children: [
-      //     for (var bike in bikeViewModel.bikes) BikeCard(bike),
-      //     GestureDetector(
-      //       onTap: () {
-      //         bikeViewModel.addBike("Occano", "h5", 500, "occanoh5");
-      //       },
-      //       child: const Card(
-      //         elevation: 4,
-      //         child: Center(
-      //           child: Icon(Icons.add),
-      //         ),
-      //       ),
-      //     )
-      //   ],
-      //       // ),
-      //     ),
-      //   ),
-      // ),
-
-      // Center(
-      //   child: Column(
-      //     children: [
-      //       for (var bike in bikeViewModel.bikes) Text(bike.brand),
-      //     ],
-      //   ),
     );
   }
 }
