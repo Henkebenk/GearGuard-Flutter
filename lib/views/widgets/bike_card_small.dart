@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:gearguard/features/bike_management/models/bike_model.dart';
+import 'package:gearguard/models/bike_model.dart';
 
 class BikeCardSmall extends StatelessWidget {
   const BikeCardSmall({

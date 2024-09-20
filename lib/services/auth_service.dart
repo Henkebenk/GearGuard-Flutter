@@ -1,8 +1,12 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:flutter_facebook_auth/flutter_facebook_auth.dart';
-import 'package:gearguard/features/authentication/models/user_model.dart';
+import 'package:gearguard/models/user_model.dart';
+import 'package:image_cropper/image_cropper.dart';
+import 'package:image_picker/image_picker.dart';
 
 class AuthService extends ChangeNotifier {
   final FirebaseAuth _auth = FirebaseAuth.instance;
@@ -20,20 +24,14 @@ class AuthService extends ChangeNotifier {
   UserModel? get currentUser => _userModel;
 
   void _updateUserModel(User? user) {
-    _userModel = user != null ? UserModel.fromFirebaseUser(user) : null;
-  }
-
-  Future<void> refreshUserData() async {
-    User? freshUser = _auth.currentUser;
-    if (freshUser != null) {
-      await freshUser.reload();
-      freshUser = _auth.currentUser; // Get the updated user
-      _updateUserModel(freshUser);
-      notifyListeners();
+    if (user != null) {
+      _userModel = UserModel.fromFirebaseUser(user);
+    } else {
+      _userModel = null;
     }
   }
 
-  Future<UserModel?> signIn(String email, String password) async {
+  Future<UserModel?> signInWithEmail(String email, String password) async {
     try {
       UserCredential result = await _auth.signInWithEmailAndPassword(
         email: email,
@@ -50,12 +48,10 @@ class AuthService extends ChangeNotifier {
 
   Future<UserModel?> signInWithGoogle() async {
     try {
-      // Trigger the authentication flow
       final GoogleSignInAccount? googleUser = await GoogleSignIn().signIn();
-      // Obtain the auth details from the request
       final GoogleSignInAuthentication? googleAuth =
           await googleUser?.authentication;
-      // Create a new credential
+
       final credential = GoogleAuthProvider.credential(
         accessToken: googleAuth?.accessToken,
         idToken: googleAuth?.idToken,
@@ -95,7 +91,8 @@ class AuthService extends ChangeNotifier {
     }
   }
 
-  Future<UserModel?> register(
+  // Register user with email
+  Future<UserModel?> registerWithEmail(
       String email, String password, String displayName) async {
     try {
       UserCredential result = await _auth.createUserWithEmailAndPassword(
@@ -114,26 +111,96 @@ class AuthService extends ChangeNotifier {
     }
   }
 
-  Future<void> updateUserPhoto(String url) async {
-  try {
-    User? user = _auth.currentUser;
-    if (user != null) {
-      await user.updatePhotoURL(url);
-      await user.reload();
-      
-      _updateUserModel(_auth.currentUser);
-      
-      notifyListeners();
-      print("User photo URL updated successfully");
-    } else {
-      print("No user is currently signed in");
-    }
-  } catch (e) {
-    print("Error updating user photo: $e");
-    rethrow;
-  }
-}
+  // Update Profile picture
+  Future<void> updateUserPhoto(BuildContext context) async {
+    final ImagePicker picker = ImagePicker();
+    final XFile? image = await picker.pickImage(source: ImageSource.gallery);
+    if (image == null) return;
 
+    try {
+      final croppedImage = await ImageCropper().cropImage(
+        sourcePath: image.path,
+        aspectRatio: CropAspectRatio(ratioX: 1, ratioY: 1),
+        compressQuality: 50,
+        uiSettings: [
+          AndroidUiSettings(
+            toolbarTitle: "Crop image",
+            toolbarColor: Theme.of(context).colorScheme.surface,
+            toolbarWidgetColor: Theme.of(context).colorScheme.onSurface,
+            activeControlsWidgetColor: Theme.of(context).colorScheme.primary,
+            backgroundColor: Theme.of(context).colorScheme.surface,
+            hideBottomControls: true,
+
+            aspectRatioPresets: [
+              CropAspectRatioPreset.square,
+            ],
+          ),
+        ],
+      );
+      User? user = _auth.currentUser;
+
+      if (user != null && croppedImage != null) {
+        //Upload sent in image
+        final userId = user.uid;
+        final storage = FirebaseStorage.instance;
+        final storageRef = storage.ref().child('user_images').child(userId);
+        final imageRef = storageRef.child(userId);
+        final imageBytes = await croppedImage.readAsBytes();
+        await imageRef.putData(imageBytes);
+
+        // Get url of uploaded image and update user photoUrl
+        String url = await imageRef.getDownloadURL();
+        await user.updatePhotoURL(url);
+
+        // Reload firebaseUser object and update local model
+        await user.reload();
+        _updateUserModel(_auth.currentUser);
+      } else {
+        print("No user is currently signed in");
+      }
+    } catch (e) {
+      print("Error updating user photo: $e");
+      rethrow;
+    }
+  }
+
+  Future<void> updatePassword(
+      String currentPassword, String newPassword) async {
+    try {
+      final user = FirebaseAuth.instance.currentUser;
+      final cred = EmailAuthProvider.credential(
+          email: user!.email!, password: currentPassword);
+
+      user.reauthenticateWithCredential(cred).then((value) {
+        user.updatePassword(newPassword).then((_) {
+          print("Succesfully changed password");
+        }).catchError((error) {
+          print("Error while changing password: $error");
+        });
+      }).catchError((error) {
+        print("Error while changing password: $error");
+      });
+
+      if (user != null) {
+        await user.updatePassword(newPassword);
+      } else {
+        print("No user is currently signed in");
+      }
+    } catch (e) {
+      print("Error when updating user password");
+      rethrow;
+    }
+  }
+
+  Future<void> forgotPassword(String email) async {
+    try {
+      await FirebaseAuth.instance.sendPasswordResetEmail(email: email);
+    } catch (error) {
+      print(error);
+    }
+  }
+
+  // Sign out current user from facebook, google or email
   Future<void> signOut() async {
     final AccessToken? facebookAccessToken =
         await FacebookAuth.instance.accessToken;

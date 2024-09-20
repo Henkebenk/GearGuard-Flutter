@@ -1,13 +1,14 @@
 // main.dart
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
-import 'package:gearguard/routes/app_router.dart';
+import 'package:gearguard/routing/app_router.dart';
 import 'firebase_options.dart';
 import 'package:provider/provider.dart';
 import 'services/auth_service.dart';
-import 'features/bike_management/view_models/bike_view_model.dart';
+import 'view_models/bike_view_model.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:gearguard/services/firebase_service.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -21,13 +22,9 @@ void main() async {
 
   runApp(
     MultiProvider(
-       providers: [
+      providers: [
         ChangeNotifierProvider(create: (context) => AuthService()),
-        Provider<FirebaseService>(create: (context) => FirebaseService()),
-        ChangeNotifierProxyProvider<AuthService, BikeViewModel>(
-          create: (context) => BikeViewModel(null),
-          update: (context, auth, previous) => BikeViewModel(auth.currentUser?.uid),
-        ),
+        ChangeNotifierProvider(create: (context) => BikeViewModel()),
       ],
       child: MyApp(),
     ),
@@ -42,6 +39,16 @@ class MyApp extends StatelessWidget {
     return MaterialApp.router(
       routerConfig: AppRouter.router,
       title: 'GearGuard',
+      localizationsDelegates: [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      supportedLocales: [
+        Locale('en'), // English
+        Locale('sv'), // Swedish
+      ],
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(

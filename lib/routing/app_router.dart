@@ -1,16 +1,17 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:gearguard/features/authentication/views/profile_edit_page.dart';
-import 'package:gearguard/features/authentication/views/profile_settings_page.dart';
-import 'package:gearguard/features/bike_management/views/home_page.dart';
-import 'package:gearguard/features/forum/views/forum_page.dart';
-import 'package:gearguard/features/guide/views/guide_page.dart';
+import 'package:gearguard/views/screens/forgot_password_page.dart';
+import 'package:gearguard/views/screens/profile_edit_page.dart';
+import 'package:gearguard/views/screens/profile_settings_page.dart';
+import 'package:gearguard/views/screens/home_page.dart';
+import 'package:gearguard/views/screens/forum_page.dart';
+import 'package:gearguard/views/screens/guide_page.dart';
 import 'package:go_router/go_router.dart';
-import '../features/authentication/views/login_page.dart';
-import '../features/authentication/views/register_page.dart';
-import '../features/authentication/views/profile_page.dart';
-import '../features/authentication/views/change_password_page.dart';
-import '../core/widgets/bottom_navigation_bar.dart';
+import '../views/screens/login_page.dart';
+import '../views/screens/register_page.dart';
+import '../views/screens/profile_page.dart';
+import '../views/screens/change_password_page.dart';
+import '../views/widgets/bottom_navigation_bar.dart';
 
 final _rootNavigatorKey = GlobalKey<NavigatorState>();
 final _homeTabNavigatorKey = GlobalKey<NavigatorState>();
@@ -27,6 +28,7 @@ const profileSettingsPath = '/settings';
 const profileEditPath = '/edit';
 const loginPath = '/';
 const registerPath = '/register';
+const forgotPasswordPath = '/forgot-password';
 
 class AppRouter {
   static final GoRouter router = GoRouter(
@@ -43,6 +45,12 @@ class AppRouter {
         path: registerPath,
         pageBuilder: (context, state) => NoTransitionPage(
           child: const RegisterPage(),
+        ),
+      ),
+      GoRoute(
+        path: forgotPasswordPath,
+        pageBuilder: (context, state) => NoTransitionPage(
+          child: const ForgotPasswordPage(),
         ),
       ),
       // StatefulShellRoute for tabs (home and profile)
@@ -149,7 +157,9 @@ class AppRouter {
       final bool loggedIn = FirebaseAuth.instance.currentUser != null;
       final bool loggingIn = state.matchedLocation == loginPath;
       final bool registering = state.matchedLocation == registerPath;
+      final bool forgotPassword = state.matchedLocation == forgotPasswordPath;
       if (!loggedIn && registering) return registerPath;
+      if (!loggedIn && forgotPassword) return forgotPasswordPath;
       if (!loggedIn) return loginPath;
       if (loggingIn) return homePath;
 

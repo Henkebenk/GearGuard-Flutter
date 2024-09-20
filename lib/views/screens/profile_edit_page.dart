@@ -3,7 +3,6 @@ import 'package:gearguard/services/auth_service.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:gearguard/services/firebase_service.dart';
 
 class ProfileEditPage extends StatefulWidget {
   const ProfileEditPage({super.key});
@@ -16,29 +15,11 @@ class _ProfileEditPageState extends State<ProfileEditPage> {
   bool _isLoading = false;
 
   void onProfileTapped() async {
-    final ImagePicker picker = ImagePicker();
-    final XFile? image = await picker.pickImage(source: ImageSource.gallery);
-    if (image == null) return;
-
     setState(() => _isLoading = true);
 
     try {
-      final firebaseService =
-          Provider.of<FirebaseService>(context, listen: false);
       final authService = Provider.of<AuthService>(context, listen: false);
-
-      final imageUrl = await firebaseService.uploadImage(image);
-      if (imageUrl != null) {
-        await authService.updateUserPhoto(imageUrl);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Profile picture updated successfully'),
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
-      } else {
-        throw Exception('Failed to upload image');
-      }
+      await authService.updateUserPhoto(context);
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -84,12 +65,12 @@ class _ProfileEditPageState extends State<ProfileEditPage> {
                             children: [
                               (user.photoURL != null)
                                   ? CircleAvatar(
-                                      radius: 32,
+                                      radius: 64,
                                       backgroundImage:
                                           NetworkImage(user.photoURL!),
                                     )
                                   : CircleAvatar(
-                                      radius: 32,
+                                      radius: 64,
                                       child:
                                           Text(user.displayName?[0] ?? 'N/A'),
                                     ),
@@ -97,12 +78,23 @@ class _ProfileEditPageState extends State<ProfileEditPage> {
                             ],
                           ),
                         ),
-                        SizedBox(height: 16),
+                        SizedBox(height: 32),
                         TextFormField(
-                          decoration: InputDecoration(
+                          decoration: const InputDecoration(
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.all(
+                                Radius.circular(24),
+                              ),
+                            ),
                             labelText: 'Display name',
-                            hintText: (user.displayName != null) ? user.displayName : 'N/A',
+                            prefixIcon: Icon(Icons.person),
                           ),
+                          // decoration: InputDecoration(
+                          //   labelText: 'Display name',
+                          //   hintText: (user.displayName != null)
+                          //       ? user.displayName
+                          //       : 'N/A',
+                          // ),
                         ),
                       ],
                     ),

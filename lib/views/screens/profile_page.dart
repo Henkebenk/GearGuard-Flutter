@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:gearguard/features/bike_management/view_models/bike_view_model.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:gearguard/services/auth_service.dart';
@@ -62,24 +61,6 @@ class ProfilePage extends StatelessWidget {
                               user.displayName ?? 'N/A',
                               style: TextStyle(fontSize: 16),
                             ),
-                            Consumer<BikeViewModel>(
-                              builder: (context, bikeViewModel, child) {
-                                final bikes = bikeViewModel.bikes;
-                                return Column(
-                                  children: [
-                                    for (var bike in bikes)
-                                      Card(child: Text(bike.brand)),
-                                  ],
-                                );
-                              },
-                            ),
-                            Card(
-                              elevation: 4,
-                              child: Padding(
-                                padding: const EdgeInsets.all(8.0),
-                                child: Text("Bikes will go here"),
-                              ),
-                            )
                           ],
                         ),
                       ),
@@ -87,13 +68,13 @@ class ProfilePage extends StatelessWidget {
                   );
                 },
               ),
-              // Card(
-              //   elevation: 4,
-              //   child: Padding(
-              //     padding: const EdgeInsets.all(8.0),
-              //     child: Text("Bikes will go here"),
-              //   ),
-              // )
+              Card(
+                elevation: 4,
+                child: Padding(
+                  padding: const EdgeInsets.all(8.0),
+                  child: Text("Bikes will go here"),
+                ),
+              )
             ],
           ),
         ),
