@@ -17,11 +17,15 @@ dependencies:
   image_picker: ^1.1.2
   permission_handler: ^11.3.1
   firebase_core: ^3.4.1
+  google_sign_in: ^6.2.1
+  flutter_facebook_auth: ^7.1.1
   firebase_storage: ^12.3.0
   cloud_firestore: ^5.4.1
+  flutter_svg: ^2.0.10+1
   firebase_auth: ^5.2.1
 
 dev_dependencies:
+  flutter_launcher_icons: "^0.13.1"
   flutter_test:
     sdk: flutter
 
@@ -45,3 +49,22 @@ flutter:
         weight: 600
       - asset: fonts/Montserrat-Bold.ttf
         weight: 700
+
+flutter_launcher_icons:
+  remove_alpha_ios: true
+  android: "launcher_icon"
+  ios: true
+  image_path: "assets/icons/gearguard_icon.png"
+  min_sdk_android: 21 # android min sdk min:16, default 21
+  web:
+    generate: true
+    image_path: "assets/icons/gearguard_icon.png"
+    background_color: "#a2e4b2"
+    theme_color: "#111111"
+  windows:
+    generate: true
+    image_path: "assets/icons/gearguard_icon.png"
+    icon_size: 48 # min:48, max:256, default: 48
+  macos:
+    generate: true
+    image_path: "assets/icons/gearguard_icon.png"
