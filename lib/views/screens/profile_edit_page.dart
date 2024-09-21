@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:gearguard/services/auth_service.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
-import 'package:image_picker/image_picker.dart';
 
 class ProfileEditPage extends StatefulWidget {
   const ProfileEditPage({super.key});
@@ -12,7 +11,9 @@ class ProfileEditPage extends StatefulWidget {
 }
 
 class _ProfileEditPageState extends State<ProfileEditPage> {
+  final _formKey = GlobalKey<FormState>();
   bool _isLoading = false;
+  String _newDisplayName = '';
 
   void onProfileTapped() async {
     setState(() => _isLoading = true);
@@ -21,6 +22,7 @@ class _ProfileEditPageState extends State<ProfileEditPage> {
       final authService = Provider.of<AuthService>(context, listen: false);
       await authService.updateUserPhoto(context);
     } catch (e) {
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Error updating profile picture: $e'),
@@ -29,6 +31,36 @@ class _ProfileEditPageState extends State<ProfileEditPage> {
       );
     } finally {
       setState(() => _isLoading = false);
+    }
+  }
+
+  void _saveChanges() async {
+    if (_formKey.currentState!.validate()) {
+      _formKey.currentState!.save();
+
+      final authService = Provider.of<AuthService>(context, listen: false);
+
+      try {
+        await authService.updateDisplayName(_newDisplayName);
+        if (mounted) {
+          context.go('/profile');
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Succesfully updated display name!'),
+              behavior: SnackBarBehavior.floating,
+            ),
+          );
+        }
+      } catch (error) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text('Failed to update password: $error'),
+              behavior: SnackBarBehavior.floating,
+            ),
+          );
+        }
+      }
     }
   }
 
@@ -63,38 +95,69 @@ class _ProfileEditPageState extends State<ProfileEditPage> {
                           child: Stack(
                             alignment: Alignment.center,
                             children: [
-                              (user.photoURL != null)
-                                  ? CircleAvatar(
-                                      radius: 64,
-                                      backgroundImage:
-                                          NetworkImage(user.photoURL!),
-                                    )
-                                  : CircleAvatar(
-                                      radius: 64,
-                                      child:
-                                          Text(user.displayName?[0] ?? 'N/A'),
-                                    ),
+                              Stack(
+                                alignment: Alignment.center,
+                                children: [
+                                  (user.photoURL != null)
+                                      ? CircleAvatar(
+                                          radius: 64,
+                                          backgroundImage:
+                                              NetworkImage(user.photoURL!),
+                                        )
+                                      : CircleAvatar(
+                                          radius: 64,
+                                          child: Text(
+                                              user.displayName?[0] ?? 'N/A'),
+                                        ),
+                                  Positioned(
+                                    bottom: 0,
+                                    right: 0,
+                                    child: Icon(Icons.add_photo_alternate, color: Theme.of(context).colorScheme.secondary,),
+                                  )
+                                ],
+                              ),
                               if (_isLoading) CircularProgressIndicator(),
                             ],
                           ),
                         ),
                         SizedBox(height: 32),
-                        TextFormField(
-                          decoration: const InputDecoration(
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.all(
-                                Radius.circular(24),
+                        Form(
+                          key: _formKey,
+                          child: Column(
+                            children: [
+                              TextFormField(
+                                decoration: InputDecoration(
+                                  border: OutlineInputBorder(
+                                    borderRadius: BorderRadius.all(
+                                      Radius.circular(24),
+                                    ),
+                                  ),
+                                  labelText: user.displayName,
+                                  hintText: 'New Display name',
+                                  prefixIcon: Icon(Icons.person),
+                                ),
+                                validator: (value) => value!.isEmpty
+                                    ? 'Display name can\'t be empty'
+                                    : null,
+                                onSaved: (value) => _newDisplayName = value!,
                               ),
-                            ),
-                            labelText: 'Display name',
-                            prefixIcon: Icon(Icons.person),
+                              SizedBox(
+                                height: 16,
+                              ),
+                              Center(
+                                child: ElevatedButton(
+                                  onPressed: _saveChanges,
+                                  style: ElevatedButton.styleFrom(
+                                    padding: EdgeInsets.symmetric(
+                                      horizontal: 32,
+                                      vertical: 12,
+                                    ),
+                                  ),
+                                  child: const Text('Save changes'),
+                                ),
+                              ),
+                            ],
                           ),
-                          // decoration: InputDecoration(
-                          //   labelText: 'Display name',
-                          //   hintText: (user.displayName != null)
-                          //       ? user.displayName
-                          //       : 'N/A',
-                          // ),
                         ),
                       ],
                     ),

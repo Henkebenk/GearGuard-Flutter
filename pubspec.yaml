@@ -28,13 +28,14 @@ dependencies:
   intl: any
   image_cropper: ^8.0.2
   flutter_image_compress: ^2.3.0
+  shared_preferences: ^2.3.2
 
 dev_dependencies:
   flutter_launcher_icons: "^0.13.1"
   flutter_test:
     sdk: flutter
 
-  flutter_lints: ^2.0.0
+  flutter_lints: ^4.0.0
 
 flutter:
   generate: true

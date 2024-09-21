@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../services/auth_service.dart';
 import 'package:provider/provider.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class ForgotPasswordPage extends StatefulWidget {
   const ForgotPasswordPage({super.key});
@@ -12,28 +13,35 @@ class ForgotPasswordPage extends StatefulWidget {
 
 class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
   final _formKey = GlobalKey<FormState>();
-  String _email= '';
+  String _email = '';
 
   void _submit() async {
     if (_formKey.currentState!.validate()) {
       _formKey.currentState!.save();
+
       final authService = Provider.of<AuthService>(context, listen: false);
+
       try {
-        final user =  await authService.forgotPassword(_email);
-        context.go('/home');
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Password reset email sent! Check your inbox for instructions on how to reset your password. '),
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
+        await authService.forgotPassword(_email);
+        if (mounted) {
+          context.go('/home');
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                  AppLocalizations.of(context)!.password_reset_confirm),
+              behavior: SnackBarBehavior.floating,
+            ),
+          );
+        }
       } catch (error) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Failed to send password reset email'),
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text('${AppLocalizations.of(context)!.password_reset_fail}: $error'),
+              behavior: SnackBarBehavior.floating,
+            ),
+          );
+        }
       }
     }
   }
@@ -42,7 +50,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Password reset'),
+        title: Text(AppLocalizations.of(context)!.password_reset),
         leading: IconButton(
           onPressed: () {
             context.go('/');
@@ -50,40 +58,44 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
           icon: const Icon(Icons.arrow_back),
         ),
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Form(
-          key: _formKey,
-          child: Column(
-            children: <Widget>[
-              TextFormField(
-                decoration: const InputDecoration(
-                  border: OutlineInputBorder(
-                      borderRadius: BorderRadius.all(Radius.circular(24))),
-                  labelText: 'Email',
-                  prefixIcon: Icon(Icons.mail),
-                ),
-                validator: (value) =>
-                    value!.isEmpty ? 'Email can\'t be empty' : null,
-                onSaved: (value) => _email = value!,
-              ),
-              SizedBox(
-                height: 16,
-              ),
-              SizedBox(
-                height: 16,
-              ),
-              ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: 32,
-                    vertical: 12,
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: SingleChildScrollView(
+            child: Form(
+              key: _formKey,
+              child: Column(
+                children: <Widget>[
+                  TextFormField(
+                    decoration: InputDecoration(
+                      border: const OutlineInputBorder(
+                          borderRadius: BorderRadius.all(Radius.circular(24))),
+                      labelText: AppLocalizations.of(context)!.email,
+                      prefixIcon: const Icon(Icons.mail),
+                    ),
+                    validator: (value) =>
+                        value!.isEmpty ? AppLocalizations.of(context)!.email_empty : null,
+                    onSaved: (value) => _email = value!,
                   ),
-                ),
-                onPressed: _submit,
-                child: const Text('Forgot password'),
+                  SizedBox(
+                    height: 16,
+                  ),
+                  SizedBox(
+                    height: 16,
+                  ),
+                  ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 32,
+                        vertical: 12,
+                      ),
+                    ),
+                    onPressed: _submit,
+                    child: Text(AppLocalizations.of(context)!.password_forgot_btn),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
       ),

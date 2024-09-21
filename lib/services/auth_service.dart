@@ -1,6 +1,5 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_storage/firebase_storage.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:flutter_facebook_auth/flutter_facebook_auth.dart';
@@ -31,7 +30,7 @@ class AuthService extends ChangeNotifier {
     }
   }
 
-  Future<UserModel?> signInWithEmail(String email, String password) async {
+  Future<void> signInWithEmail(String email, String password) async {
     try {
       UserCredential result = await _auth.signInWithEmailAndPassword(
         email: email,
@@ -39,14 +38,13 @@ class AuthService extends ChangeNotifier {
       );
       _updateUserModel(result.user);
       notifyListeners();
-      return _userModel;
     } catch (e) {
       print(e.toString());
-      return null;
+      rethrow;
     }
   }
 
-  Future<UserModel?> signInWithGoogle() async {
+  Future<void> signInWithGoogle() async {
     try {
       final GoogleSignInAccount? googleUser = await GoogleSignIn().signIn();
       final GoogleSignInAuthentication? googleAuth =
@@ -61,14 +59,13 @@ class AuthService extends ChangeNotifier {
           await FirebaseAuth.instance.signInWithCredential(credential);
       _updateUserModel(userCredential.user);
       notifyListeners();
-      return _userModel;
     } catch (e) {
       print(e.toString());
-      return null;
+      rethrow;
     }
   }
 
-  Future<bool> signInWithFacebook() async {
+  Future<void> signInWithFacebook() async {
     try {
       final LoginResult result = await FacebookAuth.instance.login();
       if (result.status == LoginStatus.success) {
@@ -79,20 +76,19 @@ class AuthService extends ChangeNotifier {
             .signInWithCredential(facebookAuthCredential);
         _updateUserModel(userCredential.user);
         notifyListeners();
-        return true;
       } else {
         print(result.status);
         print(result.message);
-        return false;
+        throw (result.status);
       }
     } catch (e) {
       print(e.toString());
-      return false;
+      rethrow;
     }
   }
 
   // Register user with email
-  Future<UserModel?> registerWithEmail(
+  Future<void> registerWithEmail(
       String email, String password, String displayName) async {
     try {
       UserCredential result = await _auth.createUserWithEmailAndPassword(
@@ -104,10 +100,9 @@ class AuthService extends ChangeNotifier {
       await result.user?.reload();
       _updateUserModel(_auth.currentUser);
       notifyListeners();
-      return _userModel;
     } catch (e) {
       print(e.toString());
-      return null;
+      rethrow;
     }
   }
 
@@ -116,6 +111,7 @@ class AuthService extends ChangeNotifier {
     final ImagePicker picker = ImagePicker();
     final XFile? image = await picker.pickImage(source: ImageSource.gallery);
     if (image == null) return;
+    if (!context.mounted) return;
 
     try {
       final croppedImage = await ImageCropper().cropImage(
@@ -130,7 +126,6 @@ class AuthService extends ChangeNotifier {
             activeControlsWidgetColor: Theme.of(context).colorScheme.primary,
             backgroundColor: Theme.of(context).colorScheme.surface,
             hideBottomControls: true,
-
             aspectRatioPresets: [
               CropAspectRatioPreset.square,
             ],
@@ -164,6 +159,19 @@ class AuthService extends ChangeNotifier {
     }
   }
 
+  Future<void> updateDisplayName(String newDisplayName) async {
+    try {
+      User? user = _auth.currentUser;
+      await user?.updateDisplayName(newDisplayName);
+      await user?.reload();
+      _updateUserModel(_auth.currentUser);
+      notifyListeners();
+      
+    } catch(error) {
+      rethrow;
+    }
+  }
+
   Future<void> updatePassword(
       String currentPassword, String newPassword) async {
     try {
@@ -181,11 +189,7 @@ class AuthService extends ChangeNotifier {
         print("Error while changing password: $error");
       });
 
-      if (user != null) {
-        await user.updatePassword(newPassword);
-      } else {
-        print("No user is currently signed in");
-      }
+      await user.updatePassword(newPassword);
     } catch (e) {
       print("Error when updating user password");
       rethrow;
@@ -197,6 +201,7 @@ class AuthService extends ChangeNotifier {
       await FirebaseAuth.instance.sendPasswordResetEmail(email: email);
     } catch (error) {
       print(error);
+      rethrow;
     }
   }
 

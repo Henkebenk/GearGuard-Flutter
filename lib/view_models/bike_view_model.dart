@@ -1,5 +1,4 @@
 import 'package:flutter/foundation.dart';
-import '../models/bike_model.dart';
 
 class BikeViewModel extends ChangeNotifier {
   // // final FirebaseService _firebaseService;

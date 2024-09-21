@@ -1,0 +1,58 @@
+import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+class ThemeProvider extends ChangeNotifier {
+  static const String _key = "is_dark_mode";
+  bool _isDarkMode;
+  SharedPreferences? _prefs;
+
+  ThemeProvider() : _isDarkMode = WidgetsBinding.instance.window.platformBrightness == Brightness.dark {
+    _initPrefs();
+  }
+
+  Future<void> _initPrefs() async {
+    _prefs = await SharedPreferences.getInstance();
+    _loadFromPrefs();
+  }
+
+  void _loadFromPrefs() {
+    _isDarkMode = _prefs?.getBool(_key) ?? _isDarkMode;
+    notifyListeners();
+  }
+
+  Future<void> _saveToPrefs() async {
+    await _prefs?.setBool(_key, _isDarkMode);
+  }
+
+  bool get isDarkMode => _isDarkMode;
+
+  ThemeMode get themeMode => _isDarkMode ? ThemeMode.dark : ThemeMode.light;
+
+  void toggleTheme() {
+    _isDarkMode = !_isDarkMode;
+    _saveToPrefs();
+    notifyListeners();
+  }
+
+  ThemeData get lightTheme {
+    return ThemeData(
+      colorScheme: ColorScheme.fromSeed(
+        seedColor: Colors.green,
+        brightness: Brightness.light,
+      ),
+      primarySwatch: Colors.green,
+      visualDensity: VisualDensity.adaptivePlatformDensity,
+    );
+  }
+
+  ThemeData get darkTheme {
+    return ThemeData(
+      colorScheme: ColorScheme.fromSeed(
+        seedColor: Colors.green,
+        brightness: Brightness.dark,
+      ),
+      primarySwatch: Colors.green,
+      visualDensity: VisualDensity.adaptivePlatformDensity,
+    );
+  }
+}

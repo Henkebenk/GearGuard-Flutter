@@ -2,7 +2,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:gearguard/views/screens/forgot_password_page.dart';
 import 'package:gearguard/views/screens/profile_edit_page.dart';
-import 'package:gearguard/views/screens/profile_settings_page.dart';
+import 'package:gearguard/views/screens/settings_page.dart';
 import 'package:gearguard/views/screens/home_page.dart';
 import 'package:gearguard/views/screens/forum_page.dart';
 import 'package:gearguard/views/screens/guide_page.dart';
@@ -124,7 +124,7 @@ class AppRouter {
                 path: profileSettingsPath,
                 pageBuilder: (context, state) {
                   return getPage(
-                    child: const ProfileSettingsPage(),
+                    child: const SettingsPage(),
                     state: state,
                   );
                 },
