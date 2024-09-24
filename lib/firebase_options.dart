@@ -60,6 +60,8 @@ class DefaultFirebaseOptions {
     messagingSenderId: '684200024420',
     projectId: 'gearguard-cb08b',
     storageBucket: 'gearguard-cb08b.appspot.com',
+    androidClientId: '684200024420-lc8i8696vnfeana9ho10g7o1i5pe2tou.apps.googleusercontent.com',
+    iosClientId: '684200024420-8r0lol77oc028puujm4eril6jpedkhd9.apps.googleusercontent.com',
     iosBundleId: 'com.example.gearguard',
   );
 

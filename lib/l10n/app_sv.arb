@@ -42,5 +42,7 @@
     "password_new": "Nytt lösenord",
     "password_new_confirm": "Bekräfta nytt lösenord",
     "password_update": "Ändra lösenord",
-    "password_change_fail": "Misslyckades med att ändra lösenord"
+    "password_change_fail": "Misslyckades med att ändra lösenord",
+
+    "bikes": "Cyklar"
 }

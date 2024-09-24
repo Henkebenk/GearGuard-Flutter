@@ -1,6 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:flutter_facebook_auth/flutter_facebook_auth.dart';
 import 'package:gearguard/models/user_model.dart';
@@ -9,11 +10,14 @@ import 'package:image_picker/image_picker.dart';
 
 class AuthService extends ChangeNotifier {
   final FirebaseAuth _auth = FirebaseAuth.instance;
+  final GoogleSignIn _googleSignIn = GoogleSignIn();
   UserModel? _userModel;
   bool isLoading = true;
 
   AuthService() {
     _auth.authStateChanges().listen((User? user) {
+      print(
+          '--------------------------------------------------------------------User update-------------------------------------------------------------');
       _updateUserModel(user);
       isLoading = false;
       notifyListeners();
@@ -46,24 +50,82 @@ class AuthService extends ChangeNotifier {
 
   Future<void> signInWithGoogle() async {
     try {
-      final GoogleSignInAccount? googleUser = await GoogleSignIn().signIn();
-      final GoogleSignInAuthentication? googleAuth =
-          await googleUser?.authentication;
+      print('Starting Google Sign In process...');
 
+      print('Attempting silent sign in...');
+      GoogleSignInAccount? googleUser = await _googleSignIn.signInSilently();
+
+      if (googleUser == null) {
+        print('Silent sign in failed. Attempting regular sign in...');
+        googleUser = await _googleSignIn.signIn();
+      }
+
+      if (googleUser == null) {
+        print('Google Sign In was canceled by the user');
+        return;
+      }
+
+      print('Google Sign In successful. User: ${googleUser.email}');
+      print('Attempting to get auth details...');
+      final GoogleSignInAuthentication googleAuth =
+          await googleUser.authentication;
+
+      print(
+          'Auth details obtained. Access Token: ${googleAuth.accessToken != null}');
+      print('Auth details obtained. ID Token: ${googleAuth.idToken != null}');
+
+      print('Creating Firebase credential...');
       final credential = GoogleAuthProvider.credential(
-        accessToken: googleAuth?.accessToken,
-        idToken: googleAuth?.idToken,
+        accessToken: googleAuth.accessToken,
+        idToken: googleAuth.idToken,
       );
-      // Once signed in, return the UserModel
+
+      print('Attempting to sign in to Firebase...');
       final UserCredential userCredential =
-          await FirebaseAuth.instance.signInWithCredential(credential);
+          await _auth.signInWithCredential(credential);
+
+      print('Firebase sign in successful. User: ${userCredential.user?.email}');
       _updateUserModel(userCredential.user);
       notifyListeners();
+    } on PlatformException catch (e) {
+      print('PlatformException during Google Sign In:');
+      print('  Code: ${e.code}');
+      print('  Message: ${e.message}');
+      print('  Details: ${e.details}');
+      rethrow;
+    } on FirebaseAuthException catch (e) {
+      print('FirebaseAuthException during Google Sign In:');
+      print('  Code: ${e.code}');
+      print('  Message: ${e.message}');
+      rethrow;
     } catch (e) {
-      print(e.toString());
+      print('Unexpected error during Google Sign In: ${e.toString()}');
+      if (e is Error) {
+        print('Stacktrace: ${e.stackTrace}');
+      }
       rethrow;
     }
   }
+  // Future<void> signInWithGoogle() async {
+  //   try {
+  //     final GoogleSignInAccount? googleUser = await GoogleSignIn().signIn();
+  //     final GoogleSignInAuthentication? googleAuth =
+  //         await googleUser?.authentication;
+
+  //     final credential = GoogleAuthProvider.credential(
+  //       accessToken: googleAuth?.accessToken,
+  //       idToken: googleAuth?.idToken,
+  //     );
+  //     // Once signed in, return the UserModel
+  //     final UserCredential userCredential =
+  //         await FirebaseAuth.instance.signInWithCredential(credential);
+  //     _updateUserModel(userCredential.user);
+  //     notifyListeners();
+  //   } catch (e) {
+  //     print(e.toString());
+  //     rethrow;
+  //   }
+  // }
 
   Future<void> signInWithFacebook() async {
     try {
@@ -166,8 +228,7 @@ class AuthService extends ChangeNotifier {
       await user?.reload();
       _updateUserModel(_auth.currentUser);
       notifyListeners();
-      
-    } catch(error) {
+    } catch (error) {
       rethrow;
     }
   }

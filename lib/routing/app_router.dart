@@ -1,5 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:gearguard/views/screens/add_bike_page.dart';
 import 'package:gearguard/views/screens/forgot_password_page.dart';
 import 'package:gearguard/views/screens/profile_edit_page.dart';
 import 'package:gearguard/views/screens/settings_page.dart';
@@ -26,6 +27,7 @@ const profilePath = '/profile';
 const profileChangePasswordPath = '/change-password';
 const profileSettingsPath = '/settings';
 const profileEditPath = '/edit';
+const addBikePath = '/add-bike';
 const loginPath = '/';
 const registerPath = '/register';
 const forgotPasswordPath = '/forgot-password';
@@ -134,6 +136,15 @@ class AppRouter {
                 pageBuilder: (context, state) {
                   return getPage(
                     child: const ProfileEditPage(),
+                    state: state,
+                  );
+                },
+              ),
+              GoRoute(
+                path: addBikePath,
+                pageBuilder: (context, state) {
+                  return getPage(
+                    child: const AddBikePage(),
                     state: state,
                   );
                 },

@@ -18,6 +18,10 @@ void main() async {
     options: DefaultFirebaseOptions.currentPlatform,
   );
 
+  // Makes sends in authService to BikeViewModel to listen for user updates
+  final authService = AuthService();
+  final bikeViewModel = BikeViewModel(authService);
+
   FirebaseAuth.instance.authStateChanges().listen((User? user) {
     AppRouter.router.refresh();
   });
@@ -25,8 +29,8 @@ void main() async {
   runApp(
     MultiProvider(
       providers: [
-        ChangeNotifierProvider(create: (context) => AuthService()),
-        ChangeNotifierProvider(create: (context) => BikeViewModel()),
+        ChangeNotifierProvider.value(value: authService),
+        ChangeNotifierProvider.value(value: bikeViewModel),
         ChangeNotifierProvider(create: (context) => ThemeProvider()),
         ChangeNotifierProvider(create: (context) => SettingsViewModel([const Locale('en'), const Locale('sv')])),
       ],

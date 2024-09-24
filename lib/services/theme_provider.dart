@@ -6,7 +6,9 @@ class ThemeProvider extends ChangeNotifier {
   bool _isDarkMode;
   SharedPreferences? _prefs;
 
-  ThemeProvider() : _isDarkMode = WidgetsBinding.instance.window.platformBrightness == Brightness.dark {
+  ThemeProvider()
+      : _isDarkMode = WidgetsBinding.instance.window.platformBrightness ==
+            Brightness.dark {
     _initPrefs();
   }
 
@@ -36,23 +38,39 @@ class ThemeProvider extends ChangeNotifier {
 
   ThemeData get lightTheme {
     return ThemeData(
+      fontFamily: 'Montserrat',
       colorScheme: ColorScheme.fromSeed(
         seedColor: Colors.green,
         brightness: Brightness.light,
       ),
       primarySwatch: Colors.green,
       visualDensity: VisualDensity.adaptivePlatformDensity,
+      cardTheme: CardTheme(
+        shape: RoundedRectangleBorder(
+          borderRadius: const BorderRadius.all(
+            Radius.circular(24.0),
+          ),
+        ),
+      ),
     );
   }
 
   ThemeData get darkTheme {
     return ThemeData(
+      fontFamily: 'Montserrat',
       colorScheme: ColorScheme.fromSeed(
         seedColor: Colors.green,
         brightness: Brightness.dark,
       ),
       primarySwatch: Colors.green,
       visualDensity: VisualDensity.adaptivePlatformDensity,
+            cardTheme: CardTheme(
+        shape: RoundedRectangleBorder(
+          borderRadius: const BorderRadius.all(
+            Radius.circular(24.0),
+          ),
+        ),
+      ),
     );
   }
 }

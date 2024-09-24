@@ -1,4 +1,8 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:gearguard/models/bike_model.dart';
+import 'package:gearguard/view_models/bike_view_model.dart';
+import 'package:gearguard/views/widgets/bike_card_small.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:gearguard/services/auth_service.dart';
@@ -9,7 +13,7 @@ class ProfilePage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(AppLocalizations.of(context)!.profile),
+        // title: Text(AppLocalizations.of(context)!.profile),
         actions: [
           IconButton(
             icon: Icon(Icons.edit),
@@ -24,10 +28,9 @@ class ProfilePage extends StatelessWidget {
             },
           ),
         ],
-        
       ),
-      body: SingleChildScrollView(
-        child: Center(
+      body: SafeArea(
+        child: SingleChildScrollView(
           child: Column(
             children: [
               Consumer<AuthService>(
@@ -42,25 +45,102 @@ class ProfilePage extends StatelessWidget {
                         padding: EdgeInsets.all(16),
                         child: Column(
                           children: [
-                            Column(
+                            Row(
                               children: [
                                 (user.photoURL != null)
                                     ? CircleAvatar(
-                                        radius: 32,
+                                        radius: 42,
                                         backgroundImage:
-                                            NetworkImage(user.photoURL!),
+                                          CachedNetworkImageProvider(user.photoURL!),
                                       )
                                     : CircleAvatar(
-                                        radius: 32,
-                                        child:
-                                            Text(user.displayName?[0] ?? 'N/A'),
+                                        radius: 42,
+                                        child: Text(
+                                          user.displayName?[0] ?? 'N/A',
+                                          style: TextStyle(
+                                            fontSize: 24,
+                                          ),
+                                        ),
                                       ),
+                                SizedBox(
+                                  width: 16,
+                                ),
+                                Flexible(
+                                  child: Text(
+                                    user.displayName ?? 'N/A',
+                                    style: TextStyle(
+                                      fontSize: 24,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                ),
                               ],
                             ),
-                            SizedBox(height: 16),
-                            Text(
-                              user.displayName ?? 'N/A',
-                              style: TextStyle(fontSize: 16),
+                            SizedBox(
+                              height: 32,
+                            ),
+                            Row(
+                              children: <Widget>[
+                                Padding(
+                                  padding:
+                                      EdgeInsets.only(left: 8, right: 16.0),
+                                  child: Text(
+                                    AppLocalizations.of(context)!.bikes,
+                                    style: TextStyle(
+                                      fontSize: 24,
+                                    ),
+                                  ),
+                                ),
+                                Expanded(child: Divider()),
+                              ],
+                            ),
+                            SizedBox(
+                              height: 8,
+                            ),
+                            Consumer<BikeViewModel>(
+                              builder: (context, bikeViewModel, child) {
+                                List<BikeModel> bikes = bikeViewModel.bikes;
+                                return // Bikes grid
+                                    GridView.builder(
+                                  shrinkWrap: true,
+                                  physics: const NeverScrollableScrollPhysics(),
+                                  gridDelegate:
+                                      const SliverGridDelegateWithFixedCrossAxisCount(
+                                    crossAxisCount: 2,
+                                    childAspectRatio: 1.5,
+                                    crossAxisSpacing: 16,
+                                    mainAxisSpacing: 16,
+                                  ),
+                                  itemCount: bikes.length + 1,
+                                  itemBuilder: (context, index) {
+                                    if (index != bikes.length) {
+                                      return BikeCardSmall(
+                                        bike: bikes[index],
+                                      );
+                                    } else {
+                                      return GestureDetector(
+                                        onTap: () => context.go('/add-bike'),
+                                        child: Card(
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius:
+                                                BorderRadius.circular(24.0),
+                                          ),
+                                          elevation: 3,
+                                          color: Theme.of(context)
+                                              .colorScheme
+                                              .surfaceContainer,
+                                          child: Icon(
+                                            Icons.add_circle_outline,
+                                            color: Theme.of(context)
+                                                .colorScheme
+                                                .secondary,
+                                          ),
+                                        ),
+                                      );
+                                    }
+                                  },
+                                );
+                              },
                             ),
                           ],
                         ),
@@ -69,13 +149,6 @@ class ProfilePage extends StatelessWidget {
                   );
                 },
               ),
-              Card(
-                elevation: 4,
-                child: Padding(
-                  padding: const EdgeInsets.all(8.0),
-                  child: Text("Bikes will go here"),
-                ),
-              )
             ],
           ),
         ),

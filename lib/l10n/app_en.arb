@@ -42,5 +42,7 @@
     "password_new": "New Password",
     "password_new_confirm": "Confirm New Password",
     "password_update": "Update Password",
-    "password_change_fail": "Failed to update password"
+    "password_change_fail": "Failed to update password",
+
+    "bikes": "Bikes"
 }
