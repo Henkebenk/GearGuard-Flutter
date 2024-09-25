@@ -23,11 +23,8 @@ class _BikeCardCarouselState extends State<BikeCardCarousel> {
           mainAxisAlignment: MainAxisAlignment.start,
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            SizedBox(
-              height: 64,
-            ),
-            SizedBox(
-              height: 400,
+            AspectRatio(
+              aspectRatio: 4 / 5,
               child: PageView.builder(
                 onPageChanged: (pageposition) {
                   setState(() {
@@ -37,8 +34,10 @@ class _BikeCardCarouselState extends State<BikeCardCarousel> {
                 itemCount: bikes.length,
                 itemBuilder: (context, pagePosition) {
                   return Padding(
-                    padding: const EdgeInsets.all(16.0),
-                    child: BikeCardLarge(bike: bikes[pagePosition]),
+                    padding: EdgeInsets.all(16),
+                    child: BikeCardLarge(
+                      bike: bikes[pagePosition],
+                    ),
                   );
                 },
               ),

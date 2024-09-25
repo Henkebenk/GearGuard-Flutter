@@ -44,5 +44,10 @@
     "password_update": "Ändra lösenord",
     "password_change_fail": "Misslyckades med att ändra lösenord",
 
-    "bikes": "Cyklar"
+    "bikes": "Cyklar",
+    "maintenance_history" : "Underhållshistorik",
+
+    "greetings_morning": "God morgon",
+    "greetings_afternoon": "God eftermiddag",
+    "greetings_evening": "God kväll"
 }

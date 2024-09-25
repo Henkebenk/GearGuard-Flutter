@@ -18,7 +18,6 @@ void main() async {
     options: DefaultFirebaseOptions.currentPlatform,
   );
 
-  // Makes sends in authService to BikeViewModel to listen for user updates
   final authService = AuthService();
   final bikeViewModel = BikeViewModel(authService);
 

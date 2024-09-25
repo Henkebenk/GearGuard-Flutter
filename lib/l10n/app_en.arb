@@ -44,5 +44,10 @@
     "password_update": "Update Password",
     "password_change_fail": "Failed to update password",
 
-    "bikes": "Bikes"
+    "bikes": "Bikes",
+    "maintenance_history" : "Maintenance history",
+
+    "greetings_morning": "Good morning",
+    "greetings_afternoon": "Good afternoon",
+    "greetings_evening": "Good evening"
 }

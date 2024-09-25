@@ -7,6 +7,7 @@ import 'package:gearguard/views/screens/settings_page.dart';
 import 'package:gearguard/views/screens/home_page.dart';
 import 'package:gearguard/views/screens/forum_page.dart';
 import 'package:gearguard/views/screens/guide_page.dart';
+import 'package:gearguard/views/screens/view_bike_page.dart';
 import 'package:go_router/go_router.dart';
 import '../views/screens/login_page.dart';
 import '../views/screens/register_page.dart';
@@ -28,6 +29,7 @@ const profileChangePasswordPath = '/change-password';
 const profileSettingsPath = '/settings';
 const profileEditPath = '/edit';
 const addBikePath = '/add-bike';
+const bikePath = '/bike';
 const loginPath = '/';
 const registerPath = '/register';
 const forgotPasswordPath = '/forgot-password';
@@ -145,6 +147,16 @@ class AppRouter {
                 pageBuilder: (context, state) {
                   return getPage(
                     child: const AddBikePage(),
+                    state: state,
+                  );
+                },
+              ),
+              GoRoute(
+                path: '$bikePath/:id',
+                pageBuilder: (context, state) {
+                  final id = state.pathParameters['id'];
+                  return getPage(
+                    child: ViewBikePage(bikeId: id,),
                     state: state,
                   );
                 },

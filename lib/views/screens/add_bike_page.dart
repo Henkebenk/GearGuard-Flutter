@@ -1,10 +1,9 @@
 import 'dart:io';
-
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:gearguard/services/auth_service.dart';
 import 'package:gearguard/view_models/bike_view_model.dart';
+import 'package:gearguard/views/widgets/custom_snack_bar.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_cropper/image_cropper.dart';
 import 'package:provider/provider.dart';
@@ -34,11 +33,10 @@ class _AddBikePageState extends State<AddBikePage> {
       _croppedImage = await bikeViewModel.loadBikePicture(context);
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Error uploading bike picture: $e'),
-          behavior: SnackBarBehavior.floating,
-        ),
+      CustomSnackBar.show(
+        context: context,
+        message: 'Error uploading bike picture: $e',
+        icon: Icons.error,
       );
     } finally {
       setState(() => _isLoading = false);
@@ -51,30 +49,28 @@ class _AddBikePageState extends State<AddBikePage> {
 
       final bikeViewModel = Provider.of<BikeViewModel>(context, listen: false);
 
-
       try {
-        String? imageUrl = await bikeViewModel.uploadBikePicture(_croppedImage!);
-        if(imageUrl != null){
-          await bikeViewModel.addBike(_brand, _model, _year, _type, _mileage, imageUrl);
+        String? imageUrl =
+            await bikeViewModel.uploadBikePicture(_croppedImage!);
+        if (imageUrl != null) {
+          await bikeViewModel.addBike(
+              _brand, _model, _year, _type, _mileage, imageUrl);
         }
-        
 
         if (mounted) {
           context.go('/profile');
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Succesfully added new bike!'),
-              behavior: SnackBarBehavior.floating,
-            ),
+          CustomSnackBar.show(
+            context: context,
+            message: 'Successfully added new bike!',
+            icon: Icons.check_circle,
           );
         }
-      } catch(error) {
+      } catch (error) {
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text('Failed to add new bike: $error'),
-              behavior: SnackBarBehavior.floating,
-            ),
+          CustomSnackBar.show(
+            context: context,
+            message: 'Failed to add new bike: $error',
+            icon: Icons.error,
           );
         }
       }
@@ -117,8 +113,9 @@ class _AddBikePageState extends State<AddBikePage> {
                                   alignment: Alignment.center,
                                   children: [
                                     AspectRatio(
-                                      aspectRatio: 3 / 2,
-                                      child: (_croppedImage == null || _croppedImage!.path.isEmpty)
+                                      aspectRatio: 5 / 4,
+                                      child: (_croppedImage == null ||
+                                              _croppedImage!.path.isEmpty)
                                           ? Card(
                                               shape: RoundedRectangleBorder(
                                                 borderRadius:
@@ -262,7 +259,8 @@ class _AddBikePageState extends State<AddBikePage> {
                                   validator: (value) => value!.isEmpty
                                       ? "Year model must be a valid year"
                                       : null,
-                                  onSaved: (value) => _mileage = int.parse(value!),
+                                  onSaved: (value) =>
+                                      _mileage = int.parse(value!),
                                 ),
                                 SizedBox(
                                   height: 16,

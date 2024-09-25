@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:gearguard/views/widgets/locale_dropdown.dart';
 import 'package:gearguard/views/widgets/settings_button.dart';
+import 'package:gearguard/views/widgets/text_divider.dart';
 import 'package:gearguard/views/widgets/theme_toggle_button.dart';
 import 'package:go_router/go_router.dart';
 import 'package:gearguard/services/auth_service.dart';
@@ -41,24 +42,8 @@ class _SettingsPageState extends State<SettingsPage> {
             child: Center(
               child: Column(
                 children: [
-                  Row(
-                    children: <Widget>[
-                      Padding(
-                        padding: const EdgeInsets.only(right: 16.0),
-                        child: Text(
-                          AppLocalizations.of(context)!.system,
-                          style: TextStyle(
-                            fontSize: 24,
-                          ),
-                        ),
-                      ),
-                      Expanded(child: Divider()),
-                    ],
-                  ),
+                  TextDivider(text: AppLocalizations.of(context)!.system, leftDiv: false,),
                   LocaleDropdown(),
-                  // SettingsDropdown(
-                  //     iconData: Icons.language,
-                  //     label: "Lanugage"),
                   Padding(
                     padding: const EdgeInsets.only(left: 8.0, right: 8.0),
                     child: Row(
@@ -78,18 +63,7 @@ class _SettingsPageState extends State<SettingsPage> {
                       ],
                     ),
                   ),
-                  Row(children: <Widget>[
-                    Padding(
-                      padding: const EdgeInsets.only(right: 16.0),
-                      child: Text(
-                        AppLocalizations.of(context)!.account,
-                        style: TextStyle(
-                          fontSize: 24,
-                        ),
-                      ),
-                    ),
-                    Expanded(child: Divider()),
-                  ]),
+                  TextDivider(text: AppLocalizations.of(context)!.account, leftDiv: false,),
                   SettingsButton(
                       onPressed: () => context.go('/change-password'),
                       iconData: Icons.password,

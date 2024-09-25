@@ -102,7 +102,7 @@ class BikeViewModel extends ChangeNotifier {
     try {
       final croppedImage = await ImageCropper().cropImage(
         sourcePath: image.path,
-        aspectRatio: CropAspectRatio(ratioX: 3, ratioY: 2),
+        aspectRatio: CropAspectRatio(ratioX: 1, ratioY: 1),
         compressQuality: 50,
         uiSettings: [
           AndroidUiSettings(
@@ -113,7 +113,7 @@ class BikeViewModel extends ChangeNotifier {
             backgroundColor: Theme.of(context).colorScheme.surface,
             hideBottomControls: true,
             aspectRatioPresets: [
-              CropAspectRatioPreset.ratio3x2,
+              CropAspectRatioPreset.square,
             ],
           ),
         ],

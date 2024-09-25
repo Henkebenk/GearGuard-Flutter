@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
 class BottomNavigationBarScaffold extends StatefulWidget {
@@ -10,10 +11,12 @@ class BottomNavigationBarScaffold extends StatefulWidget {
   }) : super(key: key);
 
   @override
-  State<BottomNavigationBarScaffold> createState() => _BottomNavigationBarScaffoldState();
+  State<BottomNavigationBarScaffold> createState() =>
+      _BottomNavigationBarScaffoldState();
 }
 
-class _BottomNavigationBarScaffoldState extends State<BottomNavigationBarScaffold> {
+class _BottomNavigationBarScaffoldState
+    extends State<BottomNavigationBarScaffold> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -29,7 +32,7 @@ class _BottomNavigationBarScaffoldState extends State<BottomNavigationBarScaffol
           );
           setState(() {});
         },
-        destinations: const [
+        destinations: [
           NavigationDestination(
             icon: Icon(Icons.home),
             label: 'Home',
@@ -43,7 +46,22 @@ class _BottomNavigationBarScaffoldState extends State<BottomNavigationBarScaffol
             label: 'Guide',
           ),
           NavigationDestination(
-            icon: Icon(Icons.person),
+            icon: SvgPicture.asset(
+              'assets/icons/helmet.svg',
+              height: 24,
+              colorFilter: ColorFilter.mode(
+                Theme.of(context).colorScheme.onSurfaceVariant,
+                BlendMode.srcIn,
+              ),
+            ),
+            selectedIcon: SvgPicture.asset(
+              'assets/icons/helmet.svg',
+              height: 24,
+              colorFilter: ColorFilter.mode(
+                Theme.of(context).colorScheme.onSecondaryContainer,
+                BlendMode.srcIn,
+              ),
+            ),
             label: 'Profile',
           ),
         ],

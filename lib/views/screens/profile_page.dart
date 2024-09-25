@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:gearguard/models/bike_model.dart';
 import 'package:gearguard/view_models/bike_view_model.dart';
 import 'package:gearguard/views/widgets/bike_card_small.dart';
+import 'package:gearguard/views/widgets/text_divider.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:gearguard/services/auth_service.dart';
@@ -79,21 +80,7 @@ class ProfilePage extends StatelessWidget {
                             SizedBox(
                               height: 32,
                             ),
-                            Row(
-                              children: <Widget>[
-                                Padding(
-                                  padding:
-                                      EdgeInsets.only(left: 8, right: 16.0),
-                                  child: Text(
-                                    AppLocalizations.of(context)!.bikes,
-                                    style: TextStyle(
-                                      fontSize: 24,
-                                    ),
-                                  ),
-                                ),
-                                Expanded(child: Divider()),
-                              ],
-                            ),
+                            TextDivider(text: AppLocalizations.of(context)!.bikes, leftDiv: false,),
                             SizedBox(
                               height: 8,
                             ),
@@ -107,15 +94,18 @@ class ProfilePage extends StatelessWidget {
                                   gridDelegate:
                                       const SliverGridDelegateWithFixedCrossAxisCount(
                                     crossAxisCount: 2,
-                                    childAspectRatio: 1.5,
-                                    crossAxisSpacing: 16,
-                                    mainAxisSpacing: 16,
+                                    childAspectRatio: 5/4,
+                                    crossAxisSpacing: 8,
+                                    mainAxisSpacing: 8,
                                   ),
                                   itemCount: bikes.length + 1,
                                   itemBuilder: (context, index) {
                                     if (index != bikes.length) {
-                                      return BikeCardSmall(
-                                        bike: bikes[index],
+                                      return GestureDetector(
+                                        // onTap: () => context.go('/bike/${bikes[index].bikeId}'),
+                                        child: BikeCardSmall(
+                                          bike: bikes[index],
+                                        ),
                                       );
                                     } else {
                                       return GestureDetector(
@@ -142,6 +132,8 @@ class ProfilePage extends StatelessWidget {
                                 );
                               },
                             ),
+                            SizedBox(height: 32,),
+                            TextDivider(text: AppLocalizations.of(context)!.maintenance_history, leftDiv: false,),
                           ],
                         ),
                       ),
@@ -156,3 +148,5 @@ class ProfilePage extends StatelessWidget {
     );
   }
 }
+
+
