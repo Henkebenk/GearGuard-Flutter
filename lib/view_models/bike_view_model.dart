@@ -14,6 +14,7 @@ class BikeViewModel extends ChangeNotifier {
   final AuthService _authService;
   String? _userId;
   List<BikeModel> _bikes = [];
+  BikeModel? _currentBike;
   bool _isLoading = false;
 
   //
@@ -23,6 +24,7 @@ class BikeViewModel extends ChangeNotifier {
   }
 
   List<BikeModel> get bikes => _bikes;
+  BikeModel get currentBike => _currentBike!;
   bool get isLoading => _isLoading;
 
   void _onAuthStateChanged() {
@@ -34,6 +36,14 @@ class BikeViewModel extends ChangeNotifier {
       _userId = null;
       _bikes = [];
       notifyListeners();
+    }
+  }
+
+  void setCurrentBike(bikeId) {
+    try {
+      _currentBike = _bikes.firstWhere((bike) => bike.bikeId == bikeId);
+    } catch (e) {
+      print("No bike found by ID!");
     }
   }
 
@@ -131,6 +141,7 @@ class BikeViewModel extends ChangeNotifier {
     try {
       DateTime currentTime = DateTime.now();
       BikeModel newBike = BikeModel(
+          bikeId: DateTime.now().millisecondsSinceEpoch,
           userId: _userId!,
           brand: brand,
           model: model,

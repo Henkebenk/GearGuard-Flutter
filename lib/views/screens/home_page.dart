@@ -11,9 +11,6 @@ class HomePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      // appBar: AppBar(
-      //   title: Text(AppLocalizations.of(context)!.home),
-      // ),
       body: SafeArea(
         child: SingleChildScrollView(
           child: Column(
@@ -38,7 +35,9 @@ class HomePage extends StatelessWidget {
                     Consumer<AuthService>(
                         builder: (context, authService, child) {
                       final user = authService.currentUser;
-                      String? userFirstName = user!.displayName?.split(" ")[0];
+
+                      if (user == null) return Center();
+                      String? userFirstName = user.displayName?.split(" ")[0];
                       return Text(
                           style: TextStyle(
                             fontSize: 24,

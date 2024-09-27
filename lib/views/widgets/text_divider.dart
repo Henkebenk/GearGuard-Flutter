@@ -19,7 +19,7 @@ class TextDivider extends StatelessWidget {
         if (leftDiv) Expanded(child: Divider()),
         Padding(
           padding:
-              EdgeInsets.only(left: 0, right: 16.0),
+              EdgeInsets.only(left: (leftDiv == true) ? 16 : 0, right: 16.0),
           child: Text(
             text,
             style: TextStyle(

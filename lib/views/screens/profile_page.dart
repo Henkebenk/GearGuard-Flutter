@@ -102,7 +102,11 @@ class ProfilePage extends StatelessWidget {
                                   itemBuilder: (context, index) {
                                     if (index != bikes.length) {
                                       return GestureDetector(
-                                        // onTap: () => context.go('/bike/${bikes[index].bikeId}'),
+                                        onTap: () {
+                                          var currentBikeId = bikes[index].bikeId;
+                                          bikeViewModel.setCurrentBike(currentBikeId);
+                                          context.go('/bike/$currentBikeId');
+                                          },
                                         child: BikeCardSmall(
                                           bike: bikes[index],
                                         ),
