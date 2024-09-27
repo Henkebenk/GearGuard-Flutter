@@ -1,4 +1,5 @@
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:gearguard/models/bike_model.dart';
 import 'package:gearguard/view_models/bike_view_model.dart';
@@ -12,6 +13,14 @@ import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 class ProfilePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    final bikeViewModel = Provider.of<BikeViewModel>(context, listen: false);
+    final authService = Provider.of<AuthService>(context, listen: false);
+    final Stream<QuerySnapshot> bikeStream = FirebaseFirestore.instance
+        .collection('users')
+        .doc(authService.currentUser?.uid)
+        .collection('bikes')
+        .snapshots();
+
     return Scaffold(
       appBar: AppBar(
         // title: Text(AppLocalizations.of(context)!.profile),
@@ -52,7 +61,8 @@ class ProfilePage extends StatelessWidget {
                                     ? CircleAvatar(
                                         radius: 42,
                                         backgroundImage:
-                                          CachedNetworkImageProvider(user.photoURL!),
+                                            CachedNetworkImageProvider(
+                                                user.photoURL!),
                                       )
                                     : CircleAvatar(
                                         radius: 42,
@@ -80,36 +90,53 @@ class ProfilePage extends StatelessWidget {
                             SizedBox(
                               height: 32,
                             ),
-                            TextDivider(text: AppLocalizations.of(context)!.bikes, leftDiv: false,),
+                            TextDivider(
+                              text: AppLocalizations.of(context)!.bikes,
+                              leftDiv: false,
+                            ),
                             SizedBox(
                               height: 8,
                             ),
-                            Consumer<BikeViewModel>(
-                              builder: (context, bikeViewModel, child) {
-                                List<BikeModel> bikes = bikeViewModel.bikes;
-                                return // Bikes grid
-                                    GridView.builder(
+                            StreamBuilder<QuerySnapshot>(
+                              stream: bikeStream,
+                              builder: (BuildContext context,
+                                  AsyncSnapshot<QuerySnapshot> snapshot) {
+                                if (snapshot.hasError) {
+                                  return Text('Something went wrong');
+                                }
+
+                                if (snapshot.connectionState ==
+                                    ConnectionState.waiting) {
+                                  return CircularProgressIndicator();
+                                }
+
+                                List bikeList = snapshot.data!.docs;
+
+                                return GridView.builder(
                                   shrinkWrap: true,
                                   physics: const NeverScrollableScrollPhysics(),
                                   gridDelegate:
                                       const SliverGridDelegateWithFixedCrossAxisCount(
                                     crossAxisCount: 2,
-                                    childAspectRatio: 5/4,
+                                    childAspectRatio: 5 / 4,
                                     crossAxisSpacing: 8,
                                     mainAxisSpacing: 8,
                                   ),
-                                  itemCount: bikes.length + 1,
+                                  itemCount: bikeList.length + 1,
                                   itemBuilder: (context, index) {
-                                    if (index != bikes.length) {
+                                    if (index != bikeList.length) {
+                                      var bike = BikeModel.fromMap(
+                                          bikeList[index].data()
+                                              as Map<String, dynamic>);
                                       return GestureDetector(
                                         onTap: () {
-                                          var currentBikeId = bikes[index].bikeId;
-                                          bikeViewModel.setCurrentBike(currentBikeId);
+                                          var currentBikeId =
+                                              bike.bikeId;
+                                          bikeViewModel
+                                              .setCurrentBike(currentBikeId);
                                           context.go('/bike/$currentBikeId');
-                                          },
-                                        child: BikeCardSmall(
-                                          bike: bikes[index],
-                                        ),
+                                        },
+                                        child: BikeCardSmall(bike: bike),
                                       );
                                     } else {
                                       return GestureDetector(
@@ -136,8 +163,14 @@ class ProfilePage extends StatelessWidget {
                                 );
                               },
                             ),
-                            SizedBox(height: 32,),
-                            TextDivider(text: AppLocalizations.of(context)!.maintenance_history, leftDiv: false,),
+                            SizedBox(
+                              height: 32,
+                            ),
+                            TextDivider(
+                              text: AppLocalizations.of(context)!
+                                  .maintenance_history,
+                              leftDiv: false,
+                            ),
                           ],
                         ),
                       ),
@@ -152,5 +185,3 @@ class ProfilePage extends StatelessWidget {
     );
   }
 }
-
-

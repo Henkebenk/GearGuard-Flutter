@@ -10,7 +10,7 @@ import 'package:image_picker/image_picker.dart';
 class BikeViewModel extends ChangeNotifier {
   final FirebaseAuth _auth = FirebaseAuth.instance;
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
-  final FirebaseStorage _storage = FirebaseStorage.instance;
+  // final FirebaseStorage _storage = FirebaseStorage.instance;
   final AuthService _authService;
   String? _userId;
   List<BikeModel> _bikes = [];

@@ -18,6 +18,8 @@ class ViewBikePage extends StatelessWidget {
   Widget build(BuildContext context) {
     final bikeViewModel = Provider.of<BikeViewModel>(context, listen: false);
     final currentBike = bikeViewModel.currentBike;
+
+    // Test data
     final List<ComponentModel> components = [
       ComponentModel(
         componentId: 123,
@@ -110,6 +112,12 @@ class ViewBikePage extends StatelessWidget {
         actions: [
           IconButton(
             icon: Icon(Icons.edit),
+            onPressed: () {
+              context.go('/edit');
+            },
+          ),
+          IconButton(
+            icon: Icon(Icons.delete),
             onPressed: () {
               context.go('/edit');
             },
