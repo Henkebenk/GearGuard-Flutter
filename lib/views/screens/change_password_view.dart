@@ -1,39 +1,43 @@
 import 'package:flutter/material.dart';
+import 'package:gearguard/services/auth_service.dart';
 import 'package:go_router/go_router.dart';
-import '../../services/auth_service.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
-class RegisterPage extends StatefulWidget {
-  const RegisterPage({super.key});
+class ChangePasswordView extends StatefulWidget {
+  const ChangePasswordView({super.key});
 
   @override
-  State<RegisterPage> createState() => _RegisterPageState();
+  State<ChangePasswordView> createState() => _ChangePasswordViewState();
 }
 
-class _RegisterPageState extends State<RegisterPage> {
+class _ChangePasswordViewState extends State<ChangePasswordView> {
   final _formKey = GlobalKey<FormState>();
-  String _displayName = '';
-  String _email = '';
-  String _password = '';
-  String _tempPassword = '';
+  String _currentPassword = '';
+  String _newPassword = '';
+  String _newTempPassword = '';
 
-  void _registerWithEmail() async {
+  void _changePassword() async {
     if (_formKey.currentState!.validate()) {
       _formKey.currentState!.save();
 
       final authService = Provider.of<AuthService>(context, listen: false);
 
       try {
-        await authService.registerWithEmail(_email, _password, _displayName);
+        await authService.updatePassword(_currentPassword, _newPassword);
         if (mounted) {
-          context.go('/home');
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(AppLocalizations.of(context)!.password_change_success),
+              behavior: SnackBarBehavior.floating,
+            ),
+          );
         }
       } catch (error) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('${AppLocalizations.of(context)!.sign_up_fail}: $error'),
+              content: Text('${AppLocalizations.of(context)!.password_change_fail}: $error'),
               behavior: SnackBarBehavior.floating,
             ),
           );
@@ -46,10 +50,10 @@ class _RegisterPageState extends State<RegisterPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(AppLocalizations.of(context)!.sign_up),
+        title: Text(AppLocalizations.of(context)!.password_change),
         leading: IconButton(
           onPressed: () {
-            context.go('/');
+            context.go('/settings');
           },
           icon: const Icon(Icons.arrow_back),
         ),
@@ -66,12 +70,13 @@ class _RegisterPageState extends State<RegisterPage> {
                     decoration: InputDecoration(
                       border: const OutlineInputBorder(
                           borderRadius: BorderRadius.all(Radius.circular(24))),
-                      labelText: AppLocalizations.of(context)!.display_name,
-                      prefixIcon: const Icon(Icons.person),
+                      labelText: AppLocalizations.of(context)!.password_current,
+                      prefixIcon: const Icon(Icons.password),
                     ),
+                    obscureText: true,
                     validator: (value) =>
-                        value!.isEmpty ? AppLocalizations.of(context)!.display_name_empty : null,
-                    onSaved: (value) => _displayName = value!,
+                        value!.isEmpty ? AppLocalizations.of(context)!.password_empty : null,
+                    onSaved: (value) => _currentPassword = value!,
                   ),
                   SizedBox(
                     height: 16,
@@ -80,28 +85,14 @@ class _RegisterPageState extends State<RegisterPage> {
                     decoration: InputDecoration(
                       border: const OutlineInputBorder(
                           borderRadius: BorderRadius.all(Radius.circular(24))),
-                      labelText: AppLocalizations.of(context)!.email,
-                      prefixIcon: const Icon(Icons.mail),
-                    ),
-                    validator: (value) =>
-                        value!.isEmpty ? AppLocalizations.of(context)!.email_empty : null,
-                    onSaved: (value) => _email = value!,
-                  ),
-                  SizedBox(
-                    height: 16,
-                  ),
-                  TextFormField(
-                    decoration:  InputDecoration(
-                      border: const OutlineInputBorder(
-                          borderRadius: BorderRadius.all(Radius.circular(24))),
-                      labelText: AppLocalizations.of(context)!.password,
+                      labelText: AppLocalizations.of(context)!.password_new,
                       prefixIcon: const Icon(Icons.password),
                     ),
                     obscureText: true,
                     validator: (value) =>
                         value!.isEmpty ? AppLocalizations.of(context)!.password_empty : null,
-                    onChanged: (value) => _tempPassword = value,
-                    onSaved: (value) => _password = value!,
+                    onChanged: (value) => _newTempPassword = value,
+                    onSaved: (value) => _newPassword = value!,
                   ),
                   SizedBox(
                     height: 16,
@@ -111,12 +102,12 @@ class _RegisterPageState extends State<RegisterPage> {
                         border: const OutlineInputBorder(
                             borderRadius:
                                 BorderRadius.all(Radius.circular(24))),
-                        labelText: AppLocalizations.of(context)!.password_confirm,
+                        labelText: AppLocalizations.of(context)!.password_new_confirm,
                         prefixIcon: const Icon(Icons.repeat),
                       ),
                       obscureText: true,
                       validator: (value) {
-                        if (value != _tempPassword) {
+                        if (value != _newTempPassword) {
                           return AppLocalizations.of(context)!.password_mismatch;
                         } else {
                           return null;
@@ -132,8 +123,8 @@ class _RegisterPageState extends State<RegisterPage> {
                         vertical: 12,
                       ),
                     ),
-                    onPressed: _registerWithEmail,
-                    child: Text(AppLocalizations.of(context)!.sign_up),
+                    onPressed: _changePassword,
+                    child: Text(AppLocalizations.of(context)!.password_update),
                   ),
                 ],
               ),

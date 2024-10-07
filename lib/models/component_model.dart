@@ -1,6 +1,6 @@
 class ComponentModel {
   final int componentId;
-  final int bikeId;
+  final String bikeId;
   final String userId;
   final String brand;
   final String model;

@@ -3,14 +3,14 @@ import 'package:gearguard/services/auth_service.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
-class ProfileEditPage extends StatefulWidget {
-  const ProfileEditPage({super.key});
+class ProfileEditView extends StatefulWidget {
+  const ProfileEditView({super.key});
 
   @override
-  State<ProfileEditPage> createState() => _ProfileEditPageState();
+  State<ProfileEditView> createState() => _ProfileEditViewState();
 }
 
-class _ProfileEditPageState extends State<ProfileEditPage> {
+class _ProfileEditViewState extends State<ProfileEditView> {
   final _formKey = GlobalKey<FormState>();
   bool _isLoading = false;
   String _newDisplayName = '';

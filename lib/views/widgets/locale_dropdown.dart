@@ -8,7 +8,7 @@ class LocaleDropdown extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<SettingsViewModel>(
+    return Consumer<SettingsViewmodel>(
       builder: (context, settingsViewModel, child) {
         return Padding(
           padding: EdgeInsets.only(left: 8.0, right: 8.0),

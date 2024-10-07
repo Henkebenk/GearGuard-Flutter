@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-class GuidePage extends StatelessWidget {
-  const GuidePage({super.key});
+class GuideView extends StatelessWidget {
+  const GuideView({super.key});
 
   @override
   Widget build(BuildContext context) {

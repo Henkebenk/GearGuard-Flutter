@@ -1,5 +1,5 @@
 class BikeModel {
-  final int bikeId;
+  final String id;
   final String userId;
   final String brand;
   final String model;
@@ -11,7 +11,7 @@ class BikeModel {
   final DateTime lastUpdate;
 
   BikeModel({
-    required this.bikeId,
+    required this.id,
     required this.userId,
     required this.brand,
     required this.model,
@@ -25,7 +25,7 @@ class BikeModel {
 
   Map<String, dynamic> toMap() {
     return {
-      'bikeId' : bikeId,
+      'id' : id,
       'userId' : userId,
       'brand': brand,
       'model': model,
@@ -41,7 +41,7 @@ class BikeModel {
   factory BikeModel.fromMap(Map<String, dynamic> map) {
     print("In bike.fromMap -> ${map['createdAt']}");  
     return BikeModel(
-      bikeId: map['bikeId'] ?? 'Unknown',
+      id: map['id'] ?? 'Unknown',
       userId: map['userId'] ?? 'Unknown',
       brand: map['brand'] ?? 'Unknown',
       model: map['model'] ?? 'Unknown',

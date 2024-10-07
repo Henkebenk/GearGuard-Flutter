@@ -2,20 +2,20 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:gearguard/services/auth_service.dart';
-import 'package:gearguard/view_models/bike_view_model.dart';
+import 'package:gearguard/view_models/bike_viewmodel.dart';
 import 'package:gearguard/views/widgets/custom_snack_bar.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_cropper/image_cropper.dart';
 import 'package:provider/provider.dart';
 
-class AddBikePage extends StatefulWidget {
-  const AddBikePage({super.key});
+class AddBikeView extends StatefulWidget {
+  const AddBikeView({super.key});
 
   @override
-  State<AddBikePage> createState() => _AddBikePageState();
+  State<AddBikeView> createState() => _AddBikeViewState();
 }
 
-class _AddBikePageState extends State<AddBikePage> {
+class _AddBikeViewState extends State<AddBikeView> {
   final _formKey = GlobalKey<FormState>();
   CroppedFile? _croppedImage;
   bool _isLoading = false;
@@ -29,7 +29,7 @@ class _AddBikePageState extends State<AddBikePage> {
     setState(() => _isLoading = true);
 
     try {
-      final bikeViewModel = Provider.of<BikeViewModel>(context, listen: false);
+      final bikeViewModel = Provider.of<BikeViewmodel>(context, listen: false);
       _croppedImage = await bikeViewModel.loadBikePicture(context);
     } catch (e) {
       if (!mounted) return;
@@ -47,15 +47,11 @@ class _AddBikePageState extends State<AddBikePage> {
     if (_formKey.currentState!.validate()) {
       _formKey.currentState!.save();
 
-      final bikeViewModel = Provider.of<BikeViewModel>(context, listen: false);
+      final bikeViewModel = Provider.of<BikeViewmodel>(context, listen: false);
 
       try {
-        String? imageUrl =
-            await bikeViewModel.uploadBikePicture(_croppedImage!);
-        if (imageUrl != null) {
           await bikeViewModel.addBike(
-              _brand, _model, _year, _type, _mileage, imageUrl);
-        }
+              _brand, _model, _year, _type, _mileage, _croppedImage!);
 
         if (mounted) {
           context.go('/profile');

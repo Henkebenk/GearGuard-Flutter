@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-class ForumPage extends StatelessWidget {
-  const ForumPage({super.key});
+class ForumView extends StatelessWidget {
+  const ForumView({super.key});
 
   @override
   Widget build(BuildContext context) {

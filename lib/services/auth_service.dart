@@ -50,82 +50,25 @@ class AuthService extends ChangeNotifier {
 
   Future<void> signInWithGoogle() async {
     try {
-      print('Starting Google Sign In process...');
+      final GoogleSignInAccount? googleUser = await GoogleSignIn().signIn();
+      final GoogleSignInAuthentication? googleAuth =
+          await googleUser?.authentication;
 
-      print('Attempting silent sign in...');
-      GoogleSignInAccount? googleUser = await _googleSignIn.signInSilently();
-
-      if (googleUser == null) {
-        print('Silent sign in failed. Attempting regular sign in...');
-        googleUser = await _googleSignIn.signIn();
-      }
-
-      if (googleUser == null) {
-        print('Google Sign In was canceled by the user');
-        return;
-      }
-
-      print('Google Sign In successful. User: ${googleUser.email}');
-      print('Attempting to get auth details...');
-      final GoogleSignInAuthentication googleAuth =
-          await googleUser.authentication;
-
-      print(
-          'Auth details obtained. Access Token: ${googleAuth.accessToken != null}');
-      print('Auth details obtained. ID Token: ${googleAuth.idToken != null}');
-
-      print('Creating Firebase credential...');
       final credential = GoogleAuthProvider.credential(
-        accessToken: googleAuth.accessToken,
-        idToken: googleAuth.idToken,
+        accessToken: googleAuth?.accessToken,
+        idToken: googleAuth?.idToken,
       );
 
-      print('Attempting to sign in to Firebase...');
+      // Once signed in, return the UserModel
       final UserCredential userCredential =
-          await _auth.signInWithCredential(credential);
-
-      print('Firebase sign in successful. User: ${userCredential.user?.email}');
+          await FirebaseAuth.instance.signInWithCredential(credential);
       _updateUserModel(userCredential.user);
       notifyListeners();
-    } on PlatformException catch (e) {
-      print('PlatformException during Google Sign In:');
-      print('  Code: ${e.code}');
-      print('  Message: ${e.message}');
-      print('  Details: ${e.details}');
-      rethrow;
-    } on FirebaseAuthException catch (e) {
-      print('FirebaseAuthException during Google Sign In:');
-      print('  Code: ${e.code}');
-      print('  Message: ${e.message}');
-      rethrow;
     } catch (e) {
-      print('Unexpected error during Google Sign In: ${e.toString()}');
-      if (e is Error) {
-        print('Stacktrace: ${e.stackTrace}');
-      }
+      print(e.toString());
       rethrow;
     }
   }
-  // Future<void> signInWithGoogle() async {
-  //   try {
-  //     final GoogleSignInAccount? googleUser = await GoogleSignIn().signIn();
-  //     final GoogleSignInAuthentication? googleAuth =
-  //         await googleUser?.authentication;
-
-  //     final credential = GoogleAuthProvider.credential(
-  //       accessToken: googleAuth?.accessToken,
-  //       idToken: googleAuth?.idToken,
-  //     );
-  //     // Once signed in, return the UserModel
-  //     final UserCredential userCredential =
-  //         await FirebaseAuth.instance.signInWithCredential(credential);
-  //     _updateUserModel(userCredential.user);
-  //     notifyListeners();
-  //   } catch (e) {
-  //     print(e.toString());
-  //     rethrow;
-  //   }
-  // }
 
   Future<void> signInWithFacebook() async {
     try {
@@ -264,6 +207,10 @@ class AuthService extends ChangeNotifier {
       print(error);
       rethrow;
     }
+  }
+
+  String getUserProviderId(){
+    return _auth.currentUser!.providerData[0].providerId;
   }
 
   // Sign out current user from facebook, google or email

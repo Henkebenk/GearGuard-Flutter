@@ -210,29 +210,6 @@ class MaintenanceIconButton extends StatelessWidget {
               ),
             ),
           ),
-          // if (maintenanceProg > 90)
-          //   Positioned(
-          //     top: 0,
-          //     right: 0,
-          //     child: Container(
-          //       decoration: BoxDecoration(
-          //         borderRadius: BorderRadius.circular(24),
-          //         color: const Color.fromARGB(255, 209, 103, 95),
-          //       ),
-          //       width: 20,
-          //       height: 20,
-          //       child: Center(
-          //         child: Text(
-          //           "!",
-          //           style: TextStyle(
-          //             fontSize: 16,
-          //               height: 1.2,
-          //               color: Colors.white,
-          //               fontWeight: FontWeight.w800),
-          //         ),
-          //       ),
-          //     ),
-          //   )
         ],
       ),
     );

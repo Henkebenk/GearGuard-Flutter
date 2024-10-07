@@ -1,24 +1,20 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:firebase_storage/firebase_storage.dart';
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:gearguard/models/bike_model.dart';
+import 'package:gearguard/repositories/bike_repository.dart';
 import 'package:gearguard/services/auth_service.dart';
 import 'package:image_cropper/image_cropper.dart';
 import 'package:image_picker/image_picker.dart';
 
-class BikeViewModel extends ChangeNotifier {
-  final FirebaseAuth _auth = FirebaseAuth.instance;
-  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
-  // final FirebaseStorage _storage = FirebaseStorage.instance;
+class BikeViewmodel extends ChangeNotifier {
   final AuthService _authService;
-  String? _userId;
+  final BikeRepository _bikeRepository;
   List<BikeModel> _bikes = [];
   BikeModel? _currentBike;
   bool _isLoading = false;
 
-  //
-  BikeViewModel(this._authService) {
+  BikeViewmodel(this._authService, this._bikeRepository) {
     _authService.addListener(_onAuthStateChanged);
     _onAuthStateChanged();
   }
@@ -29,11 +25,9 @@ class BikeViewModel extends ChangeNotifier {
 
   void _onAuthStateChanged() {
     final user = _authService.currentUser;
-    if (user != null && user.uid != _userId) {
-      _userId = user.uid;
+    if (user != null) {
       loadBikes();
-    } else if (user == null && _userId != null) {
-      _userId = null;
+    } else if (user == null) {
       _bikes = [];
       notifyListeners();
     }
@@ -41,67 +35,29 @@ class BikeViewModel extends ChangeNotifier {
 
   void setCurrentBike(bikeId) {
     try {
-      _currentBike = _bikes.firstWhere((bike) => bike.bikeId == bikeId);
+      _currentBike = _bikes.firstWhere((bike) => bike.id == bikeId);
     } catch (e) {
       print("No bike found by ID!");
     }
   }
 
   Future<void> loadBikes() async {
-    if (_userId == null) return;
-
-    _isLoading = true;
-
     try {
-      await _firestore
-          .collection('users')
-          .doc(_userId)
-          .collection('bikes')
-          .get()
-          .then(
-        (querySnapshot) {
-          _bikes = querySnapshot.docs
-              .map((doc) => BikeModel.fromMap(doc.data()))
-              .toList();
-        },
-      );
+      _bikes = await _bikeRepository.getUserBikes(_authService.currentUser!.uid);
+      notifyListeners();
     } catch (e) {
       print(e.toString());
-    } finally {
-      _isLoading = false;
-      notifyListeners();
     }
   }
 
-  Future<String?> uploadBikePicture(CroppedFile croppedImage) async  {
-    try {
-      User? user = _auth.currentUser;
-
-      if (user != null) {
-        //Upload sent in image
-        final userId = user.uid;
-        final storage = FirebaseStorage.instance;
-        final storageRef = storage.ref().child('user_images').child(userId);
-        final imageRef = storageRef.child('${DateTime.now().millisecondsSinceEpoch}');
-        final imageBytes = await croppedImage.readAsBytes();
-        await imageRef.putData(imageBytes);
-
-        // Get url of uploaded image and update user photoUrl
-        var imageUrl = await imageRef.getDownloadURL();
-        print('-------------------------------------- Image url: $imageUrl');
-
-        return imageUrl;
-
-        // Reload firebaseUser object and update local model
-        // await user.reload();
-        // _updateUserModel(_auth.currentUser);
-      } else {
-        print("No user is currently signed in");
-      }
-    } catch (error) {
-      rethrow;
-    }
-  }
+  // Future<String?> uploadBikePicture(CroppedFile croppedImage) async  {
+  //   try {
+  //     String imageUrl = await _bikeRepository.addImage(_authService.currentUser!.uid, croppedImage);
+  //     return imageUrl;
+  //   } catch (error) {
+  //     rethrow;
+  //   }
+  // }
 
   Future<CroppedFile?> loadBikePicture(BuildContext context) async {
     final ImagePicker picker = ImagePicker();
@@ -135,14 +91,16 @@ class BikeViewModel extends ChangeNotifier {
   }
 
   Future<void> addBike(String brand, String model, int year, String type,
-      int mileage, String imageUrl) async {
-    if (_userId == null) return;
+      int mileage, CroppedFile croppedImage) async {
+
+        String bikeId = DateTime.now().millisecondsSinceEpoch.toString();
 
     try {
+      String imageUrl = await _bikeRepository.addImage(_authService.currentUser!.uid, bikeId ,croppedImage);
       DateTime currentTime = DateTime.now();
       BikeModel newBike = BikeModel(
-          bikeId: DateTime.now().millisecondsSinceEpoch,
-          userId: _userId!,
+          id: bikeId,
+          userId: _authService.currentUser!.uid,
           brand: brand,
           model: model,
           year: year,
@@ -152,11 +110,7 @@ class BikeViewModel extends ChangeNotifier {
           createdAt: currentTime,
           lastUpdate: currentTime);
 
-      await _firestore
-          .collection('users')
-          .doc(_userId)
-          .collection('bikes')
-          .add(newBike.toMap());
+      await _bikeRepository.addBike(_authService.currentUser!.uid, newBike);
       _bikes.add(newBike);
       notifyListeners();
     } catch (e) {

@@ -1,0 +1,71 @@
+// Handles all firestore operations related to bikes
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_storage/firebase_storage.dart';
+import 'package:gearguard/models/bike_model.dart';
+import 'package:image_cropper/image_cropper.dart';
+
+class BikeRepository {
+  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+  final FirebaseStorage _storage = FirebaseStorage.instance;
+
+  Stream<List<BikeModel>> getUserBikeStream(String userId) {
+    return _firestore
+        .collection('users')
+        .doc(userId)
+        .collection('bikes')
+        .snapshots()
+        .map((snapshot) =>
+            snapshot.docs.map((doc) => BikeModel.fromMap(doc.data())).toList());
+  }
+
+  Future<List<BikeModel>> getUserBikes(String userId) async {
+    final snapshot = await _firestore
+        .collection('users')
+        .doc(userId)
+        .collection('bikes')
+        .get();
+
+    return snapshot.docs.map((doc) => BikeModel.fromMap(doc.data())).toList();
+  }
+
+  Future<void> addBike(String userId, BikeModel bike) async {
+    await _firestore
+        .collection('users')
+        .doc(userId)
+        .collection('bikes')
+        .doc(bike.id)
+        .set(bike.toMap());
+  }
+
+  Future<String> addImage(String userId, String bikeId, CroppedFile croppedImage) async {
+    final storageRef = _storage.ref().child('user_images').child(userId);
+    final imageRef =
+        storageRef.child(bikeId);
+    final imageBytes = await croppedImage.readAsBytes();
+    await imageRef.putData(imageBytes);
+    var imageUrl = await imageRef.getDownloadURL();
+    return imageUrl;
+  }
+
+  Future<void> updateBike(String userId, BikeModel bike) async {
+    await _firestore
+        .collection('users')
+        .doc(userId)
+        .collection('bikes')
+        .doc(bike.id)
+        .update(bike.toMap());
+  }
+
+  Future<void> deleteBike(String userId, String bikeId) async {
+    final imageRef = _storage.ref().child('user_images/$userId/$bikeId');
+    await imageRef.delete();
+    
+
+    await _firestore
+        .collection('users')
+        .doc(userId)
+        .collection('bikes')
+        .doc(bikeId)
+        .delete();
+  }
+}

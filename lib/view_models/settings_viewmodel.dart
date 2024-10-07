@@ -1,19 +1,21 @@
 import 'package:flutter/material.dart';
+import 'package:gearguard/services/auth_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-class SettingsViewModel extends ChangeNotifier {
+class SettingsViewmodel extends ChangeNotifier {
   static const String _localeKey = 'app_locale';
   late Locale _currentLocale;
-  final List<Locale> _supportedLocales;
+  final List<Locale> supportedLocale;
+  final AuthService authService;
   SharedPreferences? _prefs;
 
-  SettingsViewModel(this._supportedLocales) 
+  SettingsViewmodel({required this.supportedLocale, required this.authService}) 
       : _currentLocale = Locale(WidgetsBinding.instance.window.locale.languageCode) {
     _initPrefs();
   }
 
   Locale get currentLocale => _currentLocale;
-  List<Locale> get supportedLocales => _supportedLocales;
+  List<Locale> get supportedLocales => supportedLocale;
 
   Future<void> _initPrefs() async {
     _prefs = await SharedPreferences.getInstance();
@@ -22,7 +24,7 @@ class SettingsViewModel extends ChangeNotifier {
 
   void _loadFromPrefs() {
     String? savedLocale = _prefs?.getString(_localeKey);
-    if (savedLocale != null && _supportedLocales.contains(Locale(savedLocale))) {
+    if (savedLocale != null && supportedLocale.contains(Locale(savedLocale))) {
       _currentLocale = Locale(savedLocale);
     } else {
       _currentLocale = _getDefaultLocale();
@@ -32,7 +34,7 @@ class SettingsViewModel extends ChangeNotifier {
 
   Locale _getDefaultLocale() {
     final deviceLocale = Locale(WidgetsBinding.instance.window.locale.languageCode);
-    return _supportedLocales.contains(deviceLocale) ? deviceLocale : _supportedLocales.first;
+    return supportedLocale.contains(deviceLocale) ? deviceLocale : supportedLocale.first;
   }
 
   Future<void> _saveToPrefs() async {
@@ -40,7 +42,7 @@ class SettingsViewModel extends ChangeNotifier {
   }
 
   void setLocale(Locale locale) {
-    if (_currentLocale != locale && _supportedLocales.contains(locale)) {
+    if (_currentLocale != locale && supportedLocale.contains(locale)) {
       _currentLocale = locale;
       _saveToPrefs();
       notifyListeners();
@@ -49,5 +51,13 @@ class SettingsViewModel extends ChangeNotifier {
 
   String getDisplayLanguage(Locale locale) {
     return locale.languageCode;
+  }
+
+  String getUserProviderId() {
+    return authService.getUserProviderId();
+  }
+
+  Future<void> signOut() async {
+    await authService.signOut();
   }
 }

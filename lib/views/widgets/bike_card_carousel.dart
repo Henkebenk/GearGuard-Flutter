@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:gearguard/models/bike_model.dart';
-import 'package:gearguard/view_models/bike_view_model.dart';
+import 'package:gearguard/view_models/home_viewmodel.dart';
 import 'package:gearguard/views/widgets/bike_card_large.dart';
 import 'package:provider/provider.dart';
 
@@ -17,8 +17,8 @@ class _BikeCardCarouselState extends State<BikeCardCarousel> {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      child: Consumer<BikeViewModel>(builder: (context, bikeViewModel, child) {
-        List<BikeModel> bikes = bikeViewModel.bikes;
+      child: Consumer<HomeViewmodel>(builder: (context, homeViewModel, child) {
+        List<BikeModel> bikes = homeViewModel.bikes;
         return Column(
           mainAxisAlignment: MainAxisAlignment.start,
           crossAxisAlignment: CrossAxisAlignment.center,

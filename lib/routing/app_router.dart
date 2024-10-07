@@ -1,18 +1,18 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:gearguard/views/screens/add_bike_page.dart';
-import 'package:gearguard/views/screens/forgot_password_page.dart';
-import 'package:gearguard/views/screens/profile_edit_page.dart';
-import 'package:gearguard/views/screens/settings_page.dart';
-import 'package:gearguard/views/screens/home_page.dart';
-import 'package:gearguard/views/screens/forum_page.dart';
-import 'package:gearguard/views/screens/guide_page.dart';
-import 'package:gearguard/views/screens/view_bike_page.dart';
+import 'package:gearguard/views/screens/add_bike_view.dart';
+import 'package:gearguard/views/screens/forgot_password_view.dart';
+import 'package:gearguard/views/screens/profile_edit_view.dart';
+import 'package:gearguard/views/screens/settings_view.dart';
+import 'package:gearguard/views/screens/home_view.dart';
+import 'package:gearguard/views/screens/forum_view.dart';
+import 'package:gearguard/views/screens/guide_view.dart';
+import 'package:gearguard/views/screens/view_bike_view.dart';
 import 'package:go_router/go_router.dart';
-import '../views/screens/login_page.dart';
-import '../views/screens/register_page.dart';
-import '../views/screens/profile_page.dart';
-import '../views/screens/change_password_page.dart';
+import '../views/screens/login_view.dart';
+import '../views/screens/register_view.dart';
+import '../views/screens/profile_view.dart';
+import '../views/screens/change_password_view.dart';
 import '../views/widgets/bottom_navigation_bar.dart';
 
 final _rootNavigatorKey = GlobalKey<NavigatorState>();
@@ -42,19 +42,19 @@ class AppRouter {
       GoRoute(
         path: loginPath,
         pageBuilder: (context, state) => NoTransitionPage(
-          child: const LoginPage(),
+          child: const LoginView(),
         ),
       ),
       GoRoute(
         path: registerPath,
         pageBuilder: (context, state) => NoTransitionPage(
-          child: const RegisterPage(),
+          child: const RegisterView(),
         ),
       ),
       GoRoute(
         path: forgotPasswordPath,
         pageBuilder: (context, state) => NoTransitionPage(
-          child: const ForgotPasswordPage(),
+          child: const ForgotPasswordView(),
         ),
       ),
       // StatefulShellRoute for tabs (home and profile)
@@ -68,7 +68,7 @@ class AppRouter {
                 path: homePath,
                 pageBuilder: (context, state) {
                   return getPage(
-                    child: const HomePage(),
+                    child: const HomeView(),
                     state: state,
                   );
                 },
@@ -82,7 +82,7 @@ class AppRouter {
                 path: forumPath,
                 pageBuilder: (context, state) {
                   return getPage(
-                    child: const ForumPage(),
+                    child: const ForumView(),
                     state: state,
                   );
                 },
@@ -96,7 +96,7 @@ class AppRouter {
                 path: guidePath,
                 pageBuilder: (context, state) {
                   return getPage(
-                    child: const GuidePage(),
+                    child: const GuideView(),
                     state: state,
                   );
                 },
@@ -110,7 +110,7 @@ class AppRouter {
                 path: profilePath,
                 pageBuilder: (context, state) {
                   return getPage(
-                    child: ProfilePage(),
+                    child: ProfileView(),
                     state: state,
                   );
                 },
@@ -119,7 +119,7 @@ class AppRouter {
                 path: profileChangePasswordPath,
                 pageBuilder: (context, state) {
                   return getPage(
-                    child: const ChangePasswordPage(),
+                    child: const ChangePasswordView(),
                     state: state,
                   );
                 },
@@ -128,7 +128,7 @@ class AppRouter {
                 path: profileSettingsPath,
                 pageBuilder: (context, state) {
                   return getPage(
-                    child: const SettingsPage(),
+                    child: const SettingsView(),
                     state: state,
                   );
                 },
@@ -137,7 +137,7 @@ class AppRouter {
                 path: profileEditPath,
                 pageBuilder: (context, state) {
                   return getPage(
-                    child: const ProfileEditPage(),
+                    child: const ProfileEditView(),
                     state: state,
                   );
                 },
@@ -146,7 +146,7 @@ class AppRouter {
                 path: addBikePath,
                 pageBuilder: (context, state) {
                   return getPage(
-                    child: const AddBikePage(),
+                    child: const AddBikeView(),
                     state: state,
                   );
                 },
@@ -156,7 +156,7 @@ class AppRouter {
                 pageBuilder: (context, state) {
                   final id = state.pathParameters['id'];
                   return getPage(
-                    child: ViewBikePage(bikeId: id,),
+                    child: ViewBikeView(bikeId: id!,),
                     state: state,
                   );
                 },
