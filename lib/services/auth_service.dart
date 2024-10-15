@@ -1,7 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:flutter_facebook_auth/flutter_facebook_auth.dart';
 import 'package:gearguard/models/user_model.dart';
@@ -10,14 +9,13 @@ import 'package:image_picker/image_picker.dart';
 
 class AuthService extends ChangeNotifier {
   final FirebaseAuth _auth = FirebaseAuth.instance;
-  final GoogleSignIn _googleSignIn = GoogleSignIn();
+  // final GoogleSignIn _googleSignIn = GoogleSignIn();
   UserModel? _userModel;
   bool isLoading = true;
 
   AuthService() {
     _auth.authStateChanges().listen((User? user) {
-      print(
-          '--------------------------------------------------------------------User update-------------------------------------------------------------');
+      print('\x1B[32m --- [ User update ] --- \x1B[0m');
       _updateUserModel(user);
       isLoading = false;
       notifyListeners();
@@ -35,17 +33,12 @@ class AuthService extends ChangeNotifier {
   }
 
   Future<void> signInWithEmail(String email, String password) async {
-    try {
-      UserCredential result = await _auth.signInWithEmailAndPassword(
-        email: email,
-        password: password,
-      );
-      _updateUserModel(result.user);
-      notifyListeners();
-    } catch (e) {
-      print(e.toString());
-      rethrow;
-    }
+    UserCredential result = await _auth.signInWithEmailAndPassword(
+      email: email,
+      password: password,
+    );
+    _updateUserModel(result.user);
+    notifyListeners();
   }
 
   Future<void> signInWithGoogle() async {
@@ -148,13 +141,13 @@ class AuthService extends ChangeNotifier {
         final imageBytes = await croppedImage.readAsBytes();
         await imageRef.putData(imageBytes);
 
-        // Get url of uploaded image and update user photoUrl
+        // Get url of uploaded image and update user photoUlr
         String url = await imageRef.getDownloadURL();
         await user.updatePhotoURL(url);
 
-        // Reload firebaseUser object and update local model
         await user.reload();
         _updateUserModel(_auth.currentUser);
+        notifyListeners();
       } else {
         print("No user is currently signed in");
       }
@@ -165,55 +158,36 @@ class AuthService extends ChangeNotifier {
   }
 
   Future<void> updateDisplayName(String newDisplayName) async {
-    try {
-      User? user = _auth.currentUser;
-      await user?.updateDisplayName(newDisplayName);
-      await user?.reload();
-      _updateUserModel(_auth.currentUser);
-      notifyListeners();
-    } catch (error) {
-      rethrow;
-    }
+    User? user = _auth.currentUser;
+    await user?.updateDisplayName(newDisplayName);
+    await user?.reload();
+    _updateUserModel(_auth.currentUser);
+    notifyListeners();
   }
 
   Future<void> updatePassword(
       String currentPassword, String newPassword) async {
-    try {
-      final user = FirebaseAuth.instance.currentUser;
-      final cred = EmailAuthProvider.credential(
-          email: user!.email!, password: currentPassword);
-
-      user.reauthenticateWithCredential(cred).then((value) {
-        user.updatePassword(newPassword).then((_) {
-          print("Succesfully changed password");
-        }).catchError((error) {
-          print("Error while changing password: $error");
-        });
-      }).catchError((error) {
-        print("Error while changing password: $error");
-      });
-
-      await user.updatePassword(newPassword);
-    } catch (e) {
-      print("Error when updating user password");
-      rethrow;
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null || user.email == null) {
+      throw Exception("No authenticated user found or user email is null");
     }
+
+    final cred = EmailAuthProvider.credential(
+        email: user.email!, password: currentPassword);
+
+    await user.reauthenticateWithCredential(cred);
+
+    await user.updatePassword(newPassword);
   }
 
   Future<void> forgotPassword(String email) async {
-    try {
-      await FirebaseAuth.instance.sendPasswordResetEmail(email: email);
-    } catch (error) {
-      print(error);
-      rethrow;
-    }
+    await FirebaseAuth.instance.sendPasswordResetEmail(email: email);
   }
 
-  String getUserProviderId(){
+  String getUserProviderId() {
     return _auth.currentUser!.providerData[0].providerId;
   }
 
-  // Sign out current user from facebook, google or email
   Future<void> signOut() async {
     final AccessToken? facebookAccessToken =
         await FacebookAuth.instance.accessToken;

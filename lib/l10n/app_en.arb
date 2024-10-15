@@ -15,7 +15,7 @@
     "delete_account_confirmation": "Are you sure you want to delete your account? This action cannot be undone. All your data and personal information will be permanently removed.",
     "cancel_msg": "Cancel",
 
-    "sign_in_fail": "Failed to sign in",
+    "sign_in_fail": "Failed to sign in: Wrong email or password",
     "email": "Email",
     "email_empty": "Email cannot be empty",
     "password": "Password",
@@ -25,7 +25,7 @@
     "or": "OR",
     "continue_google": "Continue with Google",
     "continue_facebook": "Continue with Facebook",
-    "no_account": "Don't have an account?",
+    "no_account": "Don''t have an account?",
     "sign_up": "Sign up",
 
     "sign_up_success": "Succesfully created a new account",
@@ -60,5 +60,11 @@
 
     "greetings_morning": "Good morning",
     "greetings_afternoon": "Good afternoon",
-    "greetings_evening": "Good evening"
+    "greetings_evening": "Good evening",
+
+    "brand_empty": "Brand can''t be empty",
+    "model_empty": "Model can''t be empty",
+    "year_invalid": "Enter a valid year",
+    "type_empty": "Type can''t be empty",
+    "mileage_invalid": "Enter a valid mileage(in km)"
 }

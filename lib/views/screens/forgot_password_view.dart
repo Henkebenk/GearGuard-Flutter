@@ -1,103 +1,114 @@
 import 'package:flutter/material.dart';
+import 'package:gearguard/view_models/forgot_password_viewmodel.dart';
+import 'package:gearguard/views/widgets/custom_snack_bar.dart';
 import 'package:go_router/go_router.dart';
-import '../../services/auth_service.dart';
-import 'package:provider/provider.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:provider/provider.dart';
 
-class ForgotPasswordView extends StatefulWidget {
+class ForgotPasswordView extends StatelessWidget {
   const ForgotPasswordView({super.key});
 
   @override
-  State<ForgotPasswordView> createState() => _ForgotPasswordViewState();
-}
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: _buildAppBar(context),
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: _buildForgotPasswordContent(),
+        ),
+      ),
+    );
+  }
 
-class _ForgotPasswordViewState extends State<ForgotPasswordView> {
-  final _formKey = GlobalKey<FormState>();
-  String _email = '';
+  Widget _buildForgotPasswordContent() {
+    return Consumer<ForgotPasswordViewmodel>(
+      builder: (context, viewmodel, _) {
+        return SingleChildScrollView(
+          child: _buildPasswordResetForm(viewmodel, context),
+        );
+      },
+    );
+  }
 
-  void _submit() async {
-    if (_formKey.currentState!.validate()) {
-      _formKey.currentState!.save();
+  Form _buildPasswordResetForm(
+      ForgotPasswordViewmodel viewmodel, BuildContext context) {
+    return Form(
+      key: viewmodel.formKey,
+      child: Column(
+        children: <Widget>[
+          _buildEmailField(context, viewmodel),
+          SizedBox(
+            height: 32,
+          ),
+          _buildForgotPasswordButton(viewmodel, context),
+        ],
+      ),
+    );
+  }
 
-      final authService = Provider.of<AuthService>(context, listen: false);
+  ElevatedButton _buildForgotPasswordButton(
+      ForgotPasswordViewmodel viewmodel, BuildContext context) {
+    return ElevatedButton(
+      style: ElevatedButton.styleFrom(
+        padding: EdgeInsets.symmetric(
+          horizontal: 32,
+          vertical: 12,
+        ),
+      ),
+      onPressed: () => _handleSubmitEmail(context, viewmodel),
+      child: Text(AppLocalizations.of(context)!.password_forgot_btn),
+    );
+  }
 
+  Future<void> _handleSubmitEmail(
+      BuildContext context, ForgotPasswordViewmodel viewmodel) async {
+    if (viewmodel.formKey.currentState!.validate()) {
       try {
-        await authService.forgotPassword(_email);
-        if (mounted) {
-          context.go('/home');
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(
-                  AppLocalizations.of(context)!.password_reset_confirm),
-              behavior: SnackBarBehavior.floating,
-            ),
+        await viewmodel.sendPasswordResetMail();
+        if (context.mounted) {
+          CustomSnackBar.show(
+            context: context,
+            message: AppLocalizations.of(context)!.password_reset_confirm,
+            icon: Icons.check_circle,
           );
+          context.go('/');
         }
       } catch (error) {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text('${AppLocalizations.of(context)!.password_reset_fail}: $error'),
-              behavior: SnackBarBehavior.floating,
-            ),
+        if (context.mounted) {
+          CustomSnackBar.show(
+            context: context,
+            message: AppLocalizations.of(context)!.password_reset_fail,
+            icon: Icons.error,
           );
+          context.go('/');
         }
       }
     }
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(AppLocalizations.of(context)!.password_reset),
-        leading: IconButton(
-          onPressed: () {
-            context.go('/');
-          },
-          icon: const Icon(Icons.arrow_back),
-        ),
+  TextFormField _buildEmailField(
+      BuildContext context, ForgotPasswordViewmodel viewmodel) {
+    return TextFormField(
+      decoration: InputDecoration(
+        border: const OutlineInputBorder(
+            borderRadius: BorderRadius.all(Radius.circular(24))),
+        labelText: AppLocalizations.of(context)!.email,
+        prefixIcon: const Icon(Icons.mail),
       ),
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(16.0),
-          child: SingleChildScrollView(
-            child: Form(
-              key: _formKey,
-              child: Column(
-                children: <Widget>[
-                  TextFormField(
-                    decoration: InputDecoration(
-                      border: const OutlineInputBorder(
-                          borderRadius: BorderRadius.all(Radius.circular(24))),
-                      labelText: AppLocalizations.of(context)!.email,
-                      prefixIcon: const Icon(Icons.mail),
-                    ),
-                    validator: (value) =>
-                        value!.isEmpty ? AppLocalizations.of(context)!.email_empty : null,
-                    onSaved: (value) => _email = value!,
-                  ),
-                  SizedBox(
-                    height: 16,
-                  ),
-                  SizedBox(
-                    height: 16,
-                  ),
-                  ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: 32,
-                        vertical: 12,
-                      ),
-                    ),
-                    onPressed: _submit,
-                    child: Text(AppLocalizations.of(context)!.password_forgot_btn),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
+      validator: (value) => viewmodel.validateEmail(context, value),
+      onChanged: viewmodel.setEmail,
+    );
+  }
+
+  AppBar _buildAppBar(BuildContext context) {
+    return AppBar(
+      title: Text(AppLocalizations.of(context)!.password_reset),
+      leading: IconButton(
+        onPressed: () {
+          context.go('/');
+        },
+        icon: const Icon(Icons.arrow_back),
       ),
     );
   }

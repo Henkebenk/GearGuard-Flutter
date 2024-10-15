@@ -7,7 +7,7 @@
 
 ## Technical Requirements
 
-- [ ] Modular code, following a chosen principle. Reference best practices, e.g., provide links to sources in comments or README file. Consider the Model View ViewModel (MVVM) design pattern recommended by Google for app development. For example, use the Repository design pattern for handling data and network calls. (2 points)
+- [X] Modular code, following a chosen principle. Reference best practices, e.g., provide links to sources in comments or README file. Consider the Model View ViewModel (MVVM) design pattern recommended by Google for app development. For example, use the Repository design pattern for handling data and network calls. (2 points)
 - [ ] Handle large and small screens, or screen rotation, using different layouts. Users should be able to switch from mobile to tablet without losing experience. Ensure information entered by the user is preserved and the layout looks good in both orientations. (2 points)
 - [ ] All pages (widgets) are self-sufficient, with no cross-links in the widget tree. Each widget manages its own content and state as much as possible, rather than relying on global app state. (1 point)
 - [X] Use Provider for app state management. (1 point)
@@ -23,7 +23,7 @@
 - [ ] Use unit testing to test at least two functions in the app, with 50% line coverage. (1 point)
 - [ ] Your own proposal for a technical feature, an elegant solution, or particularly elegant code. (Contact your supervisor and course coordinator before implementing to ensure the proposal is worth points.)
 
-`10/17`
+`12/17`
 
 ## Entrepreneurial Requirements
 

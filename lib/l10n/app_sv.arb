@@ -15,7 +15,7 @@
     "delete_account_confirmation": "Är du säker på att du vill radera ditt konto? Denna åtgärd kan inte ångras. All din data och personlig information kommer att tas bort permanent.",
     "cancel_msg": "Avbryt",
 
-    "sign_in_fail": "Inloggning misslyckades",
+    "sign_in_fail": "Inloggning misslyckades: Fel e-postaddress eller lösenord",
     "email": "E-post",
     "email_empty": "E-postaddressen kan inte vara tom",
     "password": "Lösenord",
@@ -60,5 +60,11 @@
 
     "greetings_morning": "God morgon",
     "greetings_afternoon": "God eftermiddag",
-    "greetings_evening": "God kväll"
+    "greetings_evening": "God kväll",
+
+    "brand_empty": "Märke kan inte vara tom",
+    "model_empty": "Modell kan inte vara tom",
+    "year_invalid": "Ange ett giltigt årtal",
+    "type_empty": "Typen kan inte vara tom",
+    "mileage_invalid": "Ange ett giltigt miltal(angett i km)"
 }

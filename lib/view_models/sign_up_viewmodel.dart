@@ -2,13 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:gearguard/services/auth_service.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
-class RegisterViewmodel extends ChangeNotifier {
+class SignUpViewmodel extends ChangeNotifier {
+  final GlobalKey<FormState> formKey = GlobalKey<FormState>();
   final AuthService authService;
   String _displayName = '';
   String _email = '';
   String _password = '';
 
-  RegisterViewmodel({required this.authService});
+  SignUpViewmodel({required this.authService});
 
   void setDisplayName(String value) {
     _displayName = value;
@@ -40,7 +41,7 @@ class RegisterViewmodel extends ChangeNotifier {
     if (value == null || value.isEmpty) {
       return AppLocalizations.of(context)!.email_empty;
     }
-    // Simple email regex pattern
+    
     final emailRegex = RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$');
     if (!emailRegex.hasMatch(value)) {
       return AppLocalizations.of(context)!.email_wrong_format;
@@ -91,7 +92,7 @@ class RegisterViewmodel extends ChangeNotifier {
     return null;
   }
 
-  Future<void> register() async {
+  Future<void> signUp() async {
     await authService.registerWithEmail(_email, _password, _displayName);
   }
 }

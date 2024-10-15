@@ -93,28 +93,28 @@ class BikeViewmodel extends ChangeNotifier {
   Future<void> addBike(String brand, String model, int year, String type,
       int mileage, CroppedFile croppedImage) async {
 
-        String bikeId = DateTime.now().millisecondsSinceEpoch.toString();
+    //     String bikeId = DateTime.now().millisecondsSinceEpoch.toString();
 
-    try {
-      String imageUrl = await _bikeRepository.addImage(_authService.currentUser!.uid, bikeId ,croppedImage);
-      DateTime currentTime = DateTime.now();
-      BikeModel newBike = BikeModel(
-          id: bikeId,
-          userId: _authService.currentUser!.uid,
-          brand: brand,
-          model: model,
-          year: year,
-          type: type,
-          mileage: mileage,
-          imageUrl: imageUrl,
-          createdAt: currentTime,
-          lastUpdate: currentTime);
+    // try {
+    //   String imageUrl = await _bikeRepository.addImage(_authService.currentUser!.uid, bikeId ,croppedImage);
+    //   DateTime currentTime = DateTime.now();
+    //   BikeModel newBike = BikeModel(
+    //       id: bikeId,
+    //       userId: _authService.currentUser!.uid,
+    //       brand: brand,
+    //       model: model,
+    //       year: year,
+    //       type: type,
+    //       mileage: mileage,
+    //       imageUrl: imageUrl,
+    //       createdAt: currentTime,
+    //       lastUpdate: currentTime);
 
-      await _bikeRepository.addBike(_authService.currentUser!.uid, newBike);
-      _bikes.add(newBike);
-      notifyListeners();
-    } catch (e) {
-      print(e.toString());
-    }
+    //   await _bikeRepository.addBike(_authService.currentUser!.uid, newBike);
+    //   _bikes.add(newBike);
+    //   notifyListeners();
+    // } catch (e) {
+    //   print(e.toString());
+    // }
   }
 }

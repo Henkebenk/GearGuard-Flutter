@@ -28,19 +28,40 @@ class BikeRepository {
     return snapshot.docs.map((doc) => BikeModel.fromMap(doc.data())).toList();
   }
 
-  Future<void> addBike(String userId, BikeModel bike) async {
+  Future<void> addBike(
+      String bikeId,
+      String userId,
+      String brand,
+      String model,
+      int year,
+      String type,
+      int mileage,
+      String imageUrl,
+      DateTime currentTime) async {
+    BikeModel newBike = BikeModel(
+        id: bikeId,
+        userId: userId,
+        brand: brand,
+        model: model,
+        year: year,
+        type: type,
+        mileage: mileage,
+        imageUrl: imageUrl,
+        createdAt: currentTime,
+        lastUpdate: currentTime);
+
     await _firestore
         .collection('users')
         .doc(userId)
         .collection('bikes')
-        .doc(bike.id)
-        .set(bike.toMap());
+        .doc(newBike.id)
+        .set(newBike.toMap());
   }
 
-  Future<String> addImage(String userId, String bikeId, CroppedFile croppedImage) async {
+  Future<String> addImage(
+      String userId, String bikeId, CroppedFile croppedImage) async {
     final storageRef = _storage.ref().child('user_images').child(userId);
-    final imageRef =
-        storageRef.child(bikeId);
+    final imageRef = storageRef.child(bikeId);
     final imageBytes = await croppedImage.readAsBytes();
     await imageRef.putData(imageBytes);
     var imageUrl = await imageRef.getDownloadURL();
@@ -59,7 +80,6 @@ class BikeRepository {
   Future<void> deleteBike(String userId, String bikeId) async {
     final imageRef = _storage.ref().child('user_images/$userId/$bikeId');
     await imageRef.delete();
-    
 
     await _firestore
         .collection('users')

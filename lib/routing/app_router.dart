@@ -9,8 +9,8 @@ import 'package:gearguard/views/screens/forum_view.dart';
 import 'package:gearguard/views/screens/guide_view.dart';
 import 'package:gearguard/views/screens/view_bike_view.dart';
 import 'package:go_router/go_router.dart';
-import '../views/screens/login_view.dart';
-import '../views/screens/register_view.dart';
+import '../views/screens/sign_in_view.dart';
+import '../views/screens/sign_up_view.dart';
 import '../views/screens/profile_view.dart';
 import '../views/screens/change_password_view.dart';
 import '../views/widgets/bottom_navigation_bar.dart';
@@ -30,25 +30,25 @@ const profileSettingsPath = '/settings';
 const profileEditPath = '/edit';
 const addBikePath = '/add-bike';
 const bikePath = '/bike';
-const loginPath = '/';
-const registerPath = '/register';
+const signInPath = '/';
+const signUpPath = '/sign-up';
 const forgotPasswordPath = '/forgot-password';
 
 class AppRouter {
   static final GoRouter router = GoRouter(
     navigatorKey: _rootNavigatorKey,
-    initialLocation: loginPath,
+    initialLocation: signInPath,
     routes: [
       GoRoute(
-        path: loginPath,
+        path: signInPath,
         pageBuilder: (context, state) => NoTransitionPage(
-          child: const LoginView(),
+          child: const SignInView(),
         ),
       ),
       GoRoute(
-        path: registerPath,
+        path: signUpPath,
         pageBuilder: (context, state) => NoTransitionPage(
-          child: const RegisterView(),
+          child: const SignUpView(),
         ),
       ),
       GoRoute(
@@ -178,12 +178,12 @@ class AppRouter {
     ],
     redirect: (BuildContext context, GoRouterState state) async {
       final bool loggedIn = FirebaseAuth.instance.currentUser != null;
-      final bool loggingIn = state.matchedLocation == loginPath;
-      final bool registering = state.matchedLocation == registerPath;
+      final bool loggingIn = state.matchedLocation == signInPath;
+      final bool isSigningUp = state.matchedLocation == signUpPath;
       final bool forgotPassword = state.matchedLocation == forgotPasswordPath;
-      if (!loggedIn && registering) return registerPath;
+      if (!loggedIn && isSigningUp) return signUpPath;
       if (!loggedIn && forgotPassword) return forgotPasswordPath;
-      if (!loggedIn) return loginPath;
+      if (!loggedIn) return signInPath;
       if (loggingIn) return homePath;
 
       return null;
