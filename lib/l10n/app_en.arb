@@ -61,6 +61,8 @@
     "greetings_morning": "Good morning",
     "greetings_afternoon": "Good afternoon",
     "greetings_evening": "Good evening",
+    "bikes_not_found" : "No Bikes found",
+    "go_to_profile" : "Go to profile",
 
     "brand_empty": "Brand can''t be empty",
     "model_empty": "Model can''t be empty",

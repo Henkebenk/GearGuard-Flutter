@@ -61,6 +61,8 @@
     "greetings_morning": "God morgon",
     "greetings_afternoon": "God eftermiddag",
     "greetings_evening": "God kväll",
+    "bikes_not_found" : "Inga cyklar hittades",
+    "go_to_profile" : "Till profilsidan",
 
     "brand_empty": "Märke kan inte vara tom",
     "model_empty": "Modell kan inte vara tom",

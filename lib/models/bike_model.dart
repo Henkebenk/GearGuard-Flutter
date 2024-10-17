@@ -1,3 +1,5 @@
+import 'package:gearguard/models/component_model.dart';
+
 class BikeModel {
   final String id;
   final String userId;
@@ -9,6 +11,7 @@ class BikeModel {
   final String? imageUrl;
   final DateTime createdAt;
   final DateTime lastUpdate;
+  final List<ComponentModel> components;
 
   BikeModel({
     required this.id,
@@ -20,26 +23,28 @@ class BikeModel {
     required this.mileage,
     this.imageUrl,
     required this.createdAt,
-    required this.lastUpdate
+    required this.lastUpdate,
+    required this.components,
   });
 
   Map<String, dynamic> toMap() {
     return {
-      'id' : id,
-      'userId' : userId,
+      'id': id,
+      'userId': userId,
       'brand': brand,
       'model': model,
-      'year' : year,
-      'type' : type,
+      'year': year,
+      'type': type,
       'mileage': mileage,
       'imageUrl': imageUrl,
-      'createdAt' : createdAt,
-      'lastUpdate' : lastUpdate
+      'createdAt': createdAt,
+      'lastUpdate': lastUpdate,
+      'components': components.map((component) => component.toMap()).toList(),
     };
   }
 
   factory BikeModel.fromMap(Map<String, dynamic> map) {
-    print("In bike.fromMap -> ${map['createdAt']}");  
+    print("In bike.fromMap -> ${map['createdAt']}");
     return BikeModel(
       id: map['id'] ?? 'Unknown',
       userId: map['userId'] ?? 'Unknown',
@@ -49,8 +54,12 @@ class BikeModel {
       type: map['type'] ?? 'Unknown',
       mileage: map['mileage'] ?? 0,
       imageUrl: map['imageUrl'],
-      createdAt : map['createdAt'].toDate(),
+      createdAt: map['createdAt'].toDate(),
       lastUpdate: map['lastUpdate'].toDate(),
+      components: (map['components'] as List<dynamic>?)
+              ?.map((componentMap) => ComponentModel.fromMap(componentMap))
+              .toList() ??
+          [],
     );
   }
 }

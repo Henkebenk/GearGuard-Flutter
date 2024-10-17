@@ -93,6 +93,6 @@ class SignUpViewmodel extends ChangeNotifier {
   }
 
   Future<void> signUp() async {
-    await authService.registerWithEmail(_email, _password, _displayName);
+    await authService.signUpWithEmail(_email, _password, _displayName);
   }
 }

@@ -132,11 +132,11 @@ class AddBikeViewmodel extends ChangeNotifier {
     }
 
     String bikeId = DateTime.now().millisecondsSinceEpoch.toString();
-    String imageUrl = await bikeRepository.addImage(_user!.uid, bikeId ,_croppedImage!);
+    String imageUrl = await bikeRepository.addImage(_user!.uid, bikeId ,_croppedImage!, 'bikes');
 
     DateTime currentTime = DateTime.now();
 
-    await bikeRepository.addBike(
+    await bikeRepository.createNewBike(
       bikeId,
       _user!.uid,
       _brand,

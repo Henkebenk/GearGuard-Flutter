@@ -1,0 +1,199 @@
+import 'package:flutter/material.dart';
+import 'package:gearguard/models/bike_model.dart';
+import 'package:gearguard/models/category_model.dart';
+import 'package:gearguard/models/component_model.dart';
+import 'package:gearguard/models/user_model.dart';
+import 'package:gearguard/repositories/bike_repository.dart';
+import 'package:gearguard/services/auth_service.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:image_cropper/image_cropper.dart';
+import 'package:image_picker/image_picker.dart';
+
+class AddComponentViewmodel extends ChangeNotifier {
+  final GlobalKey<FormState> formKey = GlobalKey<FormState>();
+  final AuthService authService;
+  final BikeRepository bikeRepository;
+  UserModel? _user;
+  BikeModel? _currentBike;
+  List<BikeModel> _bikes = [];
+
+  CroppedFile? _croppedImage;
+  bool _isLoading = false;
+  String _brand = '';
+  String _model = '';
+  CategoryModel? _category;
+  int _mileage = 0;
+  int _serviceInterval = 0;
+
+  AddComponentViewmodel(
+      {required this.authService, required this.bikeRepository}) {
+    authService.addListener(_onAuthStateChanged);
+    _onAuthStateChanged();
+  }
+
+  bool get isLoading => _isLoading;
+  CroppedFile? get croppedImage => _croppedImage;
+  String? get currentBikeId => _currentBike?.id;
+  CategoryModel? get currentCategory => _category;
+
+   void _onAuthStateChanged() {
+    _user = authService.currentUser;
+    if (_user != null) {
+      subscribeToBikes();
+    } else {
+      _bikes = [];
+      notifyListeners();
+    }
+  }
+
+  Future<void> subscribeToBikes() async {
+    if (authService.currentUser != null) {
+      bikeRepository
+          .getUserBikeStream(authService.currentUser!.uid)
+          .listen((bikes) {
+        _bikes = bikes;
+        notifyListeners();
+      });
+    }
+    notifyListeners();
+  }
+
+  void getCurrentBike(String bikeId) {
+    _currentBike = _bikes.firstWhere(
+      (bike) => bike.id == bikeId,
+    );
+    notifyListeners();
+  }
+
+  void setBrand(String value) {
+    _brand = value;
+    notifyListeners();
+  }
+
+  void setModel(String value) {
+    _model = value;
+    notifyListeners();
+  }
+
+  void setCategory(CategoryModel value) {
+    _category = value;
+    notifyListeners();
+  }
+
+  void setMileage(int value) {
+    _mileage = value;
+  }
+
+  void setServiceInterval(int value) {
+    _serviceInterval = value;
+  }
+
+  String? validateBrand(BuildContext context, String? value) {
+    if (value == null || value.isEmpty) {
+      return AppLocalizations.of(context)!.brand_empty;
+    }
+    return null;
+  }
+
+  String? validateModel(BuildContext context, String? value) {
+    if (value == null || value.isEmpty) {
+      return AppLocalizations.of(context)!.model_empty;
+    }
+    return null;
+  }
+
+  String? validateYear(BuildContext context, int? value) {
+    if (value == null || value < 1800 || value > DateTime.now().year + 1) {
+      return AppLocalizations.of(context)!.year_invalid;
+    }
+    return null;
+  }
+
+  String? validateCategory(BuildContext context, CategoryModel? value) {
+    if (value == null) {
+      return AppLocalizations.of(context)!.type_empty;
+    }
+    return null;
+  }
+
+  String? validateMileage(BuildContext context, int? value) {
+    if (value == null || value < 0) {
+      return AppLocalizations.of(context)!.mileage_invalid;
+    }
+    return null;
+  }
+
+  String? validateServiceInterval (BuildContext context, int? value) {
+    if (value == null || value < 0) {
+      return AppLocalizations.of(context)!.mileage_invalid; // TODO: CHANGE THIS TO SERVICE INTERVAL
+    }
+    return null;
+  }
+
+  Future<void> uploadComponentPicture(
+    BuildContext context,
+  ) async {
+    _isLoading = true;
+    notifyListeners();
+    final ImagePicker picker = ImagePicker();
+    final XFile? image = await picker.pickImage(source: ImageSource.gallery);
+    if (image == null || !context.mounted) {
+      _isLoading = false;
+      notifyListeners();
+      throw ();
+    }
+
+    _croppedImage = await ImageCropper().cropImage(
+      sourcePath: image.path,
+      aspectRatio: CropAspectRatio(ratioX: 1, ratioY: 1),
+      compressQuality: 50,
+      uiSettings: [
+        AndroidUiSettings(
+          toolbarTitle: "Crop image",
+          toolbarColor: Theme.of(context).colorScheme.surface,
+          toolbarWidgetColor: Theme.of(context).colorScheme.onSurface,
+          activeControlsWidgetColor: Theme.of(context).colorScheme.primary,
+          backgroundColor: Theme.of(context).colorScheme.surface,
+          hideBottomControls: true,
+          aspectRatioPresets: [
+            CropAspectRatioPreset.square,
+          ],
+        ),
+      ],
+    );
+    _isLoading = false;
+    notifyListeners();
+  }
+
+  Future<void> addComponent() async {
+    // TODO: MAKE SURE CATEGORY IS SET
+    DateTime currentTime = DateTime.now();
+    String? imageUrl;
+
+    if (_croppedImage != null) {
+      imageUrl = await bikeRepository.addImage(
+          _user!.uid, _currentBike!.id, _croppedImage!, 'components');
+    }
+
+    final newComponent = ComponentModel(
+      id: currentTime.microsecondsSinceEpoch.toString(),
+      bikeId: _currentBike!.id,
+      userId: _user!.uid,
+      brand: _brand,
+      model: _model,
+      category: _category!,
+      mileage: _mileage,
+      serviceInterval: _serviceInterval,
+      imageUrl: imageUrl,
+      createdAt: currentTime,
+      lastUpdate: currentTime,
+    );
+
+    _currentBike!.components.add(newComponent);
+
+    bikeRepository.updateBike(_user!.uid, _currentBike!);
+
+    _croppedImage = null;
+    notifyListeners();
+  }
+}

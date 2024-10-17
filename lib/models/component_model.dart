@@ -1,23 +1,27 @@
+import 'package:gearguard/models/category_model.dart';
+
 class ComponentModel {
-  final int componentId;
+  final String id;
   final String bikeId;
   final String userId;
   final String brand;
   final String model;
-  final String category;
+  final CategoryModel category;
   final int mileage;
+  final int serviceInterval;
   final String? imageUrl;
   final DateTime createdAt;
   final DateTime lastUpdate;
 
   ComponentModel({
-    required this.componentId,
+    required this.id,
     required this.bikeId,
     required this.userId,
     required this.brand,
     required this.model,
     required this.category,
     required this.mileage,
+    required this.serviceInterval,
     this.imageUrl,
     required this.createdAt,
     required this.lastUpdate
@@ -25,13 +29,14 @@ class ComponentModel {
 
   Map<String, dynamic> toMap() {
     return {
-      'componentId' : componentId,
+      'componentId' : id,
       'bikeId' : bikeId,
       'userId' : userId,
       'brand': brand,
       'model': model,
-      'type' : category,
+      'category' : category.name,
       'mileage': mileage,
+      'serviceInterval': serviceInterval,
       'imageUrl': imageUrl,
       'createdAt' : createdAt,
       'lastUpdate' : lastUpdate
@@ -41,13 +46,14 @@ class ComponentModel {
   factory ComponentModel.fromMap(Map<String, dynamic> map) {
     print("In bike.fromMap -> ${map['createdAt']}");  
     return ComponentModel(
-      componentId: map['componentId'] ?? 0,
+      id: map['componentId'] ?? 0,
       bikeId: map['bikeId'] ?? 0,
       userId: map['userId'] ?? 'Unknown',
       brand: map['brand'] ?? 'Unknown',
       model: map['model'] ?? 'Unknown',
-      category: map['category'] ?? 'Unknown',
+      category: CategoryEnumExtension.fromString(map['category'] ?? ''),
       mileage: map['mileage'] ?? 0,
+      serviceInterval: map['serviceInterval'] ?? 0,
       imageUrl: map['imageUrl'],
       createdAt : map['createdAt'].toDate(),
       lastUpdate: map['lastUpdate'].toDate(),

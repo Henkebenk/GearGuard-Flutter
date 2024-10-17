@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:gearguard/models/bike_model.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:gearguard/models/component_model.dart';
+import 'package:go_router/go_router.dart';
 
 class BikeCardLarge extends StatelessWidget {
   final BikeModel bike;
@@ -9,6 +11,9 @@ class BikeCardLarge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    bike.components.sort((b, a) => (a.mileage / a.serviceInterval)
+        .compareTo(b.mileage / b.serviceInterval));
+
     return Stack(
       children: [
         Container(
@@ -61,90 +66,114 @@ class BikeCardLarge extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Padding(
-                padding: const EdgeInsets.all(8.0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                padding: const EdgeInsets.only(left: 8, top: 8, right: 8),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
-                      "${bike.brand} ${bike.model}",
-                      style: TextStyle(
-                        fontSize: 24.0,
-                        fontWeight: FontWeight.w600,
-                        color: Colors.white,
-                      ),
-                    ),
-                    Row(
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        SvgPicture.asset(
-                          height: 20,
-                          'assets/icons/distance.svg',
-                          colorFilter: ColorFilter.mode(
-                          const Color.fromARGB(255, 209, 209, 209),
-                          BlendMode.srcIn),
-                        ),
-                        SizedBox(
-                          width: 4,
-                        ),
                         Text(
-                          "${bike.mileage}km",
+                          "${bike.brand} ${bike.model}",
                           style: TextStyle(
-                              fontSize: 20.0,
-                              fontWeight: FontWeight.w500,
-                              color: const Color.fromARGB(255, 209, 209, 209)),
+                            fontSize: 24.0,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.white,
+                          ),
+                        ),
+                        Row(
+                          children: [
+                            SvgPicture.asset(
+                              height: 20,
+                              'assets/icons/distance.svg',
+                              colorFilter: ColorFilter.mode(
+                                  const Color.fromARGB(255, 209, 209, 209),
+                                  BlendMode.srcIn),
+                            ),
+                            SizedBox(
+                              width: 4,
+                            ),
+                            Text(
+                              "${bike.mileage}km",
+                              style: TextStyle(
+                                  fontSize: 20.0,
+                                  fontWeight: FontWeight.w500,
+                                  color:
+                                      const Color.fromARGB(255, 209, 209, 209)),
+                            ),
+                          ],
                         ),
                       ],
                     ),
+                    TextButton(
+                      onPressed: () => context.go('/bike/${bike.id}'),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color.fromARGB(125, 0, 0, 0),
+                      ),
+                      child: Icon(
+                        Icons.chevron_right,
+                        color: Colors.white,
+                      ),
+                    )
                   ],
                 ),
               ),
-              ShaderMask(
-                shaderCallback: (Rect bounds) {
-                  return LinearGradient(
-                    begin: Alignment.centerLeft,
-                    end: Alignment.centerRight,
-                    colors: [
-                      const Color.fromARGB(100, 0, 0, 0),
-                      Colors.white,
-                      Colors.white,
-                      const Color.fromARGB(100, 0, 0, 0),
-                    ],
-                    stops: [0.0, 0.05, 0.95, 1.0],
-                  ).createShader(bounds);
-                },
-                blendMode: BlendMode.dstIn,
-                child: SizedBox(
-                  height: 64,
-                  child: SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Row(
-                      children: [
-                        SizedBox(width: 16),
-                        MaintenanceIconButton(
-                            iconName: 'chain', maintenanceProg: 95),
-                        SizedBox(width: 16),
-                        MaintenanceIconButton(
-                            iconName: 'fork', maintenanceProg: 72),
-                        SizedBox(width: 16),
-                        MaintenanceIconButton(
-                            iconName: 'derailleur', maintenanceProg: 60),
-                        SizedBox(width: 16),
-                        MaintenanceIconButton(
-                            iconName: 'pedals', maintenanceProg: 55),
-                        SizedBox(width: 16),
-                        MaintenanceIconButton(
-                            iconName: 'tire', maintenanceProg: 30),
-                        SizedBox(width: 16),
-                        MaintenanceIconButton(
-                            iconName: 'brake-pad', maintenanceProg: 25),
-                        SizedBox(width: 16),
-                        MaintenanceIconButton(
-                            iconName: 'brake-lever', maintenanceProg: 25),
-                        SizedBox(width: 16),
-                      ],
+              if (bike.components.isNotEmpty)
+                Column(
+                  children: [
+                    SizedBox(
+                      height: 8,
                     ),
-                  ),
+                    ShaderMask(
+                      shaderCallback: (Rect bounds) {
+                        return LinearGradient(
+                          begin: Alignment.centerLeft,
+                          end: Alignment.centerRight,
+                          colors: [
+                            const Color.fromARGB(100, 0, 0, 0),
+                            Colors.white,
+                            Colors.white,
+                            const Color.fromARGB(100, 0, 0, 0),
+                          ],
+                          stops: [0.0, 0.05, 0.95, 1.0],
+                        ).createShader(bounds);
+                      },
+                      blendMode: BlendMode.dstIn,
+                      child: SizedBox(
+                        height: 64,
+                        child: SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          child: Row(
+                            children: [
+                              SizedBox(
+                                width: 8,
+                              ),
+                              Row(
+                                children: bike.components
+                                    .map((component) => Row(
+                                          children: [
+                                            SizedBox(
+                                              width: 8,
+                                            ),
+                                            MaintenanceIconButton(
+                                                component: component),
+                                            SizedBox(
+                                              width: 8,
+                                            ),
+                                          ],
+                                        ))
+                                    .toList(),
+                              ),
+                              SizedBox(
+                                width: 8,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-              ),
               SizedBox(height: 16),
             ],
           ),
@@ -157,15 +186,14 @@ class BikeCardLarge extends StatelessWidget {
 class MaintenanceIconButton extends StatelessWidget {
   const MaintenanceIconButton({
     super.key,
-    required this.iconName,
-    required this.maintenanceProg,
+    required this.component,
   });
-
-  final dynamic iconName;
-  final int maintenanceProg;
+  final ComponentModel component;
 
   @override
   Widget build(BuildContext context) {
+    final wear = component.mileage / component.serviceInterval;
+
     return Container(
       width: 64,
       height: 64,
@@ -180,9 +208,9 @@ class MaintenanceIconButton extends StatelessWidget {
             width: 64,
             child: CircularProgressIndicator(
               strokeWidth: 2.5,
-              value: maintenanceProg / 100,
+              value: wear,
               semanticsLabel: 'Circular progress indicator',
-              color: (maintenanceProg > 80)
+              color: (wear > 0.8)
                   ? const Color.fromARGB(255, 233, 113, 104)
                   : Color(0xffe0e4db),
               backgroundColor:
@@ -193,7 +221,7 @@ class MaintenanceIconButton extends StatelessWidget {
             child: IconButton.filled(
               onPressed: null,
               icon: SvgPicture.asset(
-                'assets/icons/$iconName.svg',
+                'assets/icons/component_categories/${component.category.name}.svg',
                 width: 32,
                 height: 32,
                 colorFilter: ColorFilter.mode(

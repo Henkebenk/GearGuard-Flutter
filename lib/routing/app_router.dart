@@ -1,6 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:gearguard/views/screens/add_bike_view.dart';
+import 'package:gearguard/views/screens/add_component_view.dart';
 import 'package:gearguard/views/screens/forgot_password_view.dart';
 import 'package:gearguard/views/screens/profile_edit_view.dart';
 import 'package:gearguard/views/screens/settings_view.dart';
@@ -20,6 +21,7 @@ final _homeTabNavigatorKey = GlobalKey<NavigatorState>();
 final _forumTabNavigatorKey = GlobalKey<NavigatorState>();
 final _guideTabNavigatorKey = GlobalKey<NavigatorState>();
 final _profileTabNavigatorKey = GlobalKey<NavigatorState>();
+final _bikeViewTabNavigatorKey = GlobalKey<NavigatorState>();
 
 const homePath = '/home';
 const forumPath = '/forum';
@@ -30,6 +32,7 @@ const profileSettingsPath = '/settings';
 const profileEditPath = '/edit';
 const addBikePath = '/add-bike';
 const bikePath = '/bike';
+const addComponentPath = '/add-component';
 const signInPath = '/';
 const signUpPath = '/sign-up';
 const forgotPasswordPath = '/forgot-password';
@@ -156,7 +159,19 @@ class AppRouter {
                 pageBuilder: (context, state) {
                   final id = state.pathParameters['id'];
                   return getPage(
-                    child: ViewBikeView(bikeId: id!,),
+                    child: ViewBikeView(
+                      bikeId: id!,
+                    ),
+                    state: state,
+                  );
+                },
+              ),
+              GoRoute(
+                path: '$bikePath/:bikeId$addComponentPath',
+                pageBuilder: (context, state) {
+                  final bikeId = state.pathParameters['bikeId'];
+                  return getPage(
+                    child: AddComponentView(bikeId: bikeId!),
                     state: state,
                   );
                 },
@@ -200,5 +215,3 @@ Page getPage({
     child: child,
   );
 }
-
-

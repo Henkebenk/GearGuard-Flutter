@@ -28,7 +28,7 @@ class BikeRepository {
     return snapshot.docs.map((doc) => BikeModel.fromMap(doc.data())).toList();
   }
 
-  Future<void> addBike(
+  Future<void> createNewBike(
       String bikeId,
       String userId,
       String brand,
@@ -39,16 +39,18 @@ class BikeRepository {
       String imageUrl,
       DateTime currentTime) async {
     BikeModel newBike = BikeModel(
-        id: bikeId,
-        userId: userId,
-        brand: brand,
-        model: model,
-        year: year,
-        type: type,
-        mileage: mileage,
-        imageUrl: imageUrl,
-        createdAt: currentTime,
-        lastUpdate: currentTime);
+      id: bikeId,
+      userId: userId,
+      brand: brand,
+      model: model,
+      year: year,
+      type: type,
+      mileage: mileage,
+      imageUrl: imageUrl,
+      createdAt: currentTime,
+      lastUpdate: currentTime,
+      components: [],
+    );
 
     await _firestore
         .collection('users')
@@ -58,10 +60,9 @@ class BikeRepository {
         .set(newBike.toMap());
   }
 
-  Future<String> addImage(
-      String userId, String bikeId, CroppedFile croppedImage) async {
-    final storageRef = _storage.ref().child('user_images').child(userId);
-    final imageRef = storageRef.child(bikeId);
+  Future<String> addImage(String userId, String itemId, CroppedFile croppedImage, String folder) async {
+    final storageRef = _storage.ref().child('user_images').child(userId).child(folder);
+    final imageRef = storageRef.child(itemId);
     final imageBytes = await croppedImage.readAsBytes();
     await imageRef.putData(imageBytes);
     var imageUrl = await imageRef.getDownloadURL();

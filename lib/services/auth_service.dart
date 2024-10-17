@@ -86,7 +86,7 @@ class AuthService extends ChangeNotifier {
   }
 
   // Register user with email
-  Future<void> registerWithEmail(
+  Future<void> signUpWithEmail(
       String email, String password, String displayName) async {
     try {
       UserCredential result = await _auth.createUserWithEmailAndPassword(

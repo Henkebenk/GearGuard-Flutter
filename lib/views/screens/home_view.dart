@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:go_router/go_router.dart';
 import 'package:gearguard/view_models/home_viewmodel.dart';
 import 'package:gearguard/views/widgets/bike_card_carousel.dart';
 import 'package:provider/provider.dart';
@@ -13,14 +14,60 @@ class HomeView extends StatelessWidget {
     return Scaffold(
       body: SafeArea(
         child: SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _buildHeader(context),
-              BikeCardCarousel(),
-            ],
+          child: Consumer<HomeViewmodel>(
+            builder: (context, viewmodel, _) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _buildHeader(context),
+                  viewmodel.bikes.isNotEmpty
+                      ? BikeCardCarousel()
+                      : _buildNoBikeMessage(context)
+                ],
+              );
+            },
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildNoBikeMessage(BuildContext context) {
+    return Center(
+      child: Column(
+        children: [
+          SizedBox(
+            height: 64,
+          ),
+          SvgPicture.asset(
+            height: 56,
+            'assets/icons/empty.svg',
+            colorFilter: ColorFilter.mode(
+              Theme.of(context).colorScheme.secondary,
+              BlendMode.srcIn,
+            ),
+          ),
+          SizedBox(
+            height: 32,
+          ),
+          Text(
+            AppLocalizations.of(context)!.bikes_not_found,
+            style: TextStyle(
+              fontSize: 24,
+            ),
+          ),
+          SizedBox(
+            height: 16,
+          ),
+          Directionality(
+            textDirection: TextDirection.rtl,
+            child: ElevatedButton.icon(
+              onPressed: () => context.go('/profile'),
+              label: Text(AppLocalizations.of(context)!.go_to_profile),
+              icon:Icon(Icons.arrow_back),
+            ),
+          )
+        ],
       ),
     );
   }

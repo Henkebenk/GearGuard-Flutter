@@ -3,6 +3,7 @@ import 'package:gearguard/services/auth_service.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class SignInViewmodel extends ChangeNotifier {
+  // TODO: IMPLEMENT FOCUS NODE
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
   final AuthService authService;
   String _email = '';

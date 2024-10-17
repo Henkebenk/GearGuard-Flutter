@@ -5,6 +5,7 @@ import 'package:gearguard/repositories/bike_repository.dart';
 import 'package:gearguard/routing/app_router.dart';
 import 'package:gearguard/services/theme_provider.dart';
 import 'package:gearguard/view_models/add_bike_viewmodel.dart';
+import 'package:gearguard/view_models/add_component_viewmodel.dart';
 import 'package:gearguard/view_models/change_password_viewmodel.dart';
 import 'package:gearguard/view_models/forgot_password_viewmodel.dart';
 import 'package:gearguard/view_models/home_viewmodel.dart';
@@ -17,7 +18,7 @@ import 'package:gearguard/view_models/view_bike_viewmodel.dart';
 import 'firebase_options.dart';
 import 'package:provider/provider.dart';
 import 'services/auth_service.dart';
-import 'view_models/bike_viewmodel.dart';
+// import 'view_models/bike_viewmodel.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
@@ -30,7 +31,7 @@ void main() async {
 
   final authService = AuthService();
   final bikeRepository = BikeRepository();
-  final bikeViewmodel = BikeViewmodel(authService, bikeRepository);
+  // final bikeViewmodel = BikeViewmodel(authService, bikeRepository);
   final homeViewmodel =
       HomeViewmodel(authService: authService, bikeRepository: bikeRepository);
   final profileViewmodel = ProfileViewmodel(
@@ -38,6 +39,8 @@ void main() async {
   final addBikeViewmodel = AddBikeViewmodel(
       authService: authService, bikeRepository: bikeRepository);
   final viewBikeViewmodel = ViewBikeViewmodel(
+      authService: authService, bikeRepository: bikeRepository);
+  final addComponentViewmodel = AddComponentViewmodel(
       authService: authService, bikeRepository: bikeRepository);
   final settingsViewmodel = SettingsViewmodel(
       supportedLocale: [const Locale('en'), const Locale('sv')],
@@ -59,11 +62,12 @@ void main() async {
         ChangeNotifierProvider.value(value: signUpViewmodel),
         ChangeNotifierProvider.value(value: profileEditViewmodel),
         ChangeNotifierProvider.value(value: signInViewmodel),
-        ChangeNotifierProvider.value(value: bikeViewmodel),
+        // ChangeNotifierProvider.value(value: bikeViewmodel),
         ChangeNotifierProvider.value(value: homeViewmodel),
         ChangeNotifierProvider.value(value: profileViewmodel),
         ChangeNotifierProvider.value(value: addBikeViewmodel),
         ChangeNotifierProvider.value(value: viewBikeViewmodel),
+        ChangeNotifierProvider.value(value: addComponentViewmodel),
         ChangeNotifierProvider.value(value: settingsViewmodel),
         ChangeNotifierProvider.value(value: forgotPasswordViewmodel),
         ChangeNotifierProvider.value(value: changePasswordViewmodel),
