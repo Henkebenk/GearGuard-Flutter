@@ -2,12 +2,15 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:gearguard/repositories/bike_repository.dart';
+import 'package:gearguard/repositories/forum_repository.dart';
+import 'package:gearguard/repositories/user_repository.dart';
 import 'package:gearguard/routing/app_router.dart';
 import 'package:gearguard/services/theme_provider.dart';
 import 'package:gearguard/view_models/add_bike_viewmodel.dart';
 import 'package:gearguard/view_models/add_component_viewmodel.dart';
 import 'package:gearguard/view_models/change_password_viewmodel.dart';
 import 'package:gearguard/view_models/forgot_password_viewmodel.dart';
+import 'package:gearguard/view_models/forum_viewmodel.dart';
 import 'package:gearguard/view_models/home_viewmodel.dart';
 import 'package:gearguard/view_models/sign_in_viewmodel.dart';
 import 'package:gearguard/view_models/profile_edit_viewmodel.dart';
@@ -18,7 +21,6 @@ import 'package:gearguard/view_models/view_bike_viewmodel.dart';
 import 'firebase_options.dart';
 import 'package:provider/provider.dart';
 import 'services/auth_service.dart';
-// import 'view_models/bike_viewmodel.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
@@ -29,9 +31,12 @@ void main() async {
     options: DefaultFirebaseOptions.currentPlatform,
   );
 
-  final authService = AuthService();
+  final userRepository = UserRepository();
+  final authService = AuthService(userRepository: userRepository);
   final bikeRepository = BikeRepository();
-  // final bikeViewmodel = BikeViewmodel(authService, bikeRepository);
+  final forumRepository = ForumRepository();
+
+  
   final homeViewmodel =
       HomeViewmodel(authService: authService, bikeRepository: bikeRepository);
   final profileViewmodel = ProfileViewmodel(
@@ -45,10 +50,13 @@ void main() async {
   final settingsViewmodel = SettingsViewmodel(
       supportedLocale: [const Locale('en'), const Locale('sv')],
       authService: authService);
+  final forumViewmodel = ForumViewmodel(forumRepository: forumRepository, userRepository: userRepository);
   final signUpViewmodel = SignUpViewmodel(authService: authService);
   final signInViewmodel = SignInViewmodel(authService: authService);
-  final forgotPasswordViewmodel = ForgotPasswordViewmodel(authService: authService);
-  final changePasswordViewmodel = ChangePasswordViewmodel(authService: authService);
+  final forgotPasswordViewmodel =
+      ForgotPasswordViewmodel(authService: authService);
+  final changePasswordViewmodel =
+      ChangePasswordViewmodel(authService: authService);
   final profileEditViewmodel = ProfileEditViewmodel(authService: authService);
 
   FirebaseAuth.instance.authStateChanges().listen((User? user) {
@@ -62,8 +70,8 @@ void main() async {
         ChangeNotifierProvider.value(value: signUpViewmodel),
         ChangeNotifierProvider.value(value: profileEditViewmodel),
         ChangeNotifierProvider.value(value: signInViewmodel),
-        // ChangeNotifierProvider.value(value: bikeViewmodel),
         ChangeNotifierProvider.value(value: homeViewmodel),
+        ChangeNotifierProvider.value(value: forumViewmodel),
         ChangeNotifierProvider.value(value: profileViewmodel),
         ChangeNotifierProvider.value(value: addBikeViewmodel),
         ChangeNotifierProvider.value(value: viewBikeViewmodel),
@@ -72,7 +80,6 @@ void main() async {
         ChangeNotifierProvider.value(value: forgotPasswordViewmodel),
         ChangeNotifierProvider.value(value: changePasswordViewmodel),
         ChangeNotifierProvider(create: (context) => ThemeProvider()),
-        // ChangeNotifierProvider(create: (context) => SettingsViewModel([const Locale('en'), const Locale('sv')])),
       ],
       child: MyApp(),
     ),

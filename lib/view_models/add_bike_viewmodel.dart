@@ -127,7 +127,6 @@ class AddBikeViewmodel extends ChangeNotifier {
 
   Future<void> addBike() async {
     if (_croppedImage == null) {
-      print("----------------------------FIRST ERROR");
       throw("Error");
     }
 

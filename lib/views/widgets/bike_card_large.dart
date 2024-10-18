@@ -68,43 +68,47 @@ class BikeCardLarge extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.only(left: 8, top: 8, right: 8),
                 child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  // mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          "${bike.brand} ${bike.model}",
-                          style: TextStyle(
-                            fontSize: 24.0,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.white,
+                    Flexible(
+                      flex: 2,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            "${bike.brand} ${bike.model}",
+                            style: TextStyle(
+                              fontSize: 24.0,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.white,
+                            ),
                           ),
-                        ),
-                        Row(
-                          children: [
-                            SvgPicture.asset(
-                              height: 20,
-                              'assets/icons/distance.svg',
-                              colorFilter: ColorFilter.mode(
-                                  const Color.fromARGB(255, 209, 209, 209),
-                                  BlendMode.srcIn),
-                            ),
-                            SizedBox(
-                              width: 4,
-                            ),
-                            Text(
-                              "${bike.mileage}km",
-                              style: TextStyle(
-                                  fontSize: 20.0,
-                                  fontWeight: FontWeight.w500,
-                                  color:
-                                      const Color.fromARGB(255, 209, 209, 209)),
-                            ),
-                          ],
-                        ),
-                      ],
+                          Row(
+                            children: [
+                              SvgPicture.asset(
+                                height: 20,
+                                'assets/icons/distance.svg',
+                                colorFilter: ColorFilter.mode(
+                                    const Color.fromARGB(255, 209, 209, 209),
+                                    BlendMode.srcIn),
+                              ),
+                              SizedBox(
+                                width: 4,
+                              ),
+                              Text(
+                                "${bike.mileage}km",
+                                style: TextStyle(
+                                    fontSize: 20.0,
+                                    fontWeight: FontWeight.w500,
+                                    color:
+                                        const Color.fromARGB(255, 209, 209, 209)),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
                     ),
+                    Spacer(),
                     TextButton(
                       onPressed: () => context.go('/bike/${bike.id}'),
                       style: ElevatedButton.styleFrom(

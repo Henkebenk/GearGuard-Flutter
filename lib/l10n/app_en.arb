@@ -1,7 +1,6 @@
 {
     "@@locale": "en",
     "home": "Home",
-    "fourm": "Forum",
     "guide": "Guide",
     "profile": "Profile",
     "settings": "Settings",
@@ -68,5 +67,18 @@
     "model_empty": "Model can''t be empty",
     "year_invalid": "Enter a valid year",
     "type_empty": "Type can''t be empty",
-    "mileage_invalid": "Enter a valid mileage(in km)"
+    "mileage_invalid": "Enter a valid mileage(in km)",
+
+    "fourm": "Forum",
+    "time_just_now": "just now",
+    "time_min_ago": "min. ago",
+    "time_hour_ago": "hr. ago",
+    "time_days_ago": "days ago",
+    "time_months_ago": "mo. ago",
+    "time_years_ago": "yr. ago",
+    "posts_not_found": "No posts found in",
+    "first_to_post": "Write post",
+
+
+    "guides_not_found": "No guides were found"
 }

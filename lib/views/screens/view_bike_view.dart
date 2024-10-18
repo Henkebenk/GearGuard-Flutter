@@ -2,7 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:gearguard/models/bike_model.dart';
-import 'package:gearguard/models/category_model.dart';
+import 'package:gearguard/models/component_category_model.dart';
 import 'package:gearguard/models/component_model.dart';
 import 'package:gearguard/view_models/view_bike_viewmodel.dart';
 import 'package:gearguard/views/widgets/detail_tile.dart';

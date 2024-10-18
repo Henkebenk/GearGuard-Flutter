@@ -42,29 +42,21 @@ class ProfileView extends StatelessWidget {
 }
 
 Widget _buildProfileContent(BuildContext context) {
-  return Column(
-    children: [
-      Column(
-        children: [
-          Padding(
-            padding: EdgeInsets.all(16),
-            child: Column(
-              children: [
-                _buildUserInfo(context),
-                SizedBox(
-                  height: 32,
-                ),
-                _buildBikesSection(context),
-                SizedBox(
-                  height: 32,
-                ),
-                _buildMaintenanceSection(context),
-              ],
-            ),
-          ),
-        ],
-      )
-    ],
+  return Padding(
+    padding: EdgeInsets.all(16),
+    child: Column(
+      children: [
+        _buildUserInfo(context),
+        SizedBox(
+          height: 32,
+        ),
+        _buildBikesSection(context),
+        SizedBox(
+          height: 32,
+        ),
+        _buildMaintenanceSection(context),
+      ],
+    ),
   );
 }
 

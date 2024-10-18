@@ -6,9 +6,9 @@ class BottomNavigationBarScaffold extends StatefulWidget {
   final StatefulNavigationShell child;
 
   const BottomNavigationBarScaffold({
-    Key? key,
+    super.key,
     required this.child,
-  }) : super(key: key);
+  });
 
   @override
   State<BottomNavigationBarScaffold> createState() =>

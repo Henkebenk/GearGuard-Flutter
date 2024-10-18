@@ -1,4 +1,4 @@
-import 'package:gearguard/models/category_model.dart';
+import 'package:gearguard/models/component_category_model.dart';
 
 class ComponentModel {
   final String id;
@@ -6,7 +6,7 @@ class ComponentModel {
   final String userId;
   final String brand;
   final String model;
-  final CategoryModel category;
+  final ComponentCategoryModel category;
   final int mileage;
   final int serviceInterval;
   final String? imageUrl;

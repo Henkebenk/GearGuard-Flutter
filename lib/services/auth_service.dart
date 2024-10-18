@@ -1,6 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/material.dart';
+import 'package:gearguard/repositories/user_repository.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:flutter_facebook_auth/flutter_facebook_auth.dart';
 import 'package:gearguard/models/user_model.dart';
@@ -11,9 +12,10 @@ class AuthService extends ChangeNotifier {
   final FirebaseAuth _auth = FirebaseAuth.instance;
   // final GoogleSignIn _googleSignIn = GoogleSignIn();
   UserModel? _userModel;
+  UserRepository userRepository;
   bool isLoading = true;
 
-  AuthService() {
+  AuthService({required this.userRepository}) {
     _auth.authStateChanges().listen((User? user) {
       print('\x1B[32m --- [ User update ] --- \x1B[0m');
       _updateUserModel(user);
@@ -97,6 +99,8 @@ class AuthService extends ChangeNotifier {
       await result.user?.updateDisplayName(displayName);
       await result.user?.reload();
       _updateUserModel(_auth.currentUser);
+      userRepository.updatePublicDisplayname(currentUser!.uid, displayName);
+
       notifyListeners();
     } catch (e) {
       print(e.toString());
@@ -144,6 +148,7 @@ class AuthService extends ChangeNotifier {
         // Get url of uploaded image and update user photoUlr
         String url = await imageRef.getDownloadURL();
         await user.updatePhotoURL(url);
+        await userRepository.updatePublicImageUrl(user.uid, url);
 
         await user.reload();
         _updateUserModel(_auth.currentUser);
@@ -162,6 +167,8 @@ class AuthService extends ChangeNotifier {
     await user?.updateDisplayName(newDisplayName);
     await user?.reload();
     _updateUserModel(_auth.currentUser);
+    await userRepository.updatePublicDisplayname(user!.uid, newDisplayName);
+    print("-------------------------------------");
     notifyListeners();
   }
 

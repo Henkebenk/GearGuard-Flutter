@@ -1,7 +1,6 @@
 {
     "@@locale": "sv",
     "home": "Hem",
-    "fourm": "Forum",
     "guide": "Guide",
     "profile": "Profil",
     "settings": "Inställningar",
@@ -68,5 +67,17 @@
     "model_empty": "Modell kan inte vara tom",
     "year_invalid": "Ange ett giltigt årtal",
     "type_empty": "Typen kan inte vara tom",
-    "mileage_invalid": "Ange ett giltigt miltal(angett i km)"
+    "mileage_invalid": "Ange ett giltigt miltal(angett i km)",
+
+    "fourm": "Forum",
+    "time_just_now": "alldeles nyss",
+    "time_min_ago": "min",
+    "time_hour_ago": "tim",
+    "time_days_ago": "d",
+    "time_months_ago": "må",
+    "time_years_ago": "år",
+    "posts_not_found": "Inga inlägg hittades i",
+    "first_to_post": "Skriv ett inlägg",
+
+    "guides_not_found": "Inga guider hittades"
 }

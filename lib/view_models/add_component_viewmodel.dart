@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:gearguard/models/bike_model.dart';
-import 'package:gearguard/models/category_model.dart';
+import 'package:gearguard/models/component_category_model.dart';
 import 'package:gearguard/models/component_model.dart';
 import 'package:gearguard/models/user_model.dart';
 import 'package:gearguard/repositories/bike_repository.dart';
@@ -21,7 +21,7 @@ class AddComponentViewmodel extends ChangeNotifier {
   bool _isLoading = false;
   String _brand = '';
   String _model = '';
-  CategoryModel? _category;
+  ComponentCategoryModel? _category;
   int _mileage = 0;
   int _serviceInterval = 0;
 
@@ -34,7 +34,7 @@ class AddComponentViewmodel extends ChangeNotifier {
   bool get isLoading => _isLoading;
   CroppedFile? get croppedImage => _croppedImage;
   String? get currentBikeId => _currentBike?.id;
-  CategoryModel? get currentCategory => _category;
+  ComponentCategoryModel? get currentCategory => _category;
 
    void _onAuthStateChanged() {
     _user = authService.currentUser;
@@ -58,11 +58,12 @@ class AddComponentViewmodel extends ChangeNotifier {
     notifyListeners();
   }
 
-  void getCurrentBike(String bikeId) {
+  BikeModel? getCurrentBike(String bikeId) {
     _currentBike = _bikes.firstWhere(
       (bike) => bike.id == bikeId,
     );
-    notifyListeners();
+    // notifyListeners();
+    return _currentBike;
   }
 
   void setBrand(String value) {
@@ -75,7 +76,7 @@ class AddComponentViewmodel extends ChangeNotifier {
     notifyListeners();
   }
 
-  void setCategory(CategoryModel value) {
+  void setCategory(ComponentCategoryModel value) {
     _category = value;
     notifyListeners();
   }
@@ -109,7 +110,7 @@ class AddComponentViewmodel extends ChangeNotifier {
     return null;
   }
 
-  String? validateCategory(BuildContext context, CategoryModel? value) {
+  String? validateCategory(BuildContext context, ComponentCategoryModel? value) {
     if (value == null) {
       return AppLocalizations.of(context)!.type_empty;
     }

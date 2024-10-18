@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:gearguard/models/category_model.dart';
+import 'package:gearguard/models/component_category_model.dart';
 import 'package:gearguard/view_models/add_component_viewmodel.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
@@ -12,7 +12,7 @@ class CategoryDropdown extends StatelessWidget {
   Widget build(BuildContext context) {
     return Consumer<AddComponentViewmodel>(
       builder: (context, viewmodel, child) {
-        return DropdownButtonFormField<CategoryModel>(
+        return DropdownButtonFormField<ComponentCategoryModel>(
           decoration: InputDecoration(
             prefixIcon: Padding(
               padding: const EdgeInsets.all(12.0),
@@ -49,16 +49,21 @@ class CategoryDropdown extends StatelessWidget {
           hint: Text(
             "Category",
           ),
-          onChanged: (CategoryModel? newValue) {
+          onChanged: (ComponentCategoryModel? newValue) {
             if (newValue != null) {
               viewmodel.setCategory(newValue);
             }
           },
-          items: CategoryModel.values.map<DropdownMenuItem<CategoryModel>>(
-            (CategoryModel value) {
-              return DropdownMenuItem<CategoryModel>(
+          items: ComponentCategoryModel.values.map<DropdownMenuItem<ComponentCategoryModel>>(
+            (ComponentCategoryModel value) {
+              return DropdownMenuItem<ComponentCategoryModel>(
                 value: value,
-                child: Text(value.name),
+                child: Text(
+                  value.name,
+                  style: TextStyle(
+                    fontWeight: FontWeight.w300
+                  ),
+                  ),
               );
             },
           ).toList(),
