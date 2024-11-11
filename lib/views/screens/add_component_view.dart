@@ -6,6 +6,7 @@ import 'package:gearguard/views/widgets/category_dropdown.dart';
 import 'package:gearguard/views/widgets/custom_snack_bar.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class AddComponentView extends StatelessWidget {
   final String bikeId;
@@ -61,7 +62,11 @@ class AddComponentView extends StatelessWidget {
           SizedBox(
             height: 16,
           ),
-          _buildMileageField(viewmodel, context),
+          // _buildMileageField(viewmodel, context),
+          // SizedBox(
+          //   height: 16,
+          // ),
+          _buildLastServiceField(viewmodel, context),
           SizedBox(
             height: 16,
           ),
@@ -86,7 +91,7 @@ class AddComponentView extends StatelessWidget {
             vertical: 12,
           ),
         ),
-        child: const Text('Save component'),
+        child: Text(AppLocalizations.of(context)!.save_component),
       ),
     );
   }
@@ -100,11 +105,94 @@ class AddComponentView extends StatelessWidget {
             Radius.circular(24),
           ),
         ),
-        labelText: 'Brand',
+        labelText: AppLocalizations.of(context)!.brand,
         prefixIcon: Icon(Icons.abc),
       ),
       validator: (value) => viewmodel.validateBrand(context, value),
       onChanged: viewmodel.setBrand,
+    );
+  }
+
+  Widget _buildLastServiceField(
+      AddComponentViewmodel viewmodel, BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          child: TextFormField(
+            enabled: viewmodel.hasBeenServiced,
+            keyboardType: TextInputType.number,
+            decoration: InputDecoration(
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.all(
+                  Radius.circular(24),
+                ),
+              ),
+              errorMaxLines: 4,
+              labelText: AppLocalizations.of(context)!.last_service,
+              prefixIcon: Icon(Icons.pin_outlined),
+            ),
+            onChanged: (value) =>
+                viewmodel.setDinstanceSinceService(int.parse(value)),
+            validator: (value) => viewmodel.validateLastService(context,
+                value != null && value.isNotEmpty ? int.tryParse(value) : null),
+          ),
+        ),
+        SizedBox(
+          width: 16,
+        ),
+        SizedBox(
+          width: 140,
+          child: DropdownButtonFormField<String>(
+            decoration: InputDecoration(
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(24),
+                borderSide: BorderSide(
+                  color: Theme.of(context).colorScheme.outline,
+                  width: 1,
+                ),
+              ),
+              filled: true,
+              fillColor: Theme.of(context).colorScheme.surface,
+              contentPadding:
+                  EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+            ),
+            icon: Icon(
+              Icons.keyboard_arrow_down,
+              color: Theme.of(context).colorScheme.secondary,
+            ),
+            dropdownColor: Theme.of(context).colorScheme.surfaceContainer,
+            borderRadius: BorderRadius.circular(24),
+            hint: Text(
+              AppLocalizations.of(context)!.category,
+            ),
+            value: "never",
+            onChanged: (value) => viewmodel.setLastServiceType(value!),
+            items: [
+              DropdownMenuItem(
+                value: "km_ago",
+                child: Text(
+                  AppLocalizations.of(context)!.last_service_km_ago,
+                  style: TextStyle(
+                    fontWeight: FontWeight.w300,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+              DropdownMenuItem(
+                value: "never",
+                child: Text(
+                  AppLocalizations.of(context)!.last_service_never,
+                  style: TextStyle(
+                    fontWeight: FontWeight.w300,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 
@@ -127,23 +215,94 @@ class AddComponentView extends StatelessWidget {
     );
   }
 
-  TextFormField _buildServiceIntervalField(
+  Column _buildServiceIntervalField(
       AddComponentViewmodel viewmodel, BuildContext context) {
-    return TextFormField(
-      keyboardType: TextInputType.number,
-      decoration: InputDecoration(
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.all(
-            Radius.circular(24),
+    return Column(
+      children: [
+        Visibility(
+          visible: viewmodel.showIntervalTip,
+          child: Column(
+            children: [
+              Card(
+                margin: EdgeInsets.all(0),
+                child: Padding(
+                  padding: const EdgeInsets.all(12.0),
+                  child: Row(
+                    children: [
+                      Icon(
+                        size: 24,
+                        Icons.lightbulb_outline,
+                        color:
+                            Theme.of(context).colorScheme.onSecondaryContainer,
+                      ),
+                      SizedBox(
+                        width: 8,
+                      ),
+                      Flexible(
+                        child: RichText(
+                          text: TextSpan(children: [
+                            TextSpan(
+                              style: TextStyle(
+                                fontWeight: FontWeight.w300,
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .onSurfaceVariant),
+                              text:
+                                  "${AppLocalizations.of(context)!.recommended}: ",
+                            ),
+                            TextSpan(
+                              style: TextStyle(
+                                  color: Theme.of(context).colorScheme.primary),
+                              text:
+                                  "${viewmodel.recommendedInterval.toString()} km",
+                            ),
+                            TextSpan(
+                                style: TextStyle(
+                                    fontWeight: FontWeight.w300,
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .onSurfaceVariant),
+                                text: AppLocalizations.of(context)!
+                                    .based_on_cat_type),
+                          ]),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              SizedBox(
+                height: 16,
+              ),
+            ],
           ),
         ),
-        labelText: 'Approximated service interval(km)',
-        prefixIcon: Icon(Icons.build_circle),
-      ),
-      validator: (value) => viewmodel.validateServiceInterval(context,
-          value != null && value.isNotEmpty ? int.tryParse(value) : null),
-      onChanged: (value) =>
-          viewmodel.setServiceInterval(int.tryParse(value) ?? 0),
+        FocusScope(
+          child: Focus(
+            onFocusChange: (focus) => {viewmodel.setShowIntervalTip(focus)},
+            child: TextFormField(
+              keyboardType: TextInputType.number,
+              decoration: InputDecoration(
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.all(
+                    Radius.circular(24),
+                  ),
+                ),
+                labelText:
+                    AppLocalizations.of(context)!.approximated_service_interval,
+                prefixIcon: Icon(Icons.build_circle),
+              ),
+              validator: (value) => viewmodel.validateServiceInterval(
+                  context,
+                  value != null && value.isNotEmpty
+                      ? int.tryParse(value)
+                      : null),
+              onChanged: (value) =>
+                  viewmodel.setServiceInterval(int.tryParse(value) ?? 0),
+            ),
+          ),
+        ),
+      ],
     );
   }
 
@@ -161,7 +320,7 @@ class AddComponentView extends StatelessWidget {
             Radius.circular(24),
           ),
         ),
-        labelText: 'Model',
+        labelText: AppLocalizations.of(context)!.model,
         prefixIcon: Icon(Icons.abc),
       ),
       validator: (value) => viewmodel.validateModel(context, value),
@@ -227,7 +386,7 @@ class AddComponentView extends StatelessWidget {
 
   AppBar _buildAppBar(BuildContext context, AddComponentViewmodel viewmodel) {
     return AppBar(
-      title: const Text('Add component'),
+      title: Text(AppLocalizations.of(context)!.add_component),
       leading: IconButton(
         onPressed: () {
           var currentBikeId = viewmodel.currentBikeId;

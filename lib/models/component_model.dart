@@ -8,6 +8,7 @@ class ComponentModel {
   final String model;
   final ComponentCategoryModel category;
   final int mileage;
+  final int lastService;
   final int serviceInterval;
   final String? imageUrl;
   final DateTime createdAt;
@@ -21,6 +22,7 @@ class ComponentModel {
     required this.model,
     required this.category,
     required this.mileage,
+    required this.lastService,
     required this.serviceInterval,
     this.imageUrl,
     required this.createdAt,
@@ -36,6 +38,7 @@ class ComponentModel {
       'model': model,
       'category' : category.name,
       'mileage': mileage,
+      'lastService': lastService,
       'serviceInterval': serviceInterval,
       'imageUrl': imageUrl,
       'createdAt' : createdAt,
@@ -53,6 +56,7 @@ class ComponentModel {
       model: map['model'] ?? 'Unknown',
       category: CategoryEnumExtension.fromString(map['category'] ?? ''),
       mileage: map['mileage'] ?? 0,
+      lastService: map['mileage'] ?? 0,
       serviceInterval: map['serviceInterval'] ?? 0,
       imageUrl: map['imageUrl'],
       createdAt : map['createdAt'].toDate(),

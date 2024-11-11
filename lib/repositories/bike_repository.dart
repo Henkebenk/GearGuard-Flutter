@@ -2,6 +2,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:gearguard/models/bike_model.dart';
+import 'package:gearguard/models/component_category_model.dart';
 import 'package:image_cropper/image_cropper.dart';
 
 class BikeRepository {
@@ -58,6 +59,33 @@ class BikeRepository {
         .collection('bikes')
         .doc(newBike.id)
         .set(newBike.toMap());
+  }
+
+  final Map<ComponentCategoryModel, int> _recommendedIntervals = {
+    ComponentCategoryModel.tires: 5000,
+    ComponentCategoryModel.brakePad: 1000,
+    ComponentCategoryModel.brakeDisc: 2000,
+    ComponentCategoryModel.brakeCable: 1000,
+    ComponentCategoryModel.chain: 1250,
+    ComponentCategoryModel.cassette: 4000,
+    ComponentCategoryModel.chainring: 2000,
+    ComponentCategoryModel.derailleur: 2000,
+    ComponentCategoryModel.hub: 1750,
+    ComponentCategoryModel.rim: 1500,
+    ComponentCategoryModel.spokes: 300,
+    ComponentCategoryModel.frame: 2000,
+    ComponentCategoryModel.fork: 1250,
+    ComponentCategoryModel.handlebars: 2000,
+    ComponentCategoryModel.saddle: 2000,
+    ComponentCategoryModel.pedals: 2000,
+    ComponentCategoryModel.lighting: 300,
+    ComponentCategoryModel.electricalComponents: 300,
+    ComponentCategoryModel.accessories: 2000,
+    ComponentCategoryModel.other: 2500,
+  };
+
+  int getRecommendedServiceInterval(ComponentCategoryModel category) {
+    return _recommendedIntervals[category] ?? 5000;
   }
 
   Future<String> addImage(String userId, String itemId, CroppedFile croppedImage, String folder) async {

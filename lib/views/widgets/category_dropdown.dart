@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:gearguard/models/component_category_model.dart';
+import 'package:gearguard/utils/get_localized_string.dart';
 import 'package:gearguard/view_models/add_component_viewmodel.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
@@ -54,16 +55,19 @@ class CategoryDropdown extends StatelessWidget {
               viewmodel.setCategory(newValue);
             }
           },
-          items: ComponentCategoryModel.values.map<DropdownMenuItem<ComponentCategoryModel>>(
+          items: ComponentCategoryModel.values
+              .map<DropdownMenuItem<ComponentCategoryModel>>(
             (ComponentCategoryModel value) {
               return DropdownMenuItem<ComponentCategoryModel>(
                 value: value,
                 child: Text(
-                  value.name,
+                  // Convert to readable format
+                  getLocalizedString(value.name, context),
                   style: TextStyle(
-                    fontWeight: FontWeight.w300
+                    fontWeight: FontWeight.w300,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
-                  ),
+                ),
               );
             },
           ).toList(),

@@ -19,11 +19,16 @@ class AddComponentViewmodel extends ChangeNotifier {
 
   CroppedFile? _croppedImage;
   bool _isLoading = false;
+  bool _showIntervalTip = false;
   String _brand = '';
   String _model = '';
   ComponentCategoryModel? _category;
   int _mileage = 0;
   int _serviceInterval = 0;
+  int _lastService = 0;
+  int _recommendedInterval = 0;
+  bool _hasBeenServiced = false;
+  String _lastServiceType = "never";
 
   AddComponentViewmodel(
       {required this.authService, required this.bikeRepository}) {
@@ -31,12 +36,16 @@ class AddComponentViewmodel extends ChangeNotifier {
     _onAuthStateChanged();
   }
 
+  int get recommendedInterval => _recommendedInterval;
+
+  bool get showIntervalTip => _showIntervalTip;
+  bool get hasBeenServiced => _hasBeenServiced;
   bool get isLoading => _isLoading;
   CroppedFile? get croppedImage => _croppedImage;
   String? get currentBikeId => _currentBike?.id;
   ComponentCategoryModel? get currentCategory => _category;
 
-   void _onAuthStateChanged() {
+  void _onAuthStateChanged() {
     _user = authService.currentUser;
     if (_user != null) {
       subscribeToBikes();
@@ -78,6 +87,19 @@ class AddComponentViewmodel extends ChangeNotifier {
 
   void setCategory(ComponentCategoryModel value) {
     _category = value;
+    _recommendedInterval =
+        bikeRepository.getRecommendedServiceInterval(_category!);
+    notifyListeners();
+  }
+
+  void setLastServiceType(String value) {
+    _lastServiceType = value;
+    if (_lastServiceType == "never") {
+      _hasBeenServiced = false;
+      _lastService = _currentBike!.mileage;
+    } else {
+      _hasBeenServiced = true;
+    }
     notifyListeners();
   }
 
@@ -87,6 +109,20 @@ class AddComponentViewmodel extends ChangeNotifier {
 
   void setServiceInterval(int value) {
     _serviceInterval = value;
+  }
+
+  void setDinstanceSinceService(int value) {
+    _lastService = value;
+  }
+
+  void setShowIntervalTip(bool value) {
+    if (currentCategory != null) {
+      _showIntervalTip = value;
+    } else {
+      _showIntervalTip = false;
+    }
+    
+    notifyListeners();
   }
 
   String? validateBrand(BuildContext context, String? value) {
@@ -110,7 +146,8 @@ class AddComponentViewmodel extends ChangeNotifier {
     return null;
   }
 
-  String? validateCategory(BuildContext context, ComponentCategoryModel? value) {
+  String? validateCategory(
+      BuildContext context, ComponentCategoryModel? value) {
     if (value == null) {
       return AppLocalizations.of(context)!.type_empty;
     }
@@ -124,9 +161,20 @@ class AddComponentViewmodel extends ChangeNotifier {
     return null;
   }
 
-  String? validateServiceInterval (BuildContext context, int? value) {
+  String? validateLastService(BuildContext context, int? value) {
+    if ((hasBeenServiced == true && value == null) || (hasBeenServiced == true && value! < 0)) {
+      return AppLocalizations.of(context)!.mileage_invalid;
+    }
+    if (hasBeenServiced == true && value! > _currentBike!.mileage) {
+      return ("Distance since service can't be larger than bikes mileage (${_currentBike!.mileage})");
+    }
+    return null;
+  }
+
+  String? validateServiceInterval(BuildContext context, int? value) {
     if (value == null || value < 0) {
-      return AppLocalizations.of(context)!.mileage_invalid; // TODO: CHANGE THIS TO SERVICE INTERVAL
+      return AppLocalizations.of(context)!
+          .mileage_invalid; // TODO: CHANGE THIS TO SERVICE INTERVAL
     }
     return null;
   }
@@ -184,6 +232,7 @@ class AddComponentViewmodel extends ChangeNotifier {
       model: _model,
       category: _category!,
       mileage: _mileage,
+      lastService: _lastService,
       serviceInterval: _serviceInterval,
       imageUrl: imageUrl,
       createdAt: currentTime,

@@ -11,8 +11,8 @@ class BikeCardLarge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    bike.components.sort((b, a) => (a.mileage / a.serviceInterval)
-        .compareTo(b.mileage / b.serviceInterval));
+    bike.components.sort((b, a) => (a.lastService / a.serviceInterval)
+        .compareTo(b.lastService / b.serviceInterval));
 
     return Stack(
       children: [
@@ -196,7 +196,7 @@ class MaintenanceIconButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final wear = component.mileage / component.serviceInterval;
+    final double wear = component.lastService / component.serviceInterval;
 
     return Container(
       width: 64,

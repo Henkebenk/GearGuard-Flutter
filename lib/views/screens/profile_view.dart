@@ -1,5 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:gearguard/models/bike_model.dart';
 import 'package:gearguard/view_models/profile_viewmodel.dart';
 import 'package:gearguard/views/widgets/bike_card_small.dart';

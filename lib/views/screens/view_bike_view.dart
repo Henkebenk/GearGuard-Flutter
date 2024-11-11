@@ -33,7 +33,7 @@ class ViewBikeView extends StatelessWidget {
           ),
           body: SafeArea(
             child: SingleChildScrollView(
-              child: _buildViewBikeContent(currentBike),
+              child: _buildViewBikeContent(currentBike, context),
             ),
           ),
         );
@@ -41,8 +41,7 @@ class ViewBikeView extends StatelessWidget {
     );
   }
 
-  Column _buildViewBikeContent(
-      BikeModel currentBike) {
+  Column _buildViewBikeContent(BikeModel currentBike, BuildContext context) {
     return Column(
       children: [
         Padding(
@@ -53,11 +52,37 @@ class ViewBikeView extends StatelessWidget {
               SizedBox(
                 height: 16,
               ),
+              _buildAddMaintenanceSection(context),
+              SizedBox(
+                height: 16,
+              ),
               _buildComponentsSection(currentBike),
               SizedBox(
                 height: 16,
               ),
               _buildDetailsSection(currentBike),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Column _buildAddMaintenanceSection(BuildContext context) {
+    return Column(
+      children: [
+        ElevatedButton(
+          style: ElevatedButton.styleFrom(
+            backgroundColor: Theme.of(context).colorScheme.secondaryContainer,
+            foregroundColor: Theme.of(context).colorScheme.onSecondaryContainer,
+          ),
+          onPressed: () => {},
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(Icons.build_circle_outlined),
+              SizedBox(width: 8),
+              Text("Log new maintenance"),
             ],
           ),
         ),
@@ -106,7 +131,8 @@ class ViewBikeView extends StatelessWidget {
       itemCount: currentBike.components.length + 1,
       itemBuilder: (context, index) {
         if (index != currentBike.components.length) {
-          return _buildSmallComponentCard(context, currentBike.components[index]);
+          return _buildSmallComponentCard(
+              context, currentBike.components[index]);
         } else {
           return _buildSmallAddComponentCard(context);
         }
@@ -118,7 +144,7 @@ class ViewBikeView extends StatelessWidget {
     return GestureDetector(
       onTap: () => {
         context.go('/bike/$bikeId/add-component'),
-        },
+      },
       child: Card(
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(24.0),
@@ -133,7 +159,8 @@ class ViewBikeView extends StatelessWidget {
     );
   }
 
-  Card _buildSmallComponentCard(BuildContext context, ComponentModel component) {
+  Card _buildSmallComponentCard(
+      BuildContext context, ComponentModel component) {
     print("COMPONENT: ${component.toMap()}");
     return Card(
       elevation: 3,
@@ -162,7 +189,7 @@ class ViewBikeView extends StatelessWidget {
                   style:
                       TextStyle(color: Theme.of(context).colorScheme.secondary),
                   overflow: TextOverflow.ellipsis,
-                  '${component.serviceInterval - component.mileage}km left',
+                  '${component.serviceInterval - component.lastService}km left',
                 ),
               ],
             ),

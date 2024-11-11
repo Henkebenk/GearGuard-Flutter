@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:gearguard/models/forum_user_detail.dart';
+import 'package:gearguard/utils/get_localized_string.dart';
 import 'package:gearguard/view_models/forum_viewmodel.dart';
 import 'package:gearguard/views/widgets/forum_dropwdown.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:gearguard/utils/camel_case_to_readable.dart';
 import 'dart:math';
 
 class ForumView extends StatelessWidget {
@@ -16,7 +18,7 @@ class ForumView extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Forum'),
-        actions: [ForumDropwdown()],
+        actions: [ForumDropwdown(), SizedBox(width: 8,)],
       ),
       floatingActionButton: ElevatedButton(
         onPressed: () => context.go('/forum'),
@@ -26,7 +28,7 @@ class ForumView extends StatelessWidget {
         child: Consumer<ForumViewmodel>(
           builder: (context, viewmodel, _) {
             return Padding(
-              padding: const EdgeInsets.all(8.0),
+              padding: const EdgeInsets.only(left: 8,right: 8),
               child: viewmodel.isLoading
                   ? const Center(child: CircularProgressIndicator())
                   : viewmodel.posts.isEmpty
@@ -116,7 +118,7 @@ class ForumView extends StatelessWidget {
                                                     ],
                                                   ),
                                                   Text(
-                                                    post.category.name,
+                                                    getLocalizedString(post.category.name,context),
                                                     style: TextStyle(
                                                         color: Theme.of(context)
                                                             .colorScheme
@@ -234,10 +236,11 @@ class ForumView extends StatelessWidget {
             height: 32,
           ),
           Text(
-            "${AppLocalizations.of(context)!.posts_not_found} $category",
+            "${AppLocalizations.of(context)!.posts_not_found} ${getLocalizedString(category!, context)}",
             style: TextStyle(
               fontSize: 24,
             ),
+            textAlign: TextAlign.center,
           ),
           SizedBox(
             height: 16,

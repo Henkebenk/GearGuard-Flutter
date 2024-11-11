@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:gearguard/models/forum_category_model.dart';
+import 'package:gearguard/utils/get_localized_string.dart';
 import 'package:gearguard/view_models/forum_viewmodel.dart';
 import 'package:provider/provider.dart';
+import 'package:gearguard/utils/camel_case_to_readable.dart';
 
 class ForumDropwdown extends StatelessWidget {
   const ForumDropwdown({super.key});
@@ -34,7 +36,7 @@ class ForumDropwdown extends StatelessWidget {
                 (ForumCategoryModel value) {
                   return DropdownMenuItem<ForumCategoryModel>(
                     value: value,
-                    child: Text(value.name),
+                    child: Text(getLocalizedString(value.name, context)),
                   );
                 },
               ).toList(),
