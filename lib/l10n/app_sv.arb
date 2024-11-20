@@ -63,7 +63,7 @@
     "bikes_not_found" : "Inga cyklar hittades",
     "go_to_profile" : "Till profilsidan",
 
-    "brand_empty": "Märke kan inte vara tom",
+    "brand_empty": "Varumärke kan inte vara tom",
     "model_empty": "Modell kan inte vara tom",
     "year_invalid": "Ange ett giltigt årtal",
     "type_empty": "Typen kan inte vara tom",
@@ -92,11 +92,12 @@
 
     "add_component": "Lägg till komponent",
     "category": "Kategori",
-    "brand": "Märke",
+    "brand": "Varumärke",
     "model": "Modell",
     "last_service": "Senaste underhåll",
     "last_service_never": "Aldrig",
     "last_service_km_ago": "km sedan",
+    "last_service_invalid": "Kan inte vara större än cykelns totala miltal",
     "approximated_service_interval": "Uppskattat serviceintervall(km)",
     "recommended": "Rekommenderat",
     "based_on_cat_type": ", baserat på komponentkategori och cykeltyp. Kontrollera komponentens servicemanual för ett mer exakt intervall.",
@@ -122,6 +123,38 @@
     "component_category_saddle": "Sadel",
     "component_category_spokes": "Ekrar",
     "component_category_tires": "Däck",
-    "save_component": "Spara komponent"
+    "save_component": "Spara komponent",
 
+    "register_maintenance": "Registrera nytt underhåll",
+    "components": "Komponenter",
+    "km_left": "km kvar",
+    "details": "Detaljer",
+    "year_model": "Årsmodell",
+    "type": "Typ",
+    "mileage": "Miltal",
+
+    "add_bike": "Lägg till cykel",
+    "import_bike_data": "Importera cykeldata",
+    "save_bike": "Spara cykel",
+
+    "crop_image": "Beskär bild",
+
+    "edit_profile": "Redigera profil",
+    "new_display_name": "Nytt visningsnamn",
+    "new_display_name_success": "Nytt visningsnamn sparat!",
+    "save_changes": "Spara ändringar",
+
+    "add_maintenance": "Registrera underhåll",
+    "today": "Idag",
+    "distance_since_service": "Avstånd sedan underhåll",
+    "distance_invalid": "Ange ett giltigt avstånd",
+    "notes": "Anteckningar",
+    "notes_hint": "Hur gick underhållet?",
+    "notes_long": "Får inte vara längre än 400 tecken",
+    "to_service": "till underhåll",
+    "overdue": "försenad",
+    "components_invalid": "Välj minst en komponent",
+    "save_maintenance": "Spara underhåll",
+    "save_maintenance_success": "Nytt underhåll tillagt",
+    "save_maintenance_fail": "Misslyckades att lägga till underhåll"
 }

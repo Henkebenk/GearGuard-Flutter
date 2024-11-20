@@ -109,7 +109,7 @@ class AddBikeViewmodel extends ChangeNotifier {
       compressQuality: 50,
       uiSettings: [
         AndroidUiSettings(
-          toolbarTitle: "Crop image",
+          toolbarTitle: AppLocalizations.of(context)!.crop_image,
           toolbarColor: Theme.of(context).colorScheme.surface,
           toolbarWidgetColor: Theme.of(context).colorScheme.onSurface,
           activeControlsWidgetColor: Theme.of(context).colorScheme.primary,

@@ -7,7 +7,6 @@ import 'package:gearguard/views/widgets/forum_dropwdown.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
-import 'package:gearguard/utils/camel_case_to_readable.dart';
 import 'dart:math';
 
 class ForumView extends StatelessWidget {

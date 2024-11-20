@@ -56,7 +56,7 @@ class ComponentModel {
       model: map['model'] ?? 'Unknown',
       category: CategoryEnumExtension.fromString(map['category'] ?? ''),
       mileage: map['mileage'] ?? 0,
-      lastService: map['mileage'] ?? 0,
+      lastService: map['lastService'] ?? 0,
       serviceInterval: map['serviceInterval'] ?? 0,
       imageUrl: map['imageUrl'],
       createdAt : map['createdAt'].toDate(),

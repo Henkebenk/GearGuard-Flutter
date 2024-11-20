@@ -166,7 +166,10 @@ class AddComponentViewmodel extends ChangeNotifier {
       return AppLocalizations.of(context)!.mileage_invalid;
     }
     if (hasBeenServiced == true && value! > _currentBike!.mileage) {
-      return ("Distance since service can't be larger than bikes mileage (${_currentBike!.mileage})");
+      return ("${AppLocalizations.of(context)!.last_service_invalid} (${_currentBike!.mileage})");
+    }
+    if (hasBeenServiced == false && _currentBike != null) {
+      _lastService = _currentBike!.mileage;
     }
     return null;
   }

@@ -9,7 +9,8 @@ class ForumRepository {
   }
 
   Stream<List<ForumPostModel>> getPosts() {
-    return _firestore.collection('forumPosts')
+    return _firestore
+        .collection('forumPosts')
         .orderBy('createdAt', descending: true)
         .snapshots()
         .map((snapshot) => snapshot.docs
@@ -18,13 +19,13 @@ class ForumRepository {
   }
 
   Stream<List<ForumPostModel>> getPostsByCategory(String category) {
-  return _firestore.collection('forumPosts')
-      .where('category', isEqualTo: category)
-      .orderBy('createdAt', descending: true)
-      .snapshots()
-      .map((snapshot) => snapshot.docs
-          .map((doc) => ForumPostModel.fromMap(doc.data(), doc.id))
-          .toList());
-}
-
+    return _firestore
+        .collection('forumPosts')
+        .where('category', isEqualTo: category)
+        .orderBy('createdAt', descending: true)
+        .snapshots()
+        .map((snapshot) => snapshot.docs
+            .map((doc) => ForumPostModel.fromMap(doc.data(), doc.id))
+            .toList());
+  }
 }

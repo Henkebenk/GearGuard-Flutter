@@ -9,6 +9,7 @@ import 'package:gearguard/views/widgets/detail_tile.dart';
 import 'package:gearguard/views/widgets/text_divider.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class ViewBikeView extends StatelessWidget {
   final String bikeId;
@@ -56,11 +57,11 @@ class ViewBikeView extends StatelessWidget {
               SizedBox(
                 height: 16,
               ),
-              _buildComponentsSection(currentBike),
+              _buildComponentsSection(currentBike, context),
               SizedBox(
                 height: 16,
               ),
-              _buildDetailsSection(currentBike),
+              _buildDetailsSection(currentBike, context),
             ],
           ),
         ),
@@ -76,13 +77,15 @@ class ViewBikeView extends StatelessWidget {
             backgroundColor: Theme.of(context).colorScheme.secondaryContainer,
             foregroundColor: Theme.of(context).colorScheme.onSecondaryContainer,
           ),
-          onPressed: () => {},
+          onPressed: () => {
+            context.go('/bike/$bikeId/add-maintenance'),
+          },
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Icon(Icons.build_circle_outlined),
               SizedBox(width: 8),
-              Text("Log new maintenance"),
+              Text(AppLocalizations.of(context)!.register_maintenance),
             ],
           ),
         ),
@@ -90,27 +93,36 @@ class ViewBikeView extends StatelessWidget {
     );
   }
 
-  Column _buildDetailsSection(BikeModel currentBike) {
+  Column _buildDetailsSection(BikeModel currentBike, BuildContext context) {
     return Column(
       children: [
         TextDivider(
-          text: "Details",
+          text: AppLocalizations.of(context)!.details,
           leftDiv: false,
         ),
-        DetailTile(type: 'Brand', detail: currentBike.brand),
-        DetailTile(type: 'Model', detail: currentBike.model),
-        DetailTile(type: 'Year model', detail: currentBike.year.toString()),
-        DetailTile(type: 'Type', detail: currentBike.type),
-        DetailTile(type: 'Mileage', detail: currentBike.mileage.toString()),
+        DetailTile(
+            type: AppLocalizations.of(context)!.brand,
+            detail: currentBike.brand),
+        DetailTile(
+            type: AppLocalizations.of(context)!.model,
+            detail: currentBike.model),
+        DetailTile(
+            type: AppLocalizations.of(context)!.year_model,
+            detail: currentBike.year.toString()),
+        DetailTile(
+            type: AppLocalizations.of(context)!.type, detail: currentBike.type),
+        DetailTile(
+            type: AppLocalizations.of(context)!.mileage,
+            detail: currentBike.mileage.toString()),
       ],
     );
   }
 
-  Column _buildComponentsSection(BikeModel currentBike) {
+  Column _buildComponentsSection(BikeModel currentBike, BuildContext context) {
     return Column(
       children: [
         TextDivider(
-          text: "Components",
+          text: AppLocalizations.of(context)!.components,
           leftDiv: false,
         ),
         _buildComponentGrid(currentBike),
@@ -161,7 +173,6 @@ class ViewBikeView extends StatelessWidget {
 
   Card _buildSmallComponentCard(
       BuildContext context, ComponentModel component) {
-    print("COMPONENT: ${component.toMap()}");
     return Card(
       elevation: 3,
       child: Padding(
@@ -189,7 +200,7 @@ class ViewBikeView extends StatelessWidget {
                   style:
                       TextStyle(color: Theme.of(context).colorScheme.secondary),
                   overflow: TextOverflow.ellipsis,
-                  '${component.serviceInterval - component.lastService}km left',
+                 '${(component.serviceInterval - component.lastService)}${AppLocalizations.of(context)!.km_left}'
                 ),
               ],
             ),

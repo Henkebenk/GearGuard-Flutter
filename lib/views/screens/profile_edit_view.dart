@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:gearguard/view_models/profile_edit_viewmodel.dart';
 import 'package:gearguard/views/widgets/custom_snack_bar.dart';
 import 'package:go_router/go_router.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
 
 class ProfileEditView extends StatelessWidget {
@@ -58,7 +59,7 @@ class ProfileEditView extends StatelessWidget {
       style: ElevatedButton.styleFrom(
         padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 12),
       ),
-      child: const Text('Save changes'),
+      child: Text(AppLocalizations.of(context)!.save_changes),
     );
   }
 
@@ -69,7 +70,7 @@ class ProfileEditView extends StatelessWidget {
       if (context.mounted) {
         CustomSnackBar.show(
           context: context,
-          message: "Successfully updated Display name!",
+          message: AppLocalizations.of(context)!.new_display_name_success,
           icon: Icons.check_circle,
         );
         context.go('/profile');
@@ -84,7 +85,7 @@ class ProfileEditView extends StatelessWidget {
         border: const OutlineInputBorder(
             borderRadius: BorderRadius.all(Radius.circular(24))),
         labelText: viewmodel.user!.displayName,
-        hintText: 'New Display name',
+        hintText: AppLocalizations.of(context)!.new_display_name,
         prefixIcon: const Icon(Icons.person),
       ),
       validator: (value) => viewmodel.validateDisplayName(context, value),
@@ -145,7 +146,7 @@ class ProfileEditView extends StatelessWidget {
 
   AppBar _buildAppBar(BuildContext context) {
     return AppBar(
-      title: const Text('Edit profile'),
+      title: Text(AppLocalizations.of(context)!.edit_profile),
       leading: IconButton(
         onPressed: () => context.go('/profile'),
         icon: const Icon(Icons.arrow_back),

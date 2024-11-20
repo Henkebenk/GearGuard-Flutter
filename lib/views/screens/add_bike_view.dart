@@ -5,6 +5,7 @@ import 'package:gearguard/view_models/add_bike_viewmodel.dart';
 import 'package:gearguard/views/widgets/custom_snack_bar.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class AddBikeView extends StatelessWidget {
   const AddBikeView({super.key});
@@ -30,7 +31,7 @@ class AddBikeView extends StatelessWidget {
         children: [
           _buildAddPictureButton(viewmodel, context),
           SizedBox(height: 32),
-          _buildImportFromStravaButton(),
+          _buildImportFromStravaButton(context),
           SizedBox(height: 16),
           _buildBikeDataForm(viewmodel, context),
         ],
@@ -79,7 +80,7 @@ class AddBikeView extends StatelessWidget {
             vertical: 12,
           ),
         ),
-        child: const Text('Save bike'),
+        child: Text(AppLocalizations.of(context)!.save_bike),
       ),
     );
   }
@@ -94,7 +95,7 @@ class AddBikeView extends StatelessWidget {
             Radius.circular(24),
           ),
         ),
-        labelText: 'Mileage (km)',
+        labelText: '${AppLocalizations.of(context)!.mileage} (km)',
         prefixIcon: Icon(Icons.pin),
       ),
       validator: (value) => viewmodel.validateMileage(context,
@@ -112,7 +113,7 @@ class AddBikeView extends StatelessWidget {
             Radius.circular(24),
           ),
         ),
-        labelText: 'Type',
+        labelText: AppLocalizations.of(context)!.type,
         prefixIcon: Icon(Icons.pedal_bike),
       ),
       validator: (value) => viewmodel.validateType(context, value),
@@ -130,7 +131,7 @@ class AddBikeView extends StatelessWidget {
             Radius.circular(24),
           ),
         ),
-        labelText: 'Year model',
+        labelText: AppLocalizations.of(context)!.year_model,
         prefixIcon: Icon(Icons.date_range),
       ),
       validator: (value) => viewmodel.validateYear(context,
@@ -148,7 +149,7 @@ class AddBikeView extends StatelessWidget {
             Radius.circular(24),
           ),
         ),
-        labelText: 'Model',
+        labelText: AppLocalizations.of(context)!.model,
         prefixIcon: Icon(Icons.abc),
       ),
       validator: (value) => viewmodel.validateModel(context, value),
@@ -165,7 +166,7 @@ class AddBikeView extends StatelessWidget {
             Radius.circular(24),
           ),
         ),
-        labelText: 'Brand',
+        labelText: AppLocalizations.of(context)!.brand,
         prefixIcon: Icon(Icons.abc),
       ),
       validator: (value) => viewmodel.validateBrand(context, value),
@@ -173,7 +174,7 @@ class AddBikeView extends StatelessWidget {
     );
   }
 
-  ElevatedButton _buildImportFromStravaButton() {
+  ElevatedButton _buildImportFromStravaButton(BuildContext context) {
     return ElevatedButton(
       onPressed: null,
       child: Row(
@@ -186,7 +187,7 @@ class AddBikeView extends StatelessWidget {
             height: 24,
           ),
           SizedBox(width: 8),
-          Text("Import bike data"),
+          Text(AppLocalizations.of(context)!.import_bike_data),
         ],
       ),
     );
@@ -250,7 +251,7 @@ class AddBikeView extends StatelessWidget {
 
   AppBar _buildAppBar(BuildContext context) {
     return AppBar(
-      title: const Text('Add bike'),
+      title: Text(AppLocalizations.of(context)!.add_bike),
       leading: IconButton(
         onPressed: () {
           context.go('/profile');
@@ -268,8 +269,8 @@ class AddBikeView extends StatelessWidget {
       if (context.mounted) {
         CustomSnackBar.show(
           context: context,
-          message: "Succesfully uploaded pictuer!",
-          icon: Icons.check_circle,
+          message: "Succesfully uploaded pictuer!", //TODO: ADD TRANSLATION
+          icon: Icons.check_circle, 
         );
       }
     } catch (error) {

@@ -2,6 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:gearguard/models/bike_model.dart';
+import 'package:gearguard/models/maintenance_model.dart';
 import 'package:gearguard/view_models/profile_viewmodel.dart';
 import 'package:gearguard/views/widgets/bike_card_small.dart';
 import 'package:gearguard/views/widgets/text_divider.dart';
@@ -12,14 +13,16 @@ import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 class ProfileView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: _buildAppBar(context),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          child: _buildProfileContent(context),
+    return Consumer<ProfileViewmodel>(builder: (context, viewmodel, child) {
+      return Scaffold(
+        appBar: _buildAppBar(context),
+        body: SafeArea(
+          child: SingleChildScrollView(
+            child: _buildProfileContent(context, viewmodel),
+          ),
         ),
-      ),
-    );
+      );
+    });
   }
 
   AppBar _buildAppBar(BuildContext context) {
@@ -42,12 +45,12 @@ class ProfileView extends StatelessWidget {
   }
 }
 
-Widget _buildProfileContent(BuildContext context) {
+Widget _buildProfileContent(BuildContext context, ProfileViewmodel viewmodel) {
   return Padding(
     padding: EdgeInsets.all(16),
     child: Column(
       children: [
-        _buildUserInfo(context),
+        _buildUserInfo(context, viewmodel),
         SizedBox(
           height: 32,
         ),
@@ -55,16 +58,59 @@ Widget _buildProfileContent(BuildContext context) {
         SizedBox(
           height: 32,
         ),
-        _buildMaintenanceSection(context),
+        _buildMaintenanceSection(context, viewmodel),
       ],
     ),
   );
 }
 
-TextDivider _buildMaintenanceSection(BuildContext context) {
-  return TextDivider(
-    text: AppLocalizations.of(context)!.maintenance_history,
-    leftDiv: false,
+Widget _buildMaintenanceSection(
+    BuildContext context, ProfileViewmodel viewmodel) {
+  return Column(
+    children: [
+      TextDivider(
+        text: AppLocalizations.of(context)!.maintenance_history,
+        leftDiv: false,
+      ),
+      SizedBox(
+        height: 8,
+      ),
+      ListView.separated(
+        physics: const NeverScrollableScrollPhysics(),
+        shrinkWrap: true,
+        itemCount: viewmodel.maintenances.length,
+        separatorBuilder: (BuildContext context, int index) => const Divider(),
+        itemBuilder: (context, index) {
+          MaintenanceModel maintenance = viewmodel.maintenances[index];
+          BikeModel bike = viewmodel.bikes
+              .where((bike) => bike.id == maintenance.bikeId)
+              .first;
+          return Card(
+            margin: EdgeInsets.all(0),
+            child: Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    "${bike.brand} ${bike.model} at km ${maintenance.atMileage}",
+                  ),
+                  Text(
+                    viewmodel.maintenances[index].date
+                        .toLocal()
+                        .toString()
+                        .split(' ')[0],
+                  ),
+                  Text(
+                    "${viewmodel.maintenances[index].components.length.toString()} components",
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    ],
   );
 }
 
@@ -85,8 +131,8 @@ Widget _buildBikesSection(BuildContext context) {
 
 Consumer<ProfileViewmodel> _buildBikeGrid() {
   return Consumer<ProfileViewmodel>(
-    builder: (context, profileViewmodel, child) {
-      final user = profileViewmodel.user;
+    builder: (context, viewmodel, child) {
+      final user = viewmodel.user;
       if (user == null) return Text("ERROR");
 
       return GridView.builder(
@@ -98,10 +144,10 @@ Consumer<ProfileViewmodel> _buildBikeGrid() {
           crossAxisSpacing: 8,
           mainAxisSpacing: 8,
         ),
-        itemCount: profileViewmodel.bikes.length + 1,
+        itemCount: viewmodel.bikes.length + 1,
         itemBuilder: (context, index) {
-          if (index != profileViewmodel.bikes.length) {
-            var bike = profileViewmodel.bikes[index];
+          if (index != viewmodel.bikes.length) {
+            var bike = viewmodel.bikes[index];
             return _buildBikeCard(context, bike);
           } else {
             return _buildAddBikeCard(context);
@@ -139,42 +185,38 @@ Widget _buildAddBikeCard(BuildContext context) {
   );
 }
 
-Widget _buildUserInfo(BuildContext context) {
-  return Consumer<ProfileViewmodel>(
-    builder: (context, homeViewModel, child) {
-      final user = homeViewModel.user;
-      if (user == null) return Text("ERROR");
+Widget _buildUserInfo(BuildContext context, ProfileViewmodel viewmodel) {
+  final user = viewmodel.user;
+  if (user == null) return Text("ERROR");
 
-      return Row(
-        children: [
-          (user.photoURL != null)
-              ? CircleAvatar(
-                  radius: 42,
-                  backgroundImage: CachedNetworkImageProvider(user.photoURL!),
-                )
-              : CircleAvatar(
-                  radius: 42,
-                  child: Text(
-                    user.displayName?[0] ?? 'N/A',
-                    style: TextStyle(
-                      fontSize: 24,
-                    ),
-                  ),
+  return Row(
+    children: [
+      (user.photoURL != null)
+          ? CircleAvatar(
+              radius: 42,
+              backgroundImage: CachedNetworkImageProvider(user.photoURL!),
+            )
+          : CircleAvatar(
+              radius: 42,
+              child: Text(
+                user.displayName?[0] ?? 'N/A',
+                style: TextStyle(
+                  fontSize: 24,
                 ),
-          SizedBox(
-            width: 16,
-          ),
-          Flexible(
-            child: Text(
-              user.displayName ?? 'N/A',
-              style: TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.w500,
               ),
             ),
+      SizedBox(
+        width: 16,
+      ),
+      Flexible(
+        child: Text(
+          user.displayName ?? 'N/A',
+          style: TextStyle(
+            fontSize: 24,
+            fontWeight: FontWeight.w500,
           ),
-        ],
-      );
-    },
+        ),
+      ),
+    ],
   );
 }

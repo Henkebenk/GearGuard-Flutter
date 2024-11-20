@@ -3,11 +3,13 @@ import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:gearguard/repositories/bike_repository.dart';
 import 'package:gearguard/repositories/forum_repository.dart';
+import 'package:gearguard/repositories/maintenance_repository.dart';
 import 'package:gearguard/repositories/user_repository.dart';
 import 'package:gearguard/routing/app_router.dart';
 import 'package:gearguard/services/theme_provider.dart';
 import 'package:gearguard/view_models/add_bike_viewmodel.dart';
 import 'package:gearguard/view_models/add_component_viewmodel.dart';
+import 'package:gearguard/view_models/add_maintenance_viewmodel.dart';
 import 'package:gearguard/view_models/change_password_viewmodel.dart';
 import 'package:gearguard/view_models/forgot_password_viewmodel.dart';
 import 'package:gearguard/view_models/forum_viewmodel.dart';
@@ -34,23 +36,29 @@ void main() async {
   final userRepository = UserRepository();
   final authService = AuthService(userRepository: userRepository);
   final bikeRepository = BikeRepository();
+  final maintenanceRepository = MaintenanceRepository();
   final forumRepository = ForumRepository();
 
-  
   final homeViewmodel =
       HomeViewmodel(authService: authService, bikeRepository: bikeRepository);
   final profileViewmodel = ProfileViewmodel(
-      authService: authService, bikeRepository: bikeRepository);
+    authService: authService,
+    bikeRepository: bikeRepository,
+    maintenanceRepository: maintenanceRepository,
+  );
   final addBikeViewmodel = AddBikeViewmodel(
       authService: authService, bikeRepository: bikeRepository);
   final viewBikeViewmodel = ViewBikeViewmodel(
       authService: authService, bikeRepository: bikeRepository);
   final addComponentViewmodel = AddComponentViewmodel(
       authService: authService, bikeRepository: bikeRepository);
+  final addMaintenanceViewmodel = AddMaintenanceViewmodel(
+      authService: authService, bikeRepository: bikeRepository);
   final settingsViewmodel = SettingsViewmodel(
       supportedLocale: [const Locale('en'), const Locale('sv')],
       authService: authService);
-  final forumViewmodel = ForumViewmodel(forumRepository: forumRepository, userRepository: userRepository);
+  final forumViewmodel = ForumViewmodel(
+      forumRepository: forumRepository, userRepository: userRepository);
   final signUpViewmodel = SignUpViewmodel(authService: authService);
   final signInViewmodel = SignInViewmodel(authService: authService);
   final forgotPasswordViewmodel =
@@ -76,6 +84,7 @@ void main() async {
         ChangeNotifierProvider.value(value: addBikeViewmodel),
         ChangeNotifierProvider.value(value: viewBikeViewmodel),
         ChangeNotifierProvider.value(value: addComponentViewmodel),
+        ChangeNotifierProvider.value(value: addMaintenanceViewmodel),
         ChangeNotifierProvider.value(value: settingsViewmodel),
         ChangeNotifierProvider.value(value: forgotPasswordViewmodel),
         ChangeNotifierProvider.value(value: changePasswordViewmodel),

@@ -98,6 +98,7 @@
     "last_service": "Last service",
     "last_service_never": "Never",
     "last_service_km_ago": "km ago",
+    "last_service_invalid": "Can''t be larger than the bikes mileage",
     "approximated_service_interval": "Approximated service interval(km)",
     "recommended": "Recommended",
     "based_on_cat_type": ", based on component category and bike type. Check the components service manual for a more accurate interval.",
@@ -123,5 +124,39 @@
     "component_category_saddle": "Saddle",
     "component_category_spokes": "Spokes",
     "component_category_tires": "Tires",
-    "save_component": "Save component"
+    "save_component": "Save component",
+
+    "register_maintenance": "Register new maintenance",
+    "components": "Components",
+    "km_left": "km left",
+    "details": "Details",
+    "year_model": "Year model",
+    "type": "Type",
+    "mileage": "Mileage",
+
+    "add_bike": "Add bike",
+    "import_bike_data": "Import bike data",
+    "save_bike": "Save bike",
+
+    "crop_image": "Crop image",
+
+    "edit_profile": "Edit profile",
+    "new_display_name": "New display name",
+    "new_display_name_success": "Successfully updated Display name!",
+    "save_changes": "Save changes",
+
+    "add_maintenance": "Add maintenance task",
+    "today": "Today",
+    "distance_since_service": "Distance since service",
+    "distance_invalid": "Enter a valid distance",
+    "notes": "Notes",
+    "notes_hint": "How did it go?",
+    "notes_long": "Cannot exceed 400 characters",
+    "to_service": "to service",
+    "overdue": "overdue",
+    "components_invalid": "Pick atleast one component",
+    "save_maintenance": "Save maintenance",
+    "save_maintenance_success": "Succesfully added maintenance",
+    "save_maintenance_fail": "Failed to add maintenance"
+
 }

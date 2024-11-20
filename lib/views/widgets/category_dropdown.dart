@@ -48,7 +48,7 @@ class CategoryDropdown extends StatelessWidget {
           borderRadius: BorderRadius.circular(24),
           value: viewmodel.currentCategory,
           hint: Text(
-            "Category",
+            AppLocalizations.of(context)!.category,
           ),
           onChanged: (ComponentCategoryModel? newValue) {
             if (newValue != null) {

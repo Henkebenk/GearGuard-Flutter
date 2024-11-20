@@ -3,6 +3,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:gearguard/models/bike_model.dart';
 import 'package:gearguard/models/component_category_model.dart';
+import 'package:gearguard/models/maintenance_model.dart';
 import 'package:image_cropper/image_cropper.dart';
 
 class BikeRepository {
@@ -116,5 +117,17 @@ class BikeRepository {
         .collection('bikes')
         .doc(bikeId)
         .delete();
+  }
+
+  Future<void> addMaintenance(MaintenanceModel maintenance) async {
+
+    await _firestore
+        .collection('users')
+        .doc(maintenance.userId)
+        .collection('maintenances')
+        .doc(maintenance.id)
+        .set(maintenance.toMap());
+    // Do this in viewmodel instead
+    // await _firestore.collection('forumPosts').add(post.toMap());
   }
 }

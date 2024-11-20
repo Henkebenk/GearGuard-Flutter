@@ -1,19 +1,24 @@
 import 'package:flutter/material.dart';
 import 'package:gearguard/models/bike_model.dart';
+import 'package:gearguard/models/maintenance_model.dart';
 import 'package:gearguard/models/user_model.dart';
 import 'package:gearguard/repositories/bike_repository.dart';
+import 'package:gearguard/repositories/maintenance_repository.dart';
 import 'package:gearguard/services/auth_service.dart';
 
 class ProfileViewmodel extends ChangeNotifier {
   final AuthService authService;
   final BikeRepository bikeRepository;
+  final MaintenanceRepository maintenanceRepository;
   List<BikeModel> _bikes = [];
+  List<MaintenanceModel> _maintenances = [];
   UserModel? _user;
 
   List<BikeModel> get bikes => _bikes;
+  List<MaintenanceModel> get maintenances => _maintenances;
   UserModel? get user => _user;
 
-  ProfileViewmodel({required this.authService, required this.bikeRepository}) {
+  ProfileViewmodel({required this.authService, required this.bikeRepository, required this.maintenanceRepository}) {
     authService.addListener(_onAuthStateChanged);
     _onAuthStateChanged();
   }
@@ -22,8 +27,10 @@ class ProfileViewmodel extends ChangeNotifier {
     _user = authService.currentUser;
     if (user != null) {
       subscribeToBikes();
+      subscribeToMaintenances();
     } else if (user == null) {
       _bikes = [];
+      _maintenances = [];
       notifyListeners();
     }
   }
@@ -37,7 +44,18 @@ class ProfileViewmodel extends ChangeNotifier {
         notifyListeners();
       });
     }
+    notifyListeners();
+  }
 
+  Future<void> subscribeToMaintenances() async {
+    if (authService.currentUser != null) {
+      maintenanceRepository
+          .getUserMaintenanceStream(authService.currentUser!.uid)
+          .listen((maintenances) {
+        _maintenances = maintenances;
+        notifyListeners();
+      });
+    }
     notifyListeners();
   }
 }
