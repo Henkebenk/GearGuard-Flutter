@@ -24,7 +24,6 @@ class ViewBikeView extends StatelessWidget {
         final currentBike = viewBikeViewmodel.getCurrentBike(bikeId);
 
         if (currentBike == null) {
-          // TODO: Implement universal error message
           return Text("ERROR");
         }
         return Scaffold(
@@ -53,6 +52,10 @@ class ViewBikeView extends StatelessWidget {
               SizedBox(
                 height: 16,
               ),
+              _buildRegisterMileageSection(context),
+              SizedBox(
+                height: 8,
+              ),
               _buildAddMaintenanceSection(context),
               SizedBox(
                 height: 16,
@@ -65,6 +68,50 @@ class ViewBikeView extends StatelessWidget {
             ],
           ),
         ),
+      ],
+    );
+  }
+
+  Column _buildRegisterMileageSection(BuildContext context) {
+    return Column(
+      children: [
+        Row(
+          children: [
+            ElevatedButton(
+              onPressed: null,
+              child: Icon(Icons.remove),
+              style: ElevatedButton.styleFrom(
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.only(
+                    topLeft: Radius.circular(20),
+                    bottomLeft: Radius.circular(20),
+                  ),
+                ),
+              ),
+            ),
+            TextFormField(
+                keyboardType: TextInputType.number,
+                decoration: InputDecoration(
+                  labelText:
+                      "${AppLocalizations.of(context)!.distance_since_service} (km)",
+                  prefixIcon: Icon(Icons.pin_outlined),
+                ),
+                validator: (value) => null,
+                onChanged: (value) => null),
+            ElevatedButton(
+              onPressed: null,
+              child: Icon(Icons.add),
+              style: ElevatedButton.styleFrom(
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.only(
+                    topRight: Radius.circular(20),
+                    bottomRight: Radius.circular(20),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        )
       ],
     );
   }
@@ -197,11 +244,10 @@ class ViewBikeView extends StatelessWidget {
                   '${component.brand} ${component.model}',
                 ),
                 Text(
-                  style:
-                      TextStyle(color: Theme.of(context).colorScheme.secondary),
-                  overflow: TextOverflow.ellipsis,
-                 '${(component.serviceInterval - component.lastService)}${AppLocalizations.of(context)!.km_left}'
-                ),
+                    style: TextStyle(
+                        color: Theme.of(context).colorScheme.secondary),
+                    overflow: TextOverflow.ellipsis,
+                    '${(component.serviceInterval - component.lastService)}${AppLocalizations.of(context)!.km_left}'),
               ],
             ),
           ],
