@@ -140,6 +140,7 @@ class AddMaintenanceViewmodel extends ChangeNotifier {
     MaintenanceModel newMaintenance = MaintenanceModel(
       id: currentTime.millisecondsSinceEpoch.toString(),
       bikeId: _currentBike!.id,
+      notes: _notes,
       userId: _user!.uid,
       date: _selectedDate,
       components: _selectedComponents,

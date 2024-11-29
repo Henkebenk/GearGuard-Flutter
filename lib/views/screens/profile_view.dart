@@ -2,6 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:gearguard/models/bike_model.dart';
+import 'package:gearguard/models/component_model.dart';
 import 'package:gearguard/models/maintenance_model.dart';
 import 'package:gearguard/view_models/profile_viewmodel.dart';
 import 'package:gearguard/views/widgets/bike_card_small.dart';
@@ -9,6 +10,7 @@ import 'package:gearguard/views/widgets/text_divider.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:intl/intl.dart';
 
 class ProfileView extends StatelessWidget {
   @override
@@ -79,38 +81,113 @@ Widget _buildMaintenanceSection(
         physics: const NeverScrollableScrollPhysics(),
         shrinkWrap: true,
         itemCount: viewmodel.maintenances.length,
-        separatorBuilder: (BuildContext context, int index) => const Divider(),
+        separatorBuilder: (BuildContext context, int index) => const SizedBox(
+          height: 16,
+        ),
         itemBuilder: (context, index) {
           MaintenanceModel maintenance = viewmodel.maintenances[index];
           BikeModel bike = viewmodel.bikes
               .where((bike) => bike.id == maintenance.bikeId)
               .first;
-          return Card(
-            margin: EdgeInsets.all(0),
-            child: Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    "${bike.brand} ${bike.model} at km ${maintenance.atMileage}",
-                  ),
-                  Text(
-                    viewmodel.maintenances[index].date
-                        .toLocal()
-                        .toString()
-                        .split(' ')[0],
-                  ),
-                  Text(
-                    "${viewmodel.maintenances[index].components.length.toString()} components",
-                  ),
-                ],
-              ),
-            ),
-          );
+          return _buildMaintenanceCard(
+              bike, viewmodel, index, context, maintenance);
         },
       ),
     ],
+  );
+}
+
+Card _buildMaintenanceCard(BikeModel bike, ProfileViewmodel viewmodel,
+    int index, BuildContext context, MaintenanceModel maintenance) {
+  return Card(
+    margin: EdgeInsets.all(0),
+    child: Padding(
+      padding: const EdgeInsets.all(16.0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Flexible(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      "${bike.brand} ${bike.model}",
+                      style: TextStyle(
+                        fontWeight: FontWeight.w600,
+                        fontSize: 16,
+                      ),
+                    ),
+                    Text(
+                      DateFormat('MMMM d, yyyy').format(maintenance.date),
+                      style: TextStyle(
+                          color:
+                              Theme.of(context).colorScheme.onSurfaceVariant),
+                    ),
+                  ],
+                ),
+              ),
+              SizedBox(
+                height: 32,
+                child: _buildMaintenanceBadges(maintenance),
+              ),
+            ],
+          ),
+          if (maintenance.notes != "" && maintenance.notes != null)
+            Text(
+              "${maintenance.notes}",
+              style: TextStyle(
+                  fontStyle: FontStyle.italic,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant),
+            ),
+          Text(
+            "${bike.mileage - maintenance.atMileage} ${AppLocalizations.of(context)!.last_service_km_ago}",
+            style: TextStyle(color: Theme.of(context).colorScheme.primary),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+ListView _buildMaintenanceBadges(MaintenanceModel maintenance) {
+  return ListView.separated(
+    physics: const NeverScrollableScrollPhysics(),
+    shrinkWrap: true,
+    scrollDirection: Axis.horizontal,
+    itemCount:
+        maintenance.components.length > 4 ? 4 : maintenance.components.length,
+    separatorBuilder: (BuildContext context, int index) => const SizedBox(
+      width: 4,
+    ),
+    itemBuilder: (context, index) {
+      ComponentModel component = maintenance.components[index];
+      return _buildNotificationBadge(context, index, maintenance, component);
+    },
+  );
+}
+
+Container _buildNotificationBadge(BuildContext context, int index,
+    MaintenanceModel maintenance, ComponentModel component) {
+  return Container(
+    decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(32),
+        color: Theme.of(context).colorScheme.surfaceContainerHighest),
+    width: 32,
+    height: 32,
+    padding: EdgeInsets.all(6),
+    child: (index == 3 && maintenance.components.length > 4)
+        ? Text("+${maintenance.components.length - 3}")
+        : SvgPicture.asset(
+            'assets/icons/component_categories/${component.category.name}.svg',
+            colorFilter: ColorFilter.mode(
+              Color(0xffe0e4db),
+              BlendMode.srcIn,
+            ),
+          ),
   );
 }
 
