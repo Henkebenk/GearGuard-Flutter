@@ -77,37 +77,104 @@ class ViewBikeView extends StatelessWidget {
       children: [
         Row(
           children: [
-            ElevatedButton(
-              onPressed: null,
-              child: Icon(Icons.remove),
-              style: ElevatedButton.styleFrom(
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.only(
-                    topLeft: Radius.circular(20),
-                    bottomLeft: Radius.circular(20),
+            SizedBox(
+              height: 42,
+              child: ElevatedButton(
+                onPressed: () => null,
+                child: Icon(Icons.remove),
+                style: ElevatedButton.styleFrom(
+                  padding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
+                  minimumSize: Size(0, 0),
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  elevation: 0,
+                  backgroundColor:
+                      Theme.of(context).colorScheme.surfaceContainer,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.only(
+                      topLeft: Radius.circular(20),
+                      bottomLeft: Radius.circular(20),
+                    ),
                   ),
                 ),
               ),
             ),
-            TextFormField(
-                keyboardType: TextInputType.number,
-                decoration: InputDecoration(
-                  labelText:
-                      "${AppLocalizations.of(context)!.distance_since_service} (km)",
-                  prefixIcon: Icon(Icons.pin_outlined),
+            Flexible(
+              child: Container(
+                height: 42,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.surfaceContainer,
                 ),
-                validator: (value) => null,
-                onChanged: (value) => null),
-            ElevatedButton(
-              onPressed: null,
-              child: Icon(Icons.add),
-              style: ElevatedButton.styleFrom(
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.only(
-                    topRight: Radius.circular(20),
-                    bottomRight: Radius.circular(20),
+                child: Flexible(
+                  flex: 0,
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(minWidth: 32),
+                    child: IntrinsicWidth(
+                      child: TextFormField(
+                        textAlign: TextAlign.right,
+                        keyboardType: TextInputType.number,
+                        decoration: InputDecoration(
+                          suffixText: "km",
+                          hintText: " 0",
+                          floatingLabelBehavior: FloatingLabelBehavior.always,
+                          suffixStyle: TextStyle(
+                            color:
+                                Theme.of(context).colorScheme.onSurfaceVariant,
+                            fontWeight: FontWeight.w700,
+                          ),
+                          floatingLabelAlignment: FloatingLabelAlignment.center,
+                          isDense: true,
+                          border: InputBorder.none,
+                        ),
+                        validator: (value) => null,
+                        onChanged: (value) => null,
+                      ),
+                    ),
                   ),
                 ),
+              ),
+            ),
+            SizedBox(
+              height: 42,
+              child: ElevatedButton(
+                onPressed: () => null,
+                child: Icon(Icons.add),
+                style: ElevatedButton.styleFrom(
+                  padding: const EdgeInsets.fromLTRB(8, 8, 12, 8),
+                  minimumSize: Size(0, 0),
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  elevation: 0,
+                  backgroundColor:
+                      Theme.of(context).colorScheme.surfaceContainer,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.only(
+                      topRight: Radius.circular(20),
+                      bottomRight: Radius.circular(20),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            SizedBox(
+              width: 16,
+            ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor:
+                    Theme.of(context).colorScheme.secondaryContainer,
+                foregroundColor:
+                    Theme.of(context).colorScheme.onSecondaryContainer,
+              ),
+              onPressed: () => {
+                context.go('/bike/$bikeId/add-maintenance'),
+              },
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.pin_outlined),
+                  SizedBox(width: 8),
+                  Text("Log mileage"),
+                ],
               ),
             ),
           ],
