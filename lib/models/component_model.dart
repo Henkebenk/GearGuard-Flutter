@@ -8,46 +8,45 @@ class ComponentModel {
   final String model;
   final ComponentCategoryModel category;
   final int mileage;
-  final int lastService;
+  int lastService;
   final int serviceInterval;
   final String? imageUrl;
   final DateTime createdAt;
   final DateTime lastUpdate;
 
-  ComponentModel({
-    required this.id,
-    required this.bikeId,
-    required this.userId,
-    required this.brand,
-    required this.model,
-    required this.category,
-    required this.mileage,
-    required this.lastService,
-    required this.serviceInterval,
-    this.imageUrl,
-    required this.createdAt,
-    required this.lastUpdate
-  });
+  ComponentModel(
+      {required this.id,
+      required this.bikeId,
+      required this.userId,
+      required this.brand,
+      required this.model,
+      required this.category,
+      required this.mileage,
+      required this.lastService,
+      required this.serviceInterval,
+      this.imageUrl,
+      required this.createdAt,
+      required this.lastUpdate});
 
   Map<String, dynamic> toMap() {
     return {
-      'componentId' : id,
-      'bikeId' : bikeId,
-      'userId' : userId,
+      'componentId': id,
+      'bikeId': bikeId,
+      'userId': userId,
       'brand': brand,
       'model': model,
-      'category' : category.name,
+      'category': category.name,
       'mileage': mileage,
       'lastService': lastService,
       'serviceInterval': serviceInterval,
       'imageUrl': imageUrl,
-      'createdAt' : createdAt,
-      'lastUpdate' : lastUpdate
+      'createdAt': createdAt,
+      'lastUpdate': lastUpdate
     };
   }
 
   factory ComponentModel.fromMap(Map<String, dynamic> map) {
-    print("In bike.fromMap -> ${map['createdAt']}");  
+    print("In bike.fromMap -> ${map['createdAt']}");
     return ComponentModel(
       id: map['componentId'] ?? 0,
       bikeId: map['bikeId'] ?? 0,
@@ -59,7 +58,7 @@ class ComponentModel {
       lastService: map['lastService'] ?? 0,
       serviceInterval: map['serviceInterval'] ?? 0,
       imageUrl: map['imageUrl'],
-      createdAt : map['createdAt'].toDate(),
+      createdAt: map['createdAt'].toDate(),
       lastUpdate: map['lastUpdate'].toDate(),
     );
   }

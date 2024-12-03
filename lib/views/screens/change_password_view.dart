@@ -25,7 +25,7 @@ class ChangePasswordView extends StatelessWidget {
     return AppBar(
       title: Text(AppLocalizations.of(context)!.password_change),
       leading: IconButton(
-        onPressed: () => context.go('/settings'),
+        onPressed: () => context.pop(),
         icon: const Icon(Icons.arrow_back),
       ),
     );

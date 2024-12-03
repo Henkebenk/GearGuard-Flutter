@@ -85,8 +85,7 @@ class SignUpView extends StatelessWidget {
     );
   }
 
-  Widget _buildPasswordField(
-      BuildContext context, SignUpViewmodel viewmodel) {
+  Widget _buildPasswordField(BuildContext context, SignUpViewmodel viewmodel) {
     return TextFormField(
       decoration: InputDecoration(
         border: const OutlineInputBorder(
@@ -135,7 +134,7 @@ class SignUpView extends StatelessWidget {
           message: AppLocalizations.of(context)!.sign_up_success,
           icon: Icons.check_circle,
         );
-        context.go('/home');
+        context.pop();
       }
     }
   }

@@ -106,7 +106,7 @@ class ForgotPasswordView extends StatelessWidget {
       title: Text(AppLocalizations.of(context)!.password_reset),
       leading: IconButton(
         onPressed: () {
-          context.go('/');
+          context.pop();
         },
         icon: const Icon(Icons.arrow_back),
       ),

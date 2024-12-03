@@ -137,6 +137,14 @@ class AddMaintenanceViewmodel extends ChangeNotifier {
     DateTime currentTime = DateTime.now();
     int servicePerformedAt = _currentBike!.mileage - _distanceSinceService!;
 
+    for (ComponentModel component in _selectedComponents) {
+      _currentBike!.components
+          .firstWhere((comp) => comp.id == component.id)
+          .lastService = _currentBike!.mileage;
+    }
+
+    await bikeRepository.updateBike(_user!.uid, _currentBike!);
+
     MaintenanceModel newMaintenance = MaintenanceModel(
       id: currentTime.millisecondsSinceEpoch.toString(),
       bikeId: _currentBike!.id,

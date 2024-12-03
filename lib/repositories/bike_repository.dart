@@ -89,8 +89,10 @@ class BikeRepository {
     return _recommendedIntervals[category] ?? 5000;
   }
 
-  Future<String> addImage(String userId, String itemId, CroppedFile croppedImage, String folder) async {
-    final storageRef = _storage.ref().child('user_images').child(userId).child(folder);
+  Future<String> addImage(String userId, String itemId,
+      CroppedFile croppedImage, String folder) async {
+    final storageRef =
+        _storage.ref().child('user_images').child(userId).child(folder);
     final imageRef = storageRef.child(itemId);
     final imageBytes = await croppedImage.readAsBytes();
     await imageRef.putData(imageBytes);
@@ -120,14 +122,12 @@ class BikeRepository {
   }
 
   Future<void> addMaintenance(MaintenanceModel maintenance) async {
-
     await _firestore
         .collection('users')
         .doc(maintenance.userId)
         .collection('maintenances')
         .doc(maintenance.id)
         .set(maintenance.toMap());
-    // Do this in viewmodel instead
     // await _firestore.collection('forumPosts').add(post.toMap());
   }
 }

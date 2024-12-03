@@ -19,7 +19,7 @@ class AddMaintenanceView extends StatelessWidget {
     return Consumer<AddMaintenanceViewmodel>(builder: (context, viewmodel, _) {
       final currentBike = viewmodel.getCurrentBike(bikeId);
       return Scaffold(
-        appBar: _buildAppBar(context, viewmodel),
+        appBar: _buildAppBar(context),
         body: SafeArea(
           child: SingleChildScrollView(
             child: Padding(
@@ -78,8 +78,7 @@ OutlinedButton _buildDateButton(
           EdgeInsets.fromLTRB(12, 16, 12, 16)),
       shape: WidgetStatePropertyAll(
         RoundedRectangleBorder(
-          borderRadius:
-              BorderRadius.circular(24),
+          borderRadius: BorderRadius.circular(24),
         ),
       ),
     ),
@@ -151,8 +150,8 @@ Widget _buildComponentList(AddMaintenanceViewmodel viewmodel,
           shrinkWrap: true,
           itemCount: currentBike.components.length,
           itemBuilder: (context, index) {
-            return _buildComponentItem(
-                viewmodel, context, currentBike.components[index]);
+            return _buildComponentItem(viewmodel, context,
+                currentBike.components[index], currentBike.mileage);
           },
         ),
       ),
@@ -175,7 +174,7 @@ Widget _buildComponentList(AddMaintenanceViewmodel viewmodel,
 }
 
 Widget _buildComponentItem(AddMaintenanceViewmodel viewmodel,
-    BuildContext context, ComponentModel component) {
+    BuildContext context, ComponentModel component, int bikeMileage) {
   return CheckboxListTile(
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
     contentPadding: EdgeInsets.fromLTRB(16, 4, 8, 4),
@@ -212,23 +211,29 @@ Widget _buildComponentItem(AddMaintenanceViewmodel viewmodel,
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
             Text(
-              "${(component.serviceInterval - component.lastService).abs()}km",
+              "${(component.serviceInterval - (bikeMileage - component.lastService)).abs()}km",
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w400,
-                color: ((component.serviceInterval - component.lastService) < 0)
+                color: ((component.serviceInterval -
+                            (bikeMileage - component.lastService)) <
+                        0)
                     ? Theme.of(context).colorScheme.error
                     : Theme.of(context).colorScheme.primary,
               ),
             ),
             Text(
-              ((component.serviceInterval - component.lastService) < 0)
+              ((component.serviceInterval -
+                          (bikeMileage - component.lastService)) <
+                      0)
                   ? AppLocalizations.of(context)!.overdue
                   : AppLocalizations.of(context)!.to_service,
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w400,
-                color: ((component.serviceInterval - component.lastService) < 0)
+                color: ((component.serviceInterval -
+                            (bikeMileage - component.lastService)) <
+                        0)
                     ? Theme.of(context).colorScheme.error
                     : Theme.of(context).colorScheme.onSurfaceVariant,
               ),
@@ -288,13 +293,12 @@ TextFormField _buildNotesField(
   );
 }
 
-AppBar _buildAppBar(BuildContext context, AddMaintenanceViewmodel viewmodel) {
+AppBar _buildAppBar(BuildContext context) {
   return AppBar(
     title: Text(AppLocalizations.of(context)!.add_maintenance),
     leading: IconButton(
       onPressed: () {
-        var currentBikeId = viewmodel.currentBikeId;
-        context.go('/bike/$currentBikeId');
+        context.pop();
       },
       icon: const Icon(Icons.arrow_back),
     ),
@@ -303,9 +307,9 @@ AppBar _buildAppBar(BuildContext context, AddMaintenanceViewmodel viewmodel) {
 
 Future<void> _handleAddMaitenance(
     BuildContext context, AddMaintenanceViewmodel viewmodel) async {
-      String currentBikeId = viewmodel.currentBikeId!;
-      bool formsPassed = viewmodel.formKey.currentState!.validate();
-      bool componentsPassed = viewmodel.validateComponents(context);
+  String currentBikeId = viewmodel.currentBikeId!;
+  bool formsPassed = viewmodel.formKey.currentState!.validate();
+  bool componentsPassed = viewmodel.validateComponents(context);
   if (formsPassed && componentsPassed) {
     try {
       await viewmodel.addMaintenance();
@@ -315,7 +319,7 @@ Future<void> _handleAddMaitenance(
           message: AppLocalizations.of(context)!.save_maintenance_success,
           icon: Icons.check_circle,
         );
-        context.go('/bike/$currentBikeId');
+        context.pop();
       }
     } catch (error) {
       if (context.mounted) {
@@ -324,7 +328,7 @@ Future<void> _handleAddMaitenance(
           message: AppLocalizations.of(context)!.save_maintenance_fail,
           icon: Icons.error,
         );
-        context.go('/bike/$currentBikeId');
+        context.pop();
       }
     }
   }

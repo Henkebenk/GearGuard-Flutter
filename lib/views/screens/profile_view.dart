@@ -33,13 +33,13 @@ class ProfileView extends StatelessWidget {
         IconButton(
           icon: Icon(Icons.edit),
           onPressed: () {
-            context.go('/edit');
+            context.go('/profile/edit');
           },
         ),
         IconButton(
           icon: Icon(Icons.settings),
           onPressed: () {
-            context.go('/settings');
+            context.go('/profile/settings');
           },
         ),
       ],
@@ -122,10 +122,10 @@ Card _buildMaintenanceCard(BikeModel bike, ProfileViewmodel viewmodel,
                       ),
                     ),
                     Text(
-                      DateFormat('MMMM d, yyyy').format(maintenance.date),
+                      "${DateFormat('yyyy-MM-dd').format(maintenance.date)}",
                       style: TextStyle(
-                          color:
-                              Theme.of(context).colorScheme.onSurfaceVariant),
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
                     ),
                   ],
                 ),
@@ -184,7 +184,7 @@ Container _buildNotificationBadge(BuildContext context, int index,
         : SvgPicture.asset(
             'assets/icons/component_categories/${component.category.name}.svg',
             colorFilter: ColorFilter.mode(
-              Color(0xffe0e4db),
+              Theme.of(context).colorScheme.onSurface,
               BlendMode.srcIn,
             ),
           ),
@@ -239,7 +239,7 @@ Widget _buildBikeCard(BuildContext context, BikeModel bike) {
   return GestureDetector(
     onTap: () {
       var currentBikeId = bike.id;
-      context.go('/bike/$currentBikeId');
+      context.go('/profile/bike/$currentBikeId');
     },
     child: BikeCardSmall(bike: bike),
   );
@@ -247,7 +247,7 @@ Widget _buildBikeCard(BuildContext context, BikeModel bike) {
 
 Widget _buildAddBikeCard(BuildContext context) {
   return GestureDetector(
-    onTap: () => context.go('/add-bike'),
+    onTap: () => context.go('/profile/add-bike'),
     child: Card(
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(24.0),

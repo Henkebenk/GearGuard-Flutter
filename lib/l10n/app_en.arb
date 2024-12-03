@@ -69,7 +69,7 @@
     "type_empty": "Type can''t be empty",
     "mileage_invalid": "Enter a valid mileage(in km)",
 
-    "fourm": "Forum",
+    "forum": "Forum",
     "time_just_now": "just now",
     "time_min_ago": "min. ago",
     "time_hour_ago": "hr. ago",
@@ -126,6 +126,7 @@
     "component_category_tires": "Tires",
     "save_component": "Save component",
 
+    "log_mileage": "Log mileage",
     "register_maintenance": "Register new maintenance",
     "components": "Components",
     "km_left": "km left",

@@ -20,7 +20,7 @@ class AddComponentView extends StatelessWidget {
         BikeModel? currentBike = viewmodel.getCurrentBike(bikeId);
 
         return Scaffold(
-          appBar: _buildAppBar(context, viewmodel),
+          appBar: _buildAppBar(context),
           body: SafeArea(
             child: SingleChildScrollView(
               child: Padding(
@@ -243,7 +243,7 @@ class AddComponentView extends StatelessWidget {
                           text: TextSpan(children: [
                             TextSpan(
                               style: TextStyle(
-                                fontWeight: FontWeight.w300,
+                                  fontWeight: FontWeight.w300,
                                   color: Theme.of(context)
                                       .colorScheme
                                       .onSurfaceVariant),
@@ -384,13 +384,12 @@ class AddComponentView extends StatelessWidget {
     );
   }
 
-  AppBar _buildAppBar(BuildContext context, AddComponentViewmodel viewmodel) {
+  AppBar _buildAppBar(BuildContext context) {
     return AppBar(
       title: Text(AppLocalizations.of(context)!.add_component),
       leading: IconButton(
         onPressed: () {
-          var currentBikeId = viewmodel.currentBikeId;
-          context.go('/bike/$currentBikeId');
+          context.pop();
         },
         icon: const Icon(Icons.arrow_back),
       ),
@@ -432,7 +431,7 @@ class AddComponentView extends StatelessWidget {
             icon: Icons.check_circle,
           );
           var currentBikeId = viewmodel.currentBikeId;
-          context.go('/bike/$currentBikeId');
+          context.pop();
         }
       } catch (error) {
         if (context.mounted) {
@@ -441,7 +440,7 @@ class AddComponentView extends StatelessWidget {
             message: "Failed to add component",
             icon: Icons.error,
           );
-          context.go('/profile');
+          context.pop();
         }
       }
     }

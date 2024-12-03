@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class BottomNavigationBarScaffold extends StatefulWidget {
   final StatefulNavigationShell child;
@@ -21,50 +22,68 @@ class _BottomNavigationBarScaffoldState
   Widget build(BuildContext context) {
     return Scaffold(
       body: SafeArea(child: widget.child),
-      bottomNavigationBar: NavigationBar(
-        labelBehavior: NavigationDestinationLabelBehavior.alwaysHide,
-        height: 64,
-        selectedIndex: widget.child.currentIndex,
-        onDestinationSelected: (index) {
-          widget.child.goBranch(
-            index,
-            initialLocation: index == widget.child.currentIndex,
-          );
-          setState(() {});
-        },
-        destinations: [
-          NavigationDestination(
-            icon: Icon(Icons.home),
-            label: 'Home',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.forum),
-            label: 'Forum',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.menu_book),
-            label: 'Guide',
-          ),
-          NavigationDestination(
-            icon: SvgPicture.asset(
-              'assets/icons/helmet.svg',
-              height: 24,
-              colorFilter: ColorFilter.mode(
-                Theme.of(context).colorScheme.onSurfaceVariant,
-                BlendMode.srcIn,
-              ),
+      bottomNavigationBar: NavigationBarTheme(
+        data: NavigationBarThemeData(
+          labelTextStyle: WidgetStateProperty.resolveWith((state) {
+            if (state.contains(WidgetState.selected)) {
+              return TextStyle(
+                // color: Theme.of(context).colorScheme.onSurface,
+                color: const Color.fromARGB(255, 108, 119, 107),
+                fontWeight: FontWeight.bold,
+              );
+            }
+            return TextStyle(
+              // color: Theme.of(context).colorScheme.onSurface,
+              color: const Color.fromARGB(255, 108, 119, 107),
+              fontWeight: FontWeight.bold,
+            );
+          }),
+        ),
+        child: NavigationBar(
+          // labelBehavior: NavigationDestinationLabelBehavior.alwaysHide,
+          height: 64,
+          selectedIndex: widget.child.currentIndex,
+          onDestinationSelected: (index) {
+            widget.child.goBranch(
+              index,
+              initialLocation: index == widget.child.currentIndex,
+            );
+            setState(() {});
+          },
+          destinations: [
+            NavigationDestination(
+              icon: Icon(Icons.home),
+              label: AppLocalizations.of(context)!.home,
             ),
-            selectedIcon: SvgPicture.asset(
-              'assets/icons/helmet.svg',
-              height: 24,
-              colorFilter: ColorFilter.mode(
-                Theme.of(context).colorScheme.onSecondaryContainer,
-                BlendMode.srcIn,
-              ),
+            NavigationDestination(
+              icon: Icon(Icons.forum),
+              label: AppLocalizations.of(context)!.forum,
             ),
-            label: 'Profile',
-          ),
-        ],
+            NavigationDestination(
+              icon: Icon(Icons.menu_book),
+              label: AppLocalizations.of(context)!.guide,
+            ),
+            NavigationDestination(
+              icon: SvgPicture.asset(
+                'assets/icons/helmet.svg',
+                height: 24,
+                colorFilter: ColorFilter.mode(
+                  Theme.of(context).colorScheme.onSurfaceVariant,
+                  BlendMode.srcIn,
+                ),
+              ),
+              selectedIcon: SvgPicture.asset(
+                'assets/icons/helmet.svg',
+                height: 24,
+                colorFilter: ColorFilter.mode(
+                  Theme.of(context).colorScheme.onSecondaryContainer,
+                  BlendMode.srcIn,
+                ),
+              ),
+              label: AppLocalizations.of(context)!.profile,
+            ),
+          ],
+        ),
       ),
     );
   }

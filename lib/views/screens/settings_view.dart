@@ -51,7 +51,8 @@ class SettingsView extends StatelessWidget {
               children: [
                 if (settingsViewmodel.getUserProviderId() == 'password')
                   SettingsButton(
-                    onPressed: () => context.go('/change-password'),
+                    onPressed: () =>
+                        context.go('/profile/settings/change-password'),
                     iconData: Icons.password,
                     label: AppLocalizations.of(context)!.change_password,
                   ),
@@ -126,7 +127,7 @@ class SettingsView extends StatelessWidget {
       title: Text(AppLocalizations.of(context)!.settings),
       leading: IconButton(
         onPressed: () {
-          context.go('/profile');
+          context.pop();
         },
         icon: const Icon(Icons.arrow_back),
       ),

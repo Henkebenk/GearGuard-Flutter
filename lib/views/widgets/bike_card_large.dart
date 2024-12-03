@@ -11,8 +11,9 @@ class BikeCardLarge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    bike.components.sort((b, a) => (a.lastService / a.serviceInterval)
-        .compareTo(b.lastService / b.serviceInterval));
+    bike.components.sort((b, a) =>
+        ((bike.mileage - a.lastService) / a.serviceInterval)
+            .compareTo((bike.mileage - b.lastService) / b.serviceInterval));
 
     return Stack(
       children: [
@@ -32,18 +33,27 @@ class BikeCardLarge extends StatelessWidget {
           child: ClipRRect(
             clipBehavior: Clip.antiAliasWithSaveLayer,
             borderRadius: BorderRadius.circular(24),
-            child: CachedNetworkImage(
-              imageUrl: bike.imageUrl!,
-              fit: BoxFit.cover,
-              progressIndicatorBuilder: (context, url, downloadProgress) =>
-                  Center(
-                child:
-                    CircularProgressIndicator(value: downloadProgress.progress),
-              ),
-              errorWidget: (context, url, error) => Center(
-                child: Icon(Icons.error),
-              ),
-            ),
+            child: (bike.imageUrl != null)
+                ? CachedNetworkImage(
+                    imageUrl: bike.imageUrl!,
+                    fit: BoxFit.cover,
+                    progressIndicatorBuilder:
+                        (context, url, downloadProgress) => Center(
+                      child: CircularProgressIndicator(
+                          value: downloadProgress.progress),
+                    ),
+                    errorWidget: (context, url, error) => Center(
+                      child: Icon(Icons.error),
+                    ),
+                  )
+                : Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Icon(Icons.error),
+                      Text("Image not found"),
+                    ],
+                  ),
           ),
         ),
         Container(
@@ -100,8 +110,8 @@ class BikeCardLarge extends StatelessWidget {
                                 style: TextStyle(
                                     fontSize: 20.0,
                                     fontWeight: FontWeight.w500,
-                                    color:
-                                        const Color.fromARGB(255, 209, 209, 209)),
+                                    color: const Color.fromARGB(
+                                        255, 209, 209, 209)),
                               ),
                             ],
                           ),
@@ -110,7 +120,7 @@ class BikeCardLarge extends StatelessWidget {
                     ),
                     Spacer(),
                     TextButton(
-                      onPressed: () => context.go('/bike/${bike.id}'),
+                      onPressed: () => context.go('/profile/bike/${bike.id}'),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color.fromARGB(125, 0, 0, 0),
                       ),
@@ -160,7 +170,9 @@ class BikeCardLarge extends StatelessWidget {
                                               width: 8,
                                             ),
                                             MaintenanceIconButton(
-                                                component: component),
+                                              component: component,
+                                              bikeMileage: bike.mileage,
+                                            ),
                                             SizedBox(
                                               width: 8,
                                             ),
@@ -188,15 +200,15 @@ class BikeCardLarge extends StatelessWidget {
 }
 
 class MaintenanceIconButton extends StatelessWidget {
-  const MaintenanceIconButton({
-    super.key,
-    required this.component,
-  });
+  const MaintenanceIconButton(
+      {super.key, required this.component, required this.bikeMileage});
   final ComponentModel component;
+  final int bikeMileage;
 
   @override
   Widget build(BuildContext context) {
-    final double wear = component.lastService / component.serviceInterval;
+    final double wear =
+        (bikeMileage - component.lastService) / component.serviceInterval;
 
     return Container(
       width: 64,

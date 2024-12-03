@@ -20,8 +20,8 @@ class ViewBikeView extends StatelessWidget {
   Widget build(BuildContext context) {
     // Test data
     return Consumer<ViewBikeViewmodel>(
-      builder: (context, viewBikeViewmodel, child) {
-        final currentBike = viewBikeViewmodel.getCurrentBike(bikeId);
+      builder: (context, viewModel, child) {
+        final currentBike = viewModel.getCurrentBike(bikeId);
 
         if (currentBike == null) {
           return Text("ERROR");
@@ -33,7 +33,7 @@ class ViewBikeView extends StatelessWidget {
           ),
           body: SafeArea(
             child: SingleChildScrollView(
-              child: _buildViewBikeContent(currentBike, context),
+              child: _buildViewBikeContent(currentBike, context, viewModel),
             ),
           ),
         );
@@ -41,7 +41,11 @@ class ViewBikeView extends StatelessWidget {
     );
   }
 
-  Column _buildViewBikeContent(BikeModel currentBike, BuildContext context) {
+  Column _buildViewBikeContent(
+    BikeModel currentBike,
+    BuildContext context,
+    ViewBikeViewmodel viewModel,
+  ) {
     return Column(
       children: [
         Padding(
@@ -52,7 +56,7 @@ class ViewBikeView extends StatelessWidget {
               SizedBox(
                 height: 16,
               ),
-              _buildRegisterMileageSection(context),
+              _buildRegisterMileageSection(context, viewModel),
               SizedBox(
                 height: 8,
               ),
@@ -72,7 +76,8 @@ class ViewBikeView extends StatelessWidget {
     );
   }
 
-  Column _buildRegisterMileageSection(BuildContext context) {
+  Column _buildRegisterMileageSection(
+      BuildContext context, ViewBikeViewmodel viewmodel) {
     return Column(
       children: [
         Row(
@@ -80,8 +85,7 @@ class ViewBikeView extends StatelessWidget {
             SizedBox(
               height: 42,
               child: ElevatedButton(
-                onPressed: () => null,
-                child: Icon(Icons.remove),
+                onPressed: () => viewmodel.decrementMileage(),
                 style: ElevatedButton.styleFrom(
                   padding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
                   minimumSize: Size(0, 0),
@@ -96,6 +100,7 @@ class ViewBikeView extends StatelessWidget {
                     ),
                   ),
                 ),
+                child: Icon(Icons.remove),
               ),
             ),
             Flexible(
@@ -105,30 +110,29 @@ class ViewBikeView extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: Theme.of(context).colorScheme.surfaceContainer,
                 ),
-                child: Flexible(
-                  flex: 0,
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(minWidth: 32),
-                    child: IntrinsicWidth(
-                      child: TextFormField(
-                        textAlign: TextAlign.right,
-                        keyboardType: TextInputType.number,
-                        decoration: InputDecoration(
-                          suffixText: "km",
-                          hintText: " 0",
-                          floatingLabelBehavior: FloatingLabelBehavior.always,
-                          suffixStyle: TextStyle(
-                            color:
-                                Theme.of(context).colorScheme.onSurfaceVariant,
-                            fontWeight: FontWeight.w700,
-                          ),
-                          floatingLabelAlignment: FloatingLabelAlignment.center,
-                          isDense: true,
-                          border: InputBorder.none,
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minWidth: 32),
+                  child: IntrinsicWidth(
+                    child: TextFormField(
+                      textAlign: TextAlign.right,
+                      keyboardType: TextInputType.number,
+                      decoration: InputDecoration(
+                        suffixText: "km",
+                        hintText: "0",
+                        floatingLabelBehavior: FloatingLabelBehavior.always,
+                        suffixStyle: TextStyle(
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                          fontWeight: FontWeight.w700,
                         ),
-                        validator: (value) => null,
-                        onChanged: (value) => null,
+                        isDense: true,
+                        border: InputBorder.none,
                       ),
+                      controller: viewmodel.textEditingController,
+                      onChanged: (value) {
+                        if (int.tryParse(value) == null && value.isNotEmpty) {
+                          viewmodel.textEditingController.text = "0";
+                        }
+                      },
                     ),
                   ),
                 ),
@@ -137,8 +141,7 @@ class ViewBikeView extends StatelessWidget {
             SizedBox(
               height: 42,
               child: ElevatedButton(
-                onPressed: () => null,
-                child: Icon(Icons.add),
+                onPressed: () => viewmodel.incrementMileage(),
                 style: ElevatedButton.styleFrom(
                   padding: const EdgeInsets.fromLTRB(8, 8, 12, 8),
                   minimumSize: Size(0, 0),
@@ -153,6 +156,7 @@ class ViewBikeView extends StatelessWidget {
                     ),
                   ),
                 ),
+                child: Icon(Icons.add),
               ),
             ),
             SizedBox(
@@ -165,15 +169,13 @@ class ViewBikeView extends StatelessWidget {
                 foregroundColor:
                     Theme.of(context).colorScheme.onSecondaryContainer,
               ),
-              onPressed: () => {
-                context.go('/bike/$bikeId/add-maintenance'),
-              },
+              onPressed: () => {viewmodel.logMileage()},
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Icon(Icons.pin_outlined),
                   SizedBox(width: 8),
-                  Text("Log mileage"),
+                  Text(AppLocalizations.of(context)!.log_mileage),
                 ],
               ),
             ),
@@ -192,7 +194,7 @@ class ViewBikeView extends StatelessWidget {
             foregroundColor: Theme.of(context).colorScheme.onSecondaryContainer,
           ),
           onPressed: () => {
-            context.go('/bike/$bikeId/add-maintenance'),
+            context.go('/profile/bike/$bikeId/add-maintenance'),
           },
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -258,7 +260,7 @@ class ViewBikeView extends StatelessWidget {
       itemBuilder: (context, index) {
         if (index != currentBike.components.length) {
           return _buildSmallComponentCard(
-              context, currentBike.components[index]);
+              context, currentBike.components[index], currentBike.mileage);
         } else {
           return _buildSmallAddComponentCard(context);
         }
@@ -269,7 +271,7 @@ class ViewBikeView extends StatelessWidget {
   GestureDetector _buildSmallAddComponentCard(BuildContext context) {
     return GestureDetector(
       onTap: () => {
-        context.go('/bike/$bikeId/add-component'),
+        context.go('/profile/bike/$bikeId/add-component'),
       },
       child: Card(
         shape: RoundedRectangleBorder(
@@ -286,7 +288,7 @@ class ViewBikeView extends StatelessWidget {
   }
 
   Card _buildSmallComponentCard(
-      BuildContext context, ComponentModel component) {
+      BuildContext context, ComponentModel component, int bikeMileage) {
     return Card(
       elevation: 3,
       child: Padding(
@@ -314,7 +316,7 @@ class ViewBikeView extends StatelessWidget {
                     style: TextStyle(
                         color: Theme.of(context).colorScheme.secondary),
                     overflow: TextOverflow.ellipsis,
-                    '${(component.serviceInterval - component.lastService)}${AppLocalizations.of(context)!.km_left}'),
+                    '${(component.serviceInterval - (bikeMileage - component.lastService))}${AppLocalizations.of(context)!.km_left}'),
               ],
             ),
           ],
@@ -326,7 +328,19 @@ class ViewBikeView extends StatelessWidget {
   ClipRRect _buildBikeImage(BikeModel currentBike) {
     return ClipRRect(
       borderRadius: BorderRadius.circular(24),
-      child: CachedNetworkImage(imageUrl: currentBike.imageUrl!),
+      child: (currentBike.imageUrl != null)
+          ? CachedNetworkImage(imageUrl: currentBike.imageUrl!)
+          : AspectRatio(
+              aspectRatio: 1,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Icon(Icons.error),
+                  Text("Image not found"),
+                ],
+              ),
+            ),
     );
   }
 
@@ -352,7 +366,7 @@ class ViewBikeView extends StatelessWidget {
               icon: Icon(Icons.delete),
               onPressed: () {
                 viewBikeViewmodel.deleteBike();
-                context.go('/profile');
+                context.pop();
               },
             );
           },

@@ -69,7 +69,7 @@
     "type_empty": "Typen kan inte vara tom",
     "mileage_invalid": "Ange ett giltigt miltal(angett i km)",
 
-    "fourm": "Forum",
+    "forum": "Forum",
     "time_just_now": "alldeles nyss",
     "time_min_ago": "min",
     "time_hour_ago": "tim",
@@ -125,6 +125,7 @@
     "component_category_tires": "Däck",
     "save_component": "Spara komponent",
 
+    "log_mileage": "Logga avstånd",
     "register_maintenance": "Registrera nytt underhåll",
     "components": "Komponenter",
     "km_left": "km kvar",

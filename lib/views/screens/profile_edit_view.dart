@@ -148,7 +148,7 @@ class ProfileEditView extends StatelessWidget {
     return AppBar(
       title: Text(AppLocalizations.of(context)!.edit_profile),
       leading: IconButton(
-        onPressed: () => context.go('/profile'),
+        onPressed: () => context.pop(),
         icon: const Icon(Icons.arrow_back),
       ),
     );

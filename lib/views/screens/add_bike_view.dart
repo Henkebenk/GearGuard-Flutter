@@ -270,7 +270,7 @@ class AddBikeView extends StatelessWidget {
         CustomSnackBar.show(
           context: context,
           message: "Succesfully uploaded pictuer!", //TODO: ADD TRANSLATION
-          icon: Icons.check_circle, 
+          icon: Icons.check_circle,
         );
       }
     } catch (error) {
@@ -304,7 +304,7 @@ class AddBikeView extends StatelessWidget {
             message: "Failed to add bike",
             icon: Icons.error,
           );
-          context.go('/profile');
+          context.pop();
         }
       }
     }

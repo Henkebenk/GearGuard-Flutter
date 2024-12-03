@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class ThemeProvider extends ChangeNotifier {
@@ -38,7 +39,10 @@ class ThemeProvider extends ChangeNotifier {
 
   ThemeData get lightTheme {
     return ThemeData(
-      fontFamily: 'Montserrat',
+      textTheme: GoogleFonts.varelaRoundTextTheme(
+        ThemeData.light().textTheme,
+      ),
+      // fontFamily: 'Montserrat',
       colorScheme: ColorScheme.fromSeed(
         seedColor: Colors.green,
         brightness: Brightness.light,
@@ -57,14 +61,17 @@ class ThemeProvider extends ChangeNotifier {
 
   ThemeData get darkTheme {
     return ThemeData(
-      fontFamily: 'Montserrat',
+      textTheme: GoogleFonts.varelaRoundTextTheme(
+        ThemeData.dark().textTheme,
+      ),
+      // fontFamily: 'Montserrat',
       colorScheme: ColorScheme.fromSeed(
         seedColor: Colors.green,
         brightness: Brightness.dark,
       ),
       primarySwatch: Colors.green,
       visualDensity: VisualDensity.adaptivePlatformDensity,
-            cardTheme: CardTheme(
+      cardTheme: CardTheme(
         shape: RoundedRectangleBorder(
           borderRadius: const BorderRadius.all(
             Radius.circular(24.0),

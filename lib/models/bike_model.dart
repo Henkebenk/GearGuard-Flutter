@@ -11,7 +11,7 @@ class BikeModel {
   final String? imageUrl;
   final DateTime createdAt;
   final DateTime lastUpdate;
-  final List<ComponentModel> components;
+  List<ComponentModel> components;
 
   BikeModel({
     required this.id,

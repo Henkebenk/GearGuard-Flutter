@@ -1,5 +1,3 @@
-
-import 'package:flutter/material.dart';
 import 'package:gearguard/models/component_model.dart';
 
 class MaintenanceModel {
@@ -23,10 +21,10 @@ class MaintenanceModel {
 
   Map<String, dynamic> toMap() {
     return {
-      'maintenanceId' : id,
-      'bikeId' : bikeId,
-      'userId' : userId,
-      'date' : date,
+      'maintenanceId': id,
+      'bikeId': bikeId,
+      'userId': userId,
+      'date': date,
       'atMileage': atMileage,
       'notes': notes,
       'components': components.map((component) => component.toMap()).toList(),
@@ -34,7 +32,7 @@ class MaintenanceModel {
   }
 
   factory MaintenanceModel.fromMap(Map<String, dynamic> map) {
-    print("In bike.fromMap -> ${map['createdAt']}");  
+    print("In bike.fromMap -> ${map['createdAt']}");
     return MaintenanceModel(
       id: map['maintenanceId'] ?? 0,
       bikeId: map['bikeId'] ?? 0,

@@ -22,7 +22,6 @@ final _homeTabNavigatorKey = GlobalKey<NavigatorState>();
 final _forumTabNavigatorKey = GlobalKey<NavigatorState>();
 final _guideTabNavigatorKey = GlobalKey<NavigatorState>();
 final _profileTabNavigatorKey = GlobalKey<NavigatorState>();
-final _bikeViewTabNavigatorKey = GlobalKey<NavigatorState>();
 
 const homePath = '/home';
 const forumPath = '/forum';
@@ -49,20 +48,21 @@ class AppRouter {
         pageBuilder: (context, state) => NoTransitionPage(
           child: const SignInView(),
         ),
+        routes: [
+          GoRoute(
+            path: signUpPath,
+            pageBuilder: (context, state) => NoTransitionPage(
+              child: const SignUpView(),
+            ),
+          ),
+          GoRoute(
+            path: forgotPasswordPath,
+            pageBuilder: (context, state) => NoTransitionPage(
+              child: const ForgotPasswordView(),
+            ),
+          ),
+        ],
       ),
-      GoRoute(
-        path: signUpPath,
-        pageBuilder: (context, state) => NoTransitionPage(
-          child: const SignUpView(),
-        ),
-      ),
-      GoRoute(
-        path: forgotPasswordPath,
-        pageBuilder: (context, state) => NoTransitionPage(
-          child: const ForgotPasswordView(),
-        ),
-      ),
-      // StatefulShellRoute for tabs (home and profile)
       StatefulShellRoute.indexedStack(
         parentNavigatorKey: _rootNavigatorKey,
         branches: [
@@ -119,74 +119,80 @@ class AppRouter {
                     state: state,
                   );
                 },
-              ),
-              GoRoute(
-                path: profileChangePasswordPath,
-                pageBuilder: (context, state) {
-                  return getPage(
-                    child: const ChangePasswordView(),
-                    state: state,
-                  );
-                },
-              ),
-              GoRoute(
-                path: profileSettingsPath,
-                pageBuilder: (context, state) {
-                  return getPage(
-                    child: const SettingsView(),
-                    state: state,
-                  );
-                },
-              ),
-              GoRoute(
-                path: profileEditPath,
-                pageBuilder: (context, state) {
-                  return getPage(
-                    child: const ProfileEditView(),
-                    state: state,
-                  );
-                },
-              ),
-              GoRoute(
-                path: addBikePath,
-                pageBuilder: (context, state) {
-                  return getPage(
-                    child: const AddBikeView(),
-                    state: state,
-                  );
-                },
-              ),
-              GoRoute(
-                path: '$bikePath/:id',
-                pageBuilder: (context, state) {
-                  final id = state.pathParameters['id'];
-                  return getPage(
-                    child: ViewBikeView(
-                      bikeId: id!,
-                    ),
-                    state: state,
-                  );
-                },
-              ),
-              GoRoute(
-                path: '$bikePath/:bikeId$addComponentPath',
-                pageBuilder: (context, state) {
-                  final bikeId = state.pathParameters['bikeId'];
-                  return getPage(
-                    child: AddComponentView(bikeId: bikeId!),
-                    state: state,
-                  );
-                },
-              ),
-              GoRoute(
-                path: '$bikePath/:bikeId$addMaintenancePath',
-                pageBuilder: (context, state) {
-                  final bikeId = state.pathParameters['bikeId'];
-                  return getPage(
-                    child: AddMaintenanceView(bikeId: bikeId!),
-                    state: state,
-                  );
-                },
+                routes: [
+                  GoRoute(
+                    path: profileSettingsPath,
+                    pageBuilder: (context, state) {
+                      return getPage(
+                        child: const SettingsView(),
+                        state: state,
+                      );
+                    },
+                    routes: [
+                      GoRoute(
+                        path: profileChangePasswordPath,
+                        pageBuilder: (context, state) {
+                          return getPage(
+                            child: const ChangePasswordView(),
+                            state: state,
+                          );
+                        },
+                      ),
+                    ],
+                  ),
+                  GoRoute(
+                    path: profileEditPath,
+                    pageBuilder: (context, state) {
+                      return getPage(
+                        child: const ProfileEditView(),
+                        state: state,
+                      );
+                    },
+                  ),
+                  GoRoute(
+                    path: addBikePath,
+                    pageBuilder: (context, state) {
+                      return getPage(
+                        child: const AddBikeView(),
+                        state: state,
+                      );
+                    },
+                  ),
+                  GoRoute(
+                    path: '$bikePath/:bikeId',
+                    pageBuilder: (context, state) {
+                      final bikeId = state.pathParameters['bikeId'];
+                      return getPage(
+                        child: ViewBikeView(
+                          bikeId: bikeId!,
+                        ),
+                        state: state,
+                      );
+                    },
+                    routes: [
+                      GoRoute(
+                        path: '$addComponentPath',
+                        pageBuilder: (context, state) {
+                          final bikeId = state.pathParameters['bikeId'];
+                          return getPage(
+                            child: AddComponentView(bikeId: bikeId!),
+                            state: state,
+                          );
+                        },
+                      ),
+                      GoRoute(
+                        path: '$addMaintenancePath',
+                        pageBuilder: (context, state) {
+                          final bikeId = state.pathParameters['bikeId'];
+                          return getPage(
+                            child: AddMaintenanceView(bikeId: bikeId!),
+                            state: state,
+                          );
+                        },
+                      ),
+                    ],
+                  ),
+                ],
               ),
             ],
           ),
