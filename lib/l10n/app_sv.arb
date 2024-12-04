@@ -98,7 +98,7 @@
     "last_service_never": "Aldrig",
     "last_service_km_ago": "km sedan",
     "last_service_invalid": "Kan inte vara större än cykelns totala miltal",
-    "approximated_service_interval": "Uppskattat serviceintervall(km)",
+    "approximated_service_interval": "Uppskattat serviceintervall",
     "recommended": "Rekommenderat",
     "based_on_cat_type": ", baserat på komponentkategori och cykeltyp. Kontrollera komponentens servicemanual för ett mer exakt intervall.",
     "component_category_accessories": "Tillbehör",

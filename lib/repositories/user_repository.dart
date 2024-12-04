@@ -7,15 +7,13 @@ class UserRepository {
   final FirebaseStorage _storage = FirebaseStorage.instance;
 
   Future<ForumUserDetail> getForumUserDetails(String userId) async {
-    final snapshot = await _firestore
-        .collection('users')
-        .doc(userId)
-        .get();
-  
+    final snapshot = await _firestore.collection('users').doc(userId).get();
+
     return ForumUserDetail.fromMap(snapshot.data()!);
   }
 
-  Future<void> updatePublicDisplayname(String userId, String displayName) async {
+  Future<void> updatePublicDisplayname(
+      String userId, String displayName) async {
     await _firestore
         .collection('users')
         .doc(userId)

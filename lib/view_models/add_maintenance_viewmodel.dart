@@ -20,7 +20,7 @@ class AddMaintenanceViewmodel extends ChangeNotifier {
 
   List<ComponentModel> _selectedComponents = [];
   DateTime _selectedDate = DateTime.now();
-  int? _distanceSinceService;
+  int _distanceSinceService = 0;
   String _notes = "";
 
   DateTime get selectedDate => _selectedDate;
@@ -91,7 +91,7 @@ class AddMaintenanceViewmodel extends ChangeNotifier {
     if (_distanceSinceService == null) {
       return AppLocalizations.of(context)!.distance_invalid;
     }
-    if (_distanceSinceService! > _currentBike!.mileage) {
+    if (_distanceSinceService > _currentBike!.mileage) {
       return ("${AppLocalizations.of(context)!.last_service_invalid} (${_currentBike!.mileage})");
     }
     return null;
@@ -135,12 +135,12 @@ class AddMaintenanceViewmodel extends ChangeNotifier {
   Future<void> addMaintenance() async {
     print(_currentBike);
     DateTime currentTime = DateTime.now();
-    int servicePerformedAt = _currentBike!.mileage - _distanceSinceService!;
+    int servicePerformedAt = _currentBike!.mileage - _distanceSinceService;
 
     for (ComponentModel component in _selectedComponents) {
       _currentBike!.components
           .firstWhere((comp) => comp.id == component.id)
-          .lastService = _currentBike!.mileage;
+          .lastService = _currentBike!.mileage - _distanceSinceService;
     }
 
     await bikeRepository.updateBike(_user!.uid, _currentBike!);

@@ -263,8 +263,9 @@ TextFormField _buildDistanceField(
           Radius.circular(24),
         ),
       ),
-      labelText: "${AppLocalizations.of(context)!.distance_since_service} (km)",
+      labelText: AppLocalizations.of(context)!.distance_since_service,
       prefixIcon: Icon(Icons.pin_outlined),
+      suffixText: "km",
     ),
     validator: (value) => viewmodel.validateDistanceSinceService(context),
     onChanged: (value) =>

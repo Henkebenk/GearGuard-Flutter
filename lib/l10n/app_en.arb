@@ -99,7 +99,7 @@
     "last_service_never": "Never",
     "last_service_km_ago": "km ago",
     "last_service_invalid": "Can''t be larger than the bikes mileage",
-    "approximated_service_interval": "Approximated service interval(km)",
+    "approximated_service_interval": "Approximated service interval",
     "recommended": "Recommended",
     "based_on_cat_type": ", based on component category and bike type. Check the components service manual for a more accurate interval.",
     "component_category_accessories": "Accesories",

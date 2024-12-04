@@ -270,6 +270,7 @@ class AddComponentView extends StatelessWidget {
                 labelText:
                     AppLocalizations.of(context)!.approximated_service_interval,
                 prefixIcon: Icon(Icons.build_circle),
+                suffixText: "km",
               ),
               validator: (value) => viewmodel.validateServiceInterval(
                   context,
