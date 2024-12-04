@@ -71,7 +71,7 @@ class AddComponentViewmodel extends ChangeNotifier {
     _currentBike = _bikes.firstWhere(
       (bike) => bike.id == bikeId,
     );
-    // notifyListeners();
+    notifyListeners();
     return _currentBike;
   }
 
@@ -121,7 +121,7 @@ class AddComponentViewmodel extends ChangeNotifier {
     } else {
       _showIntervalTip = false;
     }
-    
+
     notifyListeners();
   }
 
@@ -162,7 +162,8 @@ class AddComponentViewmodel extends ChangeNotifier {
   }
 
   String? validateLastService(BuildContext context, int? value) {
-    if ((hasBeenServiced == true && value == null) || (hasBeenServiced == true && value! < 0)) {
+    if ((hasBeenServiced == true && value == null) ||
+        (hasBeenServiced == true && value! < 0)) {
       return AppLocalizations.of(context)!.mileage_invalid;
     }
     if (hasBeenServiced == true && value! > _currentBike!.mileage) {

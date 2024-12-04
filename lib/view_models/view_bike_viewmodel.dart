@@ -88,8 +88,8 @@ class ViewBikeViewmodel extends ChangeNotifier {
           createdAt: _currentBike!.createdAt,
           lastUpdate: DateTime.now(),
           components: _currentBike!.components);
-      print("Created a updated bike");
       await bikeRepository.updateBike(_currentBike!.userId, updatedBike);
+      textEditingController.text = "0";
       notifyListeners();
     }
   }

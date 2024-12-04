@@ -307,7 +307,6 @@ AppBar _buildAppBar(BuildContext context) {
 
 Future<void> _handleAddMaitenance(
     BuildContext context, AddMaintenanceViewmodel viewmodel) async {
-  String currentBikeId = viewmodel.currentBikeId!;
   bool formsPassed = viewmodel.formKey.currentState!.validate();
   bool componentsPassed = viewmodel.validateComponents(context);
   if (formsPassed && componentsPassed) {

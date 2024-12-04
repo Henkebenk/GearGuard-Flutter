@@ -1,6 +1,5 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
-import 'package:gearguard/models/bike_model.dart';
 import 'package:gearguard/view_models/add_component_viewmodel.dart';
 import 'package:gearguard/views/widgets/category_dropdown.dart';
 import 'package:gearguard/views/widgets/custom_snack_bar.dart';
@@ -17,8 +16,7 @@ class AddComponentView extends StatelessWidget {
   Widget build(BuildContext context) {
     return Consumer<AddComponentViewmodel>(
       builder: (context, viewmodel, _) {
-        BikeModel? currentBike = viewmodel.getCurrentBike(bikeId);
-
+        viewmodel.getCurrentBike(bikeId);
         return Scaffold(
           appBar: _buildAppBar(context),
           body: SafeArea(
@@ -193,25 +191,6 @@ class AddComponentView extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-
-  TextFormField _buildMileageField(
-      AddComponentViewmodel viewmodel, BuildContext context) {
-    return TextFormField(
-      keyboardType: TextInputType.number,
-      decoration: InputDecoration(
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.all(
-            Radius.circular(24),
-          ),
-        ),
-        labelText: 'Mileage (km)',
-        prefixIcon: Icon(Icons.pin),
-      ),
-      validator: (value) => viewmodel.validateMileage(context,
-          value != null && value.isNotEmpty ? int.tryParse(value) : null),
-      onChanged: (value) => viewmodel.setMileage(int.tryParse(value) ?? 0),
     );
   }
 
@@ -430,14 +409,13 @@ class AddComponentView extends StatelessWidget {
             message: "Succesfully added component",
             icon: Icons.check_circle,
           );
-          var currentBikeId = viewmodel.currentBikeId;
           context.pop();
         }
       } catch (error) {
         if (context.mounted) {
           CustomSnackBar.show(
             context: context,
-            message: "Failed to add component",
+            message: "Failed to add component: $error",
             icon: Icons.error,
           );
           context.pop();

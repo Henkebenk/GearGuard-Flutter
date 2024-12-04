@@ -5,6 +5,7 @@ import 'package:gearguard/models/bike_model.dart';
 import 'package:gearguard/models/component_category_model.dart';
 import 'package:gearguard/models/component_model.dart';
 import 'package:gearguard/view_models/view_bike_viewmodel.dart';
+import 'package:gearguard/views/widgets/custom_snack_bar.dart';
 import 'package:gearguard/views/widgets/detail_tile.dart';
 import 'package:gearguard/views/widgets/text_divider.dart';
 import 'package:go_router/go_router.dart';
@@ -84,104 +85,142 @@ class ViewBikeView extends StatelessWidget {
           children: [
             SizedBox(
               height: 42,
-              child: ElevatedButton(
-                onPressed: () => viewmodel.decrementMileage(),
-                style: ElevatedButton.styleFrom(
-                  padding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
-                  minimumSize: Size(0, 0),
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  elevation: 0,
-                  backgroundColor:
-                      Theme.of(context).colorScheme.surfaceContainer,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.only(
-                      topLeft: Radius.circular(20),
-                      bottomLeft: Radius.circular(20),
-                    ),
-                  ),
-                ),
-                child: Icon(Icons.remove),
-              ),
+              child: _buildDecrementMileageButton(viewmodel, context),
             ),
             Flexible(
-              child: Container(
-                height: 42,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.surfaceContainer,
-                ),
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(minWidth: 32),
-                  child: IntrinsicWidth(
-                    child: TextFormField(
-                      textAlign: TextAlign.right,
-                      keyboardType: TextInputType.number,
-                      decoration: InputDecoration(
-                        suffixText: "km",
-                        hintText: "0",
-                        floatingLabelBehavior: FloatingLabelBehavior.always,
-                        suffixStyle: TextStyle(
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
-                          fontWeight: FontWeight.w700,
-                        ),
-                        isDense: true,
-                        border: InputBorder.none,
-                      ),
-                      controller: viewmodel.textEditingController,
-                      onChanged: (value) {
-                        if (int.tryParse(value) == null && value.isNotEmpty) {
-                          viewmodel.textEditingController.text = "0";
-                        }
-                      },
-                    ),
-                  ),
-                ),
-              ),
+              child: _buildMileageInputField(context, viewmodel),
             ),
             SizedBox(
               height: 42,
-              child: ElevatedButton(
-                onPressed: () => viewmodel.incrementMileage(),
-                style: ElevatedButton.styleFrom(
-                  padding: const EdgeInsets.fromLTRB(8, 8, 12, 8),
-                  minimumSize: Size(0, 0),
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  elevation: 0,
-                  backgroundColor:
-                      Theme.of(context).colorScheme.surfaceContainer,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.only(
-                      topRight: Radius.circular(20),
-                      bottomRight: Radius.circular(20),
-                    ),
-                  ),
-                ),
-                child: Icon(Icons.add),
-              ),
+              child: _buildIncrementMileageButton(viewmodel, context),
             ),
             SizedBox(
               width: 16,
             ),
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor:
-                    Theme.of(context).colorScheme.secondaryContainer,
-                foregroundColor:
-                    Theme.of(context).colorScheme.onSecondaryContainer,
-              ),
-              onPressed: () => {viewmodel.logMileage()},
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(Icons.pin_outlined),
-                  SizedBox(width: 8),
-                  Text(AppLocalizations.of(context)!.log_mileage),
-                ],
-              ),
-            ),
+            _buildLogMileageButton(context, viewmodel),
           ],
         )
       ],
+    );
+  }
+
+  ElevatedButton _buildLogMileageButton(
+      BuildContext context, ViewBikeViewmodel viewmodel) {
+    return ElevatedButton(
+      style: ElevatedButton.styleFrom(
+        backgroundColor: Theme.of(context).colorScheme.secondaryContainer,
+        foregroundColor: Theme.of(context).colorScheme.onSecondaryContainer,
+      ),
+      onPressed: () => _handleLogMileage(context, viewmodel),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(Icons.pin_outlined),
+          SizedBox(width: 8),
+          Text(AppLocalizations.of(context)!.log_mileage),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _handleLogMileage(
+      BuildContext context, ViewBikeViewmodel viewmodel) async {
+    try {
+      await viewmodel.logMileage();
+      if (context.mounted) {
+        CustomSnackBar.show(
+          context: context,
+          message: "Mileage set to ${viewmodel.currentBike!.mileage}km",
+          icon: Icons.check_circle,
+        );
+      }
+    } catch (error) {
+      if (context.mounted) {
+        CustomSnackBar.show(
+          context: context,
+          message: "Failed to set mileage",
+          icon: Icons.error,
+        );
+      }
+    }
+  }
+
+  Container _buildMileageInputField(
+      BuildContext context, ViewBikeViewmodel viewmodel) {
+    return Container(
+      height: 42,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.surfaceContainer,
+      ),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(minWidth: 32),
+        child: IntrinsicWidth(
+          child: TextFormField(
+            textAlign: TextAlign.right,
+            keyboardType: TextInputType.number,
+            decoration: InputDecoration(
+              suffixText: "km",
+              hintText: "0",
+              floatingLabelBehavior: FloatingLabelBehavior.always,
+              suffixStyle: TextStyle(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+                fontWeight: FontWeight.w700,
+              ),
+              isDense: true,
+              border: InputBorder.none,
+            ),
+            controller: viewmodel.textEditingController,
+            onChanged: (value) {
+              if (int.tryParse(value) == null && value.isNotEmpty) {
+                viewmodel.textEditingController.text = "0";
+              }
+            },
+          ),
+        ),
+      ),
+    );
+  }
+
+  ElevatedButton _buildIncrementMileageButton(
+      ViewBikeViewmodel viewmodel, BuildContext context) {
+    return ElevatedButton(
+      onPressed: () => viewmodel.incrementMileage(),
+      style: ElevatedButton.styleFrom(
+        padding: const EdgeInsets.fromLTRB(8, 8, 12, 8),
+        minimumSize: Size(0, 0),
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        elevation: 0,
+        backgroundColor: Theme.of(context).colorScheme.surfaceContainer,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.only(
+            topRight: Radius.circular(20),
+            bottomRight: Radius.circular(20),
+          ),
+        ),
+      ),
+      child: Icon(Icons.add),
+    );
+  }
+
+  ElevatedButton _buildDecrementMileageButton(
+      ViewBikeViewmodel viewmodel, BuildContext context) {
+    return ElevatedButton(
+      onPressed: () => viewmodel.decrementMileage(),
+      style: ElevatedButton.styleFrom(
+        padding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
+        minimumSize: Size(0, 0),
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        elevation: 0,
+        backgroundColor: Theme.of(context).colorScheme.surfaceContainer,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.only(
+            topLeft: Radius.circular(20),
+            bottomLeft: Radius.circular(20),
+          ),
+        ),
+      ),
+      child: Icon(Icons.remove),
     );
   }
 
