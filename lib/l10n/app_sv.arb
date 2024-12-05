@@ -13,6 +13,9 @@
     "delete_account": "Radera konto",
     "delete_account_confirmation": "Är du säker på att du vill radera ditt konto? Denna åtgärd kan inte ångras. All din data och personlig information kommer att tas bort permanent.",
     "cancel_msg": "Avbryt",
+    "sync_with_strava": "Koppla konto till strava",
+
+    "link_strava": "Koppla strava konto",
 
     "sign_in_fail": "Inloggning misslyckades: Fel e-postaddress eller lösenord",
     "email": "E-post",

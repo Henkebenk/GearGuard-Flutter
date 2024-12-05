@@ -13,6 +13,9 @@
     "delete_account": "Delete account",
     "delete_account_confirmation": "Are you sure you want to delete your account? This action cannot be undone. All your data and personal information will be permanently removed.",
     "cancel_msg": "Cancel",
+    "sync_with_strava": "Link account with strava",
+
+    "link_strava": "Link strava account",
 
     "sign_in_fail": "Failed to sign in: Wrong email or password",
     "email": "Email",

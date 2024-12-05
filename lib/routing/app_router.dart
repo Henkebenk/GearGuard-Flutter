@@ -4,6 +4,7 @@ import 'package:gearguard/views/screens/add_bike_view.dart';
 import 'package:gearguard/views/screens/add_component_view.dart';
 import 'package:gearguard/views/screens/add_maintenance_view.dart';
 import 'package:gearguard/views/screens/forgot_password_view.dart';
+import 'package:gearguard/views/screens/link_strava_view.dart';
 import 'package:gearguard/views/screens/profile_edit_view.dart';
 import 'package:gearguard/views/screens/settings_view.dart';
 import 'package:gearguard/views/screens/home_view.dart';
@@ -29,6 +30,7 @@ const guidePath = '/guide';
 const profilePath = '/profile';
 const profileChangePasswordPath = '/change-password';
 const profileSettingsPath = '/settings';
+const linkStravaPath = '/link-strava';
 const profileEditPath = '/edit';
 const addBikePath = '/add-bike';
 const bikePath = '/bike';
@@ -134,6 +136,15 @@ class AppRouter {
                         pageBuilder: (context, state) {
                           return getPage(
                             child: const ChangePasswordView(),
+                            state: state,
+                          );
+                        },
+                      ),
+                      GoRoute(
+                        path: linkStravaPath,
+                        pageBuilder: (context, state) {
+                          return getPage(
+                            child: const LinkStravaView(),
                             state: state,
                           );
                         },

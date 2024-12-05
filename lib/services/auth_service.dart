@@ -168,7 +168,6 @@ class AuthService extends ChangeNotifier {
     await user?.reload();
     _updateUserModel(_auth.currentUser);
     await userRepository.updatePublicDisplayname(user!.uid, newDisplayName);
-    print("-------------------------------------");
     notifyListeners();
   }
 

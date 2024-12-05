@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:gearguard/view_models/settings_viewmodel.dart';
 import 'package:gearguard/views/widgets/custom_alert_dialogue.dart';
 import 'package:gearguard/views/widgets/locale_dropdown.dart';
@@ -46,10 +47,20 @@ class SettingsView extends StatelessWidget {
           leftDiv: false,
         ),
         Consumer<SettingsViewmodel>(
-          builder: (context, settingsViewmodel, child) {
+          builder: (context, viewmodel, child) {
+            if (viewmodel.isLoading) {
+              return CircularProgressIndicator();
+            }
             return Column(
               children: [
-                if (settingsViewmodel.getUserProviderId() == 'password')
+                SettingsButton(
+                  onPressed: () => viewmodel.connectStrava(),
+                  svgIconUrl: 'assets/icons/strava_clean.svg',
+                  label: viewmodel.isStravaConnected
+                      ? '${AppLocalizations.of(context)!.sync_with_strava} (Connected)'
+                      : AppLocalizations.of(context)!.sync_with_strava,
+                ),
+                if (viewmodel.getUserProviderId() == 'password')
                   SettingsButton(
                     onPressed: () =>
                         context.go('/profile/settings/change-password'),
@@ -57,7 +68,7 @@ class SettingsView extends StatelessWidget {
                     label: AppLocalizations.of(context)!.change_password,
                   ),
                 SettingsButton(
-                  onPressed: settingsViewmodel.signOut,
+                  onPressed: viewmodel.signOut,
                   iconData: Icons.logout,
                   label: AppLocalizations.of(context)!.sign_out,
                 ),

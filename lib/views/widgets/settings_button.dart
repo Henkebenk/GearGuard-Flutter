@@ -1,11 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 class SettingsButton extends StatelessWidget {
   final VoidCallback onPressed;
-  final IconData iconData;
+  final IconData? iconData;
+  final String? svgIconUrl;
   final String label;
   const SettingsButton(
-      {required this.onPressed, required this.iconData, required this.label});
+      {required this.onPressed,
+      this.iconData,
+      required this.label,
+      this.svgIconUrl});
 
   @override
   Widget build(BuildContext context) {
@@ -16,10 +21,18 @@ class SettingsButton extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(
-                iconData,
-                color: Theme.of(context).colorScheme.secondary,
-              ),
+              (iconData != null)
+                  ? Icon(
+                      iconData,
+                      color: Theme.of(context).colorScheme.secondary,
+                    )
+                  : SvgPicture.asset(
+                      svgIconUrl ?? "",
+                      colorFilter: ColorFilter.mode(
+                        Theme.of(context).colorScheme.secondary,
+                        BlendMode.srcIn,
+                      ),
+                    ),
               SizedBox(
                 width: 8,
               ),

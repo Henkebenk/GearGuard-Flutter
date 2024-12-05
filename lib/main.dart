@@ -6,6 +6,7 @@ import 'package:gearguard/repositories/forum_repository.dart';
 import 'package:gearguard/repositories/maintenance_repository.dart';
 import 'package:gearguard/repositories/user_repository.dart';
 import 'package:gearguard/routing/app_router.dart';
+import 'package:gearguard/services/strava_auth_service.dart';
 import 'package:gearguard/services/theme_provider.dart';
 import 'package:gearguard/view_models/add_bike_viewmodel.dart';
 import 'package:gearguard/view_models/add_component_viewmodel.dart';
@@ -20,12 +21,15 @@ import 'package:gearguard/view_models/profile_viewmodel.dart';
 import 'package:gearguard/view_models/sign_up_viewmodel.dart';
 import 'package:gearguard/view_models/settings_viewmodel.dart';
 import 'package:gearguard/view_models/view_bike_viewmodel.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:strava_client/strava_client.dart';
 import 'firebase_options.dart';
 import 'package:provider/provider.dart';
 import 'services/auth_service.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:gearguard/secret.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -34,13 +38,30 @@ void main() async {
   );
 
   final userRepository = UserRepository();
-  final authService = AuthService(userRepository: userRepository);
   final bikeRepository = BikeRepository();
   final maintenanceRepository = MaintenanceRepository();
   final forumRepository = ForumRepository();
 
-  final homeViewmodel =
-      HomeViewmodel(authService: authService, bikeRepository: bikeRepository);
+  final authService = AuthService(userRepository: userRepository);
+
+  final stravaClient = StravaClient(
+    clientId: clientId,
+    secret: secret,
+  );
+
+  final prefs = await SharedPreferences.getInstance();
+
+  final stravaAuthService = StravaAuthService(
+    authService: authService,
+    stravaClient: stravaClient,
+    prefs: prefs,
+  );
+
+  final homeViewmodel = HomeViewmodel(
+    authService: authService,
+    bikeRepository: bikeRepository,
+  );
+
   final profileViewmodel = ProfileViewmodel(
     authService: authService,
     bikeRepository: bikeRepository,
@@ -55,8 +76,10 @@ void main() async {
   final addMaintenanceViewmodel = AddMaintenanceViewmodel(
       authService: authService, bikeRepository: bikeRepository);
   final settingsViewmodel = SettingsViewmodel(
-      supportedLocale: [const Locale('en'), const Locale('sv')],
-      authService: authService);
+    supportedLocales: [const Locale('en'), const Locale('sv')],
+    authService: authService,
+    stravaAuthService: stravaAuthService,
+  );
   final forumViewmodel = ForumViewmodel(
       forumRepository: forumRepository, userRepository: userRepository);
   final signUpViewmodel = SignUpViewmodel(authService: authService);
@@ -74,6 +97,7 @@ void main() async {
   runApp(
     MultiProvider(
       providers: [
+        Provider.value(value: stravaAuthService),
         ChangeNotifierProvider.value(value: authService),
         ChangeNotifierProvider.value(value: signUpViewmodel),
         ChangeNotifierProvider.value(value: profileEditViewmodel),
@@ -101,7 +125,7 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Consumer2<ThemeProvider, SettingsViewmodel>(
-      builder: (context, themeProvider, settingsViewModel, child) {
+      builder: (context, themeProvider, settingsViewmodel, child) {
         return MaterialApp.router(
           routerConfig: AppRouter.router,
           title: 'GearGuard',
@@ -111,8 +135,8 @@ class MyApp extends StatelessWidget {
             GlobalWidgetsLocalizations.delegate,
             GlobalCupertinoLocalizations.delegate,
           ],
-          supportedLocales: settingsViewModel.supportedLocales,
-          locale: settingsViewModel.currentLocale,
+          supportedLocales: settingsViewmodel.supportedLocales,
+          locale: settingsViewmodel.currentLocale,
           debugShowCheckedModeBanner: false,
           theme: themeProvider.lightTheme,
           darkTheme: themeProvider.darkTheme,
