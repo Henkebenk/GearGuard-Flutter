@@ -6,7 +6,7 @@ import 'package:gearguard/repositories/forum_repository.dart';
 import 'package:gearguard/repositories/maintenance_repository.dart';
 import 'package:gearguard/repositories/user_repository.dart';
 import 'package:gearguard/routing/app_router.dart';
-import 'package:gearguard/services/strava_auth_service.dart';
+import 'package:gearguard/services/strava_service.dart';
 import 'package:gearguard/services/theme_provider.dart';
 import 'package:gearguard/view_models/add_bike_viewmodel.dart';
 import 'package:gearguard/view_models/add_component_viewmodel.dart';
@@ -21,7 +21,6 @@ import 'package:gearguard/view_models/profile_viewmodel.dart';
 import 'package:gearguard/view_models/sign_up_viewmodel.dart';
 import 'package:gearguard/view_models/settings_viewmodel.dart';
 import 'package:gearguard/view_models/view_bike_viewmodel.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:strava_client/strava_client.dart';
 import 'firebase_options.dart';
 import 'package:provider/provider.dart';
@@ -49,13 +48,7 @@ void main() async {
     secret: secret,
   );
 
-  final prefs = await SharedPreferences.getInstance();
-
-  final stravaAuthService = StravaAuthService(
-    authService: authService,
-    stravaClient: stravaClient,
-    prefs: prefs,
-  );
+  final stravaService = StravaService(stravaClient);
 
   final homeViewmodel = HomeViewmodel(
     authService: authService,
@@ -78,7 +71,7 @@ void main() async {
   final settingsViewmodel = SettingsViewmodel(
     supportedLocales: [const Locale('en'), const Locale('sv')],
     authService: authService,
-    stravaAuthService: stravaAuthService,
+    stravaService: stravaService,
   );
   final forumViewmodel = ForumViewmodel(
       forumRepository: forumRepository, userRepository: userRepository);
@@ -97,7 +90,6 @@ void main() async {
   runApp(
     MultiProvider(
       providers: [
-        Provider.value(value: stravaAuthService),
         ChangeNotifierProvider.value(value: authService),
         ChangeNotifierProvider.value(value: signUpViewmodel),
         ChangeNotifierProvider.value(value: profileEditViewmodel),

@@ -39,6 +39,7 @@ class BikeRepository {
       String type,
       int mileage,
       String imageUrl,
+      bool isStravaBike,
       DateTime currentTime) async {
     BikeModel newBike = BikeModel(
       id: bikeId,
@@ -50,6 +51,7 @@ class BikeRepository {
       mileage: mileage,
       imageUrl: imageUrl,
       createdAt: currentTime,
+      isStravaBike: isStravaBike,
       lastUpdate: currentTime,
       components: [],
     );

@@ -19,6 +19,7 @@ class AddBikeViewmodel extends ChangeNotifier {
   int _year = 0;
   String _type = '';
   int _mileage = 0;
+  bool _isStravaBike = false;
 
   AddBikeViewmodel({required this.authService, required this.bikeRepository}) {
     authService.addListener(_onAuthStateChanged);
@@ -72,11 +73,11 @@ class AddBikeViewmodel extends ChangeNotifier {
   }
 
   String? validateYear(BuildContext context, int? value) {
-  if (value == null || value < 1800 || value > DateTime.now().year + 1) {
-    return AppLocalizations.of(context)!.year_invalid;
+    if (value == null || value < 1800 || value > DateTime.now().year + 1) {
+      return AppLocalizations.of(context)!.year_invalid;
+    }
+    return null;
   }
-  return null;
-}
 
   String? validateType(BuildContext context, String? value) {
     if (value == null || value.isEmpty) {
@@ -86,13 +87,15 @@ class AddBikeViewmodel extends ChangeNotifier {
   }
 
   String? validateMileage(BuildContext context, int? value) {
-  if (value == null || value < 0) {
-    return AppLocalizations.of(context)!.mileage_invalid;
+    if (value == null || value < 0) {
+      return AppLocalizations.of(context)!.mileage_invalid;
+    }
+    return null;
   }
-  return null;
-}
 
-  Future<void> uploadBikePicture(BuildContext context,) async {
+  Future<void> uploadBikePicture(
+    BuildContext context,
+  ) async {
     _isLoading = true;
     notifyListeners();
     final ImagePicker picker = ImagePicker();
@@ -100,7 +103,7 @@ class AddBikeViewmodel extends ChangeNotifier {
     if (image == null || !context.mounted) {
       _isLoading = false;
       notifyListeners();
-      throw();
+      throw ();
     }
 
     _croppedImage = await ImageCropper().cropImage(
@@ -121,31 +124,23 @@ class AddBikeViewmodel extends ChangeNotifier {
         ),
       ],
     );
-    _isLoading=false;
+    _isLoading = false;
     notifyListeners();
   }
 
   Future<void> addBike() async {
     if (_croppedImage == null) {
-      throw("Error");
+      throw ("Error");
     }
 
     String bikeId = DateTime.now().millisecondsSinceEpoch.toString();
-    String imageUrl = await bikeRepository.addImage(_user!.uid, bikeId ,_croppedImage!, 'bikes');
+    String imageUrl = await bikeRepository.addImage(
+        _user!.uid, bikeId, _croppedImage!, 'bikes');
 
     DateTime currentTime = DateTime.now();
 
-    await bikeRepository.createNewBike(
-      bikeId,
-      _user!.uid,
-      _brand,
-      _model,
-      _year,
-      _type,
-      _mileage,
-      imageUrl,
-      currentTime
-    );
+    await bikeRepository.createNewBike(bikeId, _user!.uid, _brand, _model,
+        _year, _type, _mileage, imageUrl, _isStravaBike, currentTime);
 
     _croppedImage = null;
     notifyListeners();

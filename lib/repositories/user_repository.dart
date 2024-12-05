@@ -1,14 +1,22 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:gearguard/models/forum_user_detail.dart';
+import 'package:gearguard/models/user_model.dart';
 
 class UserRepository {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
   final FirebaseStorage _storage = FirebaseStorage.instance;
 
+  Future<UserModel?> getUser(String userId) async {
+    final snapshot = await _firestore.collection('users').doc(userId).get();
+    if (snapshot.exists && snapshot.data() != null) {
+      return UserModel.fromMap(snapshot.data()!);
+    }
+    return null;
+  }
+
   Future<ForumUserDetail> getForumUserDetails(String userId) async {
     final snapshot = await _firestore.collection('users').doc(userId).get();
-
     return ForumUserDetail.fromMap(snapshot.data()!);
   }
 
@@ -25,5 +33,37 @@ class UserRepository {
         .collection('users')
         .doc(userId)
         .set({'imageUrl': imageUrl}, SetOptions(merge: true));
+  }
+
+  // Strava integration
+  Future<void> updateStravaData(
+    String userId, {
+    String? accessToken,
+    String? refreshToken,
+    DateTime? tokenExpiration,
+    String? athleteId,
+  }) async {
+    final updates = <String, dynamic>{};
+
+    if (accessToken != null) updates['stravaAccessToken'] = accessToken;
+    if (refreshToken != null) updates['stravaRefreshToken'] = refreshToken;
+    if (tokenExpiration != null) {
+      updates['stravaTokenExpiration'] = tokenExpiration.toIso8601String();
+    }
+    if (athleteId != null) updates['stravaAthleteId'] = athleteId;
+
+    await _firestore
+        .collection('users')
+        .doc(userId)
+        .set(updates, SetOptions(merge: true));
+  }
+
+  Future<void> clearStravaData(String userId) async {
+    await _firestore.collection('users').doc(userId).update({
+      'stravaAccessToken': FieldValue.delete(),
+      'stravaRefreshToken': FieldValue.delete(),
+      'stravaTokenExpiration': FieldValue.delete(),
+      'stravaAthleteId': FieldValue.delete(),
+    });
   }
 }

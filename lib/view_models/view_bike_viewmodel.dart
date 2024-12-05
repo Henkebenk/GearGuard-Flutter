@@ -86,6 +86,7 @@ class ViewBikeViewmodel extends ChangeNotifier {
           type: _currentBike!.type,
           mileage: _currentBike!.mileage + mileage,
           createdAt: _currentBike!.createdAt,
+          isStravaBike: _currentBike!.isStravaBike,
           lastUpdate: DateTime.now(),
           components: _currentBike!.components);
       await bikeRepository.updateBike(_currentBike!.userId, updatedBike);

@@ -12,6 +12,7 @@ class BikeModel {
   final DateTime createdAt;
   final DateTime lastUpdate;
   List<ComponentModel> components;
+  final bool isStravaBike;
 
   BikeModel({
     required this.id,
@@ -25,6 +26,7 @@ class BikeModel {
     required this.createdAt,
     required this.lastUpdate,
     required this.components,
+    required this.isStravaBike,
   });
 
   Map<String, dynamic> toMap() {
@@ -39,12 +41,12 @@ class BikeModel {
       'imageUrl': imageUrl,
       'createdAt': createdAt,
       'lastUpdate': lastUpdate,
+      'isStravaBike': isStravaBike,
       'components': components.map((component) => component.toMap()).toList(),
     };
   }
 
   factory BikeModel.fromMap(Map<String, dynamic> map) {
-    print("In bike.fromMap -> ${map['createdAt']}");
     return BikeModel(
       id: map['id'] ?? 'Unknown',
       userId: map['userId'] ?? 'Unknown',
@@ -56,6 +58,7 @@ class BikeModel {
       imageUrl: map['imageUrl'],
       createdAt: map['createdAt'].toDate(),
       lastUpdate: map['lastUpdate'].toDate(),
+      isStravaBike: map['isStravaBike'] ?? false,
       components: (map['components'] as List<dynamic>?)
               ?.map((componentMap) => ComponentModel.fromMap(componentMap))
               .toList() ??

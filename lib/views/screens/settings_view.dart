@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:gearguard/view_models/settings_viewmodel.dart';
 import 'package:gearguard/views/widgets/custom_alert_dialogue.dart';
 import 'package:gearguard/views/widgets/locale_dropdown.dart';
@@ -56,7 +55,7 @@ class SettingsView extends StatelessWidget {
                 SettingsButton(
                   onPressed: () => viewmodel.connectStrava(),
                   svgIconUrl: 'assets/icons/strava_clean.svg',
-                  label: viewmodel.isStravaConnected
+                  label: viewmodel.isConnectedToStrava
                       ? '${AppLocalizations.of(context)!.sync_with_strava} (Connected)'
                       : AppLocalizations.of(context)!.sync_with_strava,
                 ),
