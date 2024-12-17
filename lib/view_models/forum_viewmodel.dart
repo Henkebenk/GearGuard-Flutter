@@ -13,14 +13,14 @@ class ForumViewmodel extends ChangeNotifier {
   List<ForumPostModel> _posts = [];
   bool _isLoading = false;
 
+  List<ForumPostModel> get posts => _posts;
+  bool get isLoading => _isLoading;
+  ForumCategoryModel? get currentCategory => _category;
+
   ForumViewmodel(
       {required this.forumRepository, required this.userRepository}) {
     fetchPosts();
   }
-
-  List<ForumPostModel> get posts => _posts;
-  bool get isLoading => _isLoading;
-  ForumCategoryModel? get currentCategory => _category;
 
   Future<void> fetchPosts() async {
     _isLoading = true;

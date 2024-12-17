@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -8,8 +9,8 @@ class ThemeProvider extends ChangeNotifier {
   SharedPreferences? _prefs;
 
   ThemeProvider()
-      : _isDarkMode = WidgetsBinding.instance.window.platformBrightness ==
-            Brightness.dark {
+      : _isDarkMode =
+            PlatformDispatcher.instance.platformBrightness == Brightness.dark {
     _initPrefs();
   }
 

@@ -1,71 +1,88 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
-String getLocalizedString(String key, BuildContext context){
-  switch(key){
+String getLocalizedString(String key, BuildContext context) {
+  switch (key) {
     case "accessories":
       return AppLocalizations.of(context)!.component_category_accessories;
-  case "brakeCable":
+    case "brakeCable":
       return AppLocalizations.of(context)!.component_category_brakeCable;
-  case "brakeCaliper":
+    case "brakeCaliper":
       return AppLocalizations.of(context)!.component_category_brakeCaliper;
-  case "brakeLever":
+    case "brakeLever":
       return AppLocalizations.of(context)!.component_category_brakeLever;
-  case "brakeDisc":
+    case "brakeDisc":
       return AppLocalizations.of(context)!.component_category_brakeDisc;
-  case "brakePad":
+    case "brakePad":
       return AppLocalizations.of(context)!.component_category_brakePad;
-  case "chain":
+    case "chain":
       return AppLocalizations.of(context)!.component_category_chain;
-  case "chainring":
+    case "chainring":
       return AppLocalizations.of(context)!.component_category_chainring;
-  case "cassette":
+    case "cassette":
       return AppLocalizations.of(context)!.component_category_cassette;
-  case "derailleur":
+    case "derailleur":
       return AppLocalizations.of(context)!.component_category_derailleur;
-  case "electricalComponents":
-      return AppLocalizations.of(context)!.component_category_electricalComponents;
-  case "fork":
+    case "electricalComponents":
+      return AppLocalizations.of(context)!
+          .component_category_electricalComponents;
+    case "fork":
       return AppLocalizations.of(context)!.component_category_fork;
-  case "frame":
+    case "frame":
       return AppLocalizations.of(context)!.component_category_frame;
-  case "handlebars":
+    case "handlebars":
       return AppLocalizations.of(context)!.component_category_handlebars;
-  case "hub":
+    case "hub":
       return AppLocalizations.of(context)!.component_category_hub;
-  case "lighting":
+    case "lighting":
       return AppLocalizations.of(context)!.component_category_lighting;
-  case "other":
+    case "other":
       return AppLocalizations.of(context)!.component_category_other;
-  case "pedals":
+    case "pedals":
       return AppLocalizations.of(context)!.component_category_pedals;
-  case "rim":
+    case "rim":
       return AppLocalizations.of(context)!.component_category_rim;
-  case "saddle":
+    case "saddle":
       return AppLocalizations.of(context)!.component_category_saddle;
-  case "spokes":
+    case "spokes":
       return AppLocalizations.of(context)!.component_category_spokes;
-  case "tires":
+    case "tires":
       return AppLocalizations.of(context)!.component_category_tires;
-  case "all":
+    case "all":
       return AppLocalizations.of(context)!.forum_category_all;
-  case "general":
+    case "general":
       return AppLocalizations.of(context)!.forum_category_general;
-  case "maintenance":
+    case "maintenance":
       return AppLocalizations.of(context)!.forum_category_maintenance;
-  case "components":
+    case "components":
       return AppLocalizations.of(context)!.forum_category_components;
-  case "bikes":
+    case "bikes":
       return AppLocalizations.of(context)!.forum_category_bikes;
-  case "diyRepairs":
+    case "diyRepairs":
       return AppLocalizations.of(context)!.forum_category_diyRepairs;
-  case "upgrades":
+    case "upgrades":
       return AppLocalizations.of(context)!.forum_category_upgrades;
-  case "support":
+    case "support":
       return AppLocalizations.of(context)!.forum_category_support;
-  case "other":
-      return AppLocalizations.of(context)!.forum_category_other;
-  case _:
+    case "basicMaintenance":
+      return AppLocalizations.of(context)!.guide_category_basicMaintenance;
+    case "componentRepair":
+      return AppLocalizations.of(context)!.guide_category_componentRepair;
+    case "bikeSetup":
+      return AppLocalizations.of(context)!.guide_category_bikeSetup;
+    case "troubleshooting":
+      return AppLocalizations.of(context)!.guide_category_troubleshooting;
+    case "toolsAndEquipment":
+      return AppLocalizations.of(context)!.guide_category_toolsAndEquipment;
+    case "safetyAndChecks":
+      return AppLocalizations.of(context)!.guide_category_safetyAndChecks;
+    case "cleaning":
+      return AppLocalizations.of(context)!.guide_category_cleaning;
+    case "seasonal":
+      return AppLocalizations.of(context)!.guide_category_seasonal;
+    case "emergency":
+      return AppLocalizations.of(context)!.guide_category_emergency;
+    case _:
       return "Undefined String";
   }
 }

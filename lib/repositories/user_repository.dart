@@ -8,11 +8,22 @@ class UserRepository {
   final FirebaseStorage _storage = FirebaseStorage.instance;
 
   Future<UserModel?> getUser(String userId) async {
-    final snapshot = await _firestore.collection('users').doc(userId).get();
-    if (snapshot.exists && snapshot.data() != null) {
-      return UserModel.fromMap(snapshot.data()!);
+    try {
+      final snapshot = await _firestore.collection('users').doc(userId).get();
+
+      if (!snapshot.exists || snapshot.data() == null) {
+        // Return null if document doesn't exist
+        return null;
+      }
+
+      // Add the uid to the data map before creating UserModel
+      final data = snapshot.data()!;
+      data['uid'] = userId; // Ensure uid is present
+      return UserModel.fromMap(data);
+    } catch (e) {
+      print('Error getting user: $e');
+      return null;
     }
-    return null;
   }
 
   Future<ForumUserDetail> getForumUserDetails(String userId) async {
@@ -35,7 +46,13 @@ class UserRepository {
         .set({'imageUrl': imageUrl}, SetOptions(merge: true));
   }
 
-  // Strava integration
+//   _____   _______   _____             __      __
+//  / ____| |__   __| |  __ \      /\    \ \    / /    /\
+// | (___      | |    | |__) |    /  \    \ \  / /    /  \
+//  \___ \     | |    |  _  /    / /\ \    \ \/ /    / /\ \
+//  ____) |    | |    | | \ \   / ____ \    \  /    / ____ \
+// |_____/     |_|    |_|  \_\ /_/    \_\    \/    /_/    \_\
+
   Future<void> updateStravaData(
     String userId, {
     String? accessToken,

@@ -4,12 +4,13 @@ import 'package:gearguard/views/screens/add_bike_view.dart';
 import 'package:gearguard/views/screens/add_component_view.dart';
 import 'package:gearguard/views/screens/add_maintenance_view.dart';
 import 'package:gearguard/views/screens/forgot_password_view.dart';
+import 'package:gearguard/views/screens/guide_view.dart';
 import 'package:gearguard/views/screens/link_strava_view.dart';
 import 'package:gearguard/views/screens/profile_edit_view.dart';
 import 'package:gearguard/views/screens/settings_view.dart';
 import 'package:gearguard/views/screens/home_view.dart';
 import 'package:gearguard/views/screens/forum_view.dart';
-import 'package:gearguard/views/screens/guide_view.dart';
+import 'package:gearguard/views/screens/guides_view.dart';
 import 'package:gearguard/views/screens/view_bike_view.dart';
 import 'package:go_router/go_router.dart';
 import '../views/screens/sign_in_view.dart';
@@ -26,7 +27,8 @@ final _profileTabNavigatorKey = GlobalKey<NavigatorState>();
 
 const homePath = '/home';
 const forumPath = '/forum';
-const guidePath = '/guide';
+const guidePath = '/guides';
+const guideDetailPath = ':guideId';
 const profilePath = '/profile';
 const profileChangePasswordPath = '/change-password';
 const profileSettingsPath = '/settings';
@@ -103,10 +105,22 @@ class AppRouter {
                 path: guidePath,
                 pageBuilder: (context, state) {
                   return getPage(
-                    child: const GuideView(),
+                    child: const GuidesView(),
                     state: state,
                   );
                 },
+                routes: [
+                  GoRoute(
+                    path: ':guideId', // Add this route for guide details
+                    pageBuilder: (context, state) {
+                      final guideId = state.pathParameters['guideId'];
+                      return getPage(
+                        child: GuideView(guideId: guideId!),
+                        state: state,
+                      );
+                    },
+                  ),
+                ],
               ),
             ],
           ),

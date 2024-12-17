@@ -2,6 +2,8 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/material.dart';
 import 'package:gearguard/repositories/user_repository.dart';
+import 'package:gearguard/services/startup_service.dart';
+import 'package:gearguard/services/strava_service.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:flutter_facebook_auth/flutter_facebook_auth.dart';
 import 'package:gearguard/models/user_model.dart';
@@ -10,17 +12,43 @@ import 'package:image_picker/image_picker.dart';
 
 class AuthService extends ChangeNotifier {
   final FirebaseAuth _auth = FirebaseAuth.instance;
-  // final GoogleSignIn _googleSignIn = GoogleSignIn();
   UserModel? _userModel;
   UserRepository userRepository;
+  final StravaService _stravaService;
+  final StartupService _startupService;
   bool isLoading = true;
 
-  AuthService({required this.userRepository}) {
-    _auth.authStateChanges().listen((User? user) {
-      print('\x1B[32m --- [ User update ] --- \x1B[0m');
-      _updateUserModel(user);
-      isLoading = false;
-      notifyListeners();
+  AuthService({
+    required this.userRepository,
+    required StravaService stravaService,
+    required StartupService startupService,
+  })  : _stravaService = stravaService,
+        _startupService = startupService {
+    _auth.authStateChanges().listen((User? user) async {
+      print('\x1B[32m ---------- [ User update ] ---------- \x1B[0m');
+      try {
+        _updateUserModel(user);
+
+        // if (user != null) {
+        //   final userDetails = await userRepository.getUser(user.uid);
+        //   if (userDetails?.stravaAthleteId != null) {
+        //     _stravaService.connectToStrava();
+        //   }
+        // }
+
+        if (user != null) {
+          await _startupService.handleUserSignIn(_userModel!);
+        } else {
+          await _startupService.handleUserSignOut();
+        }
+
+        isLoading = false;
+        notifyListeners();
+      } catch (e) {
+        print('Error in auth state changes: $e');
+        isLoading = false;
+        notifyListeners();
+      }
     });
   }
 
@@ -203,6 +231,7 @@ class AuthService extends ChangeNotifier {
     await GoogleSignIn().signOut();
     await _auth.signOut();
     _userModel = null;
+    await _stravaService.logOut();
     notifyListeners();
   }
 }

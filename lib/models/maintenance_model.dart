@@ -32,7 +32,6 @@ class MaintenanceModel {
   }
 
   factory MaintenanceModel.fromMap(Map<String, dynamic> map) {
-    print("In bike.fromMap -> ${map['createdAt']}");
     return MaintenanceModel(
       id: map['maintenanceId'] ?? 0,
       bikeId: map['bikeId'] ?? 0,

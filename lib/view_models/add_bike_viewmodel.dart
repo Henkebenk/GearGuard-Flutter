@@ -3,30 +3,68 @@ import 'package:gearguard/models/user_model.dart';
 import 'package:gearguard/repositories/bike_repository.dart';
 import 'package:gearguard/services/auth_service.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:gearguard/services/strava_service.dart';
 import 'package:image_cropper/image_cropper.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:strava_client/strava_client.dart';
 
 class AddBikeViewmodel extends ChangeNotifier {
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
   final AuthService authService;
+  final StravaService stravaService;
   final BikeRepository bikeRepository;
   UserModel? _user;
 
+  final TextEditingController mileageController = TextEditingController();
+  final TextEditingController brandController = TextEditingController();
+  final TextEditingController modelController = TextEditingController();
+
   CroppedFile? _croppedImage;
   bool _isLoading = false;
+  bool _isStravaBikesVisible = false;
   String _brand = '';
   String _model = '';
   int _year = 0;
   String _type = '';
   int _mileage = 0;
+  String _stravaBikeId = "";
   bool _isStravaBike = false;
+  List<SummaryGear> _stravaUserBikes = [];
 
-  AddBikeViewmodel({required this.authService, required this.bikeRepository}) {
+  AddBikeViewmodel(
+      {required this.authService,
+      required this.bikeRepository,
+      required this.stravaService}) {
     authService.addListener(_onAuthStateChanged);
     _onAuthStateChanged();
+
+    // Listeners for controllers to update private variablees
+    mileageController.addListener(() {
+      _mileage = int.tryParse(mileageController.text) ?? 0;
+    });
+    brandController.addListener(() {
+      _brand = brandController.text;
+    });
+    modelController.addListener(() {
+      _model = modelController.text;
+    });
+  }
+
+  @override
+  void dispose() {
+    mileageController.dispose();
+    brandController.dispose();
+    modelController.dispose();
+    authService.removeListener(_onAuthStateChanged);
+    super.dispose();
   }
 
   bool get isLoading => _isLoading;
+  int get mileage => _mileage;
+  bool get isStravaBike => _isStravaBike;
+  String get stravaBikeId => _stravaBikeId;
+  bool get isStravabikesVisible => _isStravaBikesVisible;
+  List<SummaryGear> get stravaUserBikes => _stravaUserBikes;
   CroppedFile? get croppedImage => _croppedImage;
 
   void _onAuthStateChanged() {
@@ -36,11 +74,17 @@ class AddBikeViewmodel extends ChangeNotifier {
 
   void setBrand(String value) {
     _brand = value;
+    if (brandController.text != value.toString()) {
+      brandController.text = value.toString();
+    }
     notifyListeners();
   }
 
   void setModel(String value) {
     _model = value;
+    if (modelController.text != value.toString()) {
+      modelController.text = value.toString();
+    }
     notifyListeners();
   }
 
@@ -56,6 +100,10 @@ class AddBikeViewmodel extends ChangeNotifier {
 
   void setMileage(int value) {
     _mileage = value;
+    if (mileageController.text != value.toString()) {
+      mileageController.text = value.toString();
+    }
+    notifyListeners();
   }
 
   String? validateBrand(BuildContext context, String? value) {
@@ -91,6 +139,48 @@ class AddBikeViewmodel extends ChangeNotifier {
       return AppLocalizations.of(context)!.mileage_invalid;
     }
     return null;
+  }
+
+  void toggleStravaBikes() {
+    if (_isStravaBikesVisible) {
+      _isStravaBikesVisible = false;
+    } else {
+      _stravaUserBikes = stravaService.getAthleteBikes();
+      _isStravaBikesVisible = true;
+    }
+    notifyListeners();
+  }
+
+  void populateStravaBikeData(SummaryGear bike) {
+    // If this bike is already selected, clear the selection
+    if (_isStravaBike && _stravaBikeId == bike.id) {
+      clearStravaBikeData();
+      return;
+    }
+
+    // Otherwise, select this bike and populate data
+    _isStravaBike = true;
+    _stravaBikeId = bike.id;
+    notifyListeners();
+    setMileage(roundDownKilometers(bike.distance));
+    int spaceIndex = bike.name.indexOf(" ");
+    if (spaceIndex != -1) {
+      // Changed from bike.name.length to -1 for better readability
+      setBrand(bike.name.substring(0, spaceIndex));
+      setModel(bike.name.substring(spaceIndex + 1));
+    } else {
+      setBrand(bike.name);
+    }
+  }
+
+  int roundDownKilometers(int meters) {
+    return meters ~/ 1000;
+  }
+
+  void clearStravaBikeData() {
+    _isStravaBike = false;
+    _stravaBikeId = "";
+    notifyListeners();
   }
 
   Future<void> uploadBikePicture(
@@ -133,7 +223,9 @@ class AddBikeViewmodel extends ChangeNotifier {
       throw ("Error");
     }
 
-    String bikeId = DateTime.now().millisecondsSinceEpoch.toString();
+    String bikeId = _stravaBikeId != ""
+        ? _stravaBikeId
+        : DateTime.now().millisecondsSinceEpoch.toString();
     String imageUrl = await bikeRepository.addImage(
         _user!.uid, bikeId, _croppedImage!, 'bikes');
 

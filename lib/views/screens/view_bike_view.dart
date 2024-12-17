@@ -45,7 +45,7 @@ class ViewBikeView extends StatelessWidget {
   Column _buildViewBikeContent(
     BikeModel currentBike,
     BuildContext context,
-    ViewBikeViewmodel viewModel,
+    ViewBikeViewmodel viewmodel,
   ) {
     return Column(
       children: [
@@ -57,11 +57,13 @@ class ViewBikeView extends StatelessWidget {
               SizedBox(
                 height: 16,
               ),
-              _buildRegisterMileageSection(context, viewModel),
+              _buildAddMaintenanceSection(context),
               SizedBox(
                 height: 8,
               ),
-              _buildAddMaintenanceSection(context),
+              (viewmodel.currentBike!.isStravaBike)
+                  ? _buildSyncWithStravaSection(context, viewmodel)
+                  : _buildRegisterMileageSection(context, viewmodel),
               SizedBox(
                 height: 16,
               ),
@@ -74,6 +76,35 @@ class ViewBikeView extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+
+  Widget _buildSyncWithStravaSection(
+      BuildContext context, ViewBikeViewmodel viewmodel) {
+    return ElevatedButton(
+      style: ElevatedButton.styleFrom(
+        foregroundColor: Theme.of(context).colorScheme.onSecondaryContainer,
+      ),
+      onPressed: () => viewmodel.syncDinstanceWithStrava(),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Row(
+            children: [
+              SvgPicture.asset(
+                height: 22,
+                'assets/icons/strava_clean.svg',
+                colorFilter: ColorFilter.mode(
+                  Theme.of(context).colorScheme.secondary,
+                  BlendMode.srcIn,
+                ),
+              ),
+            ],
+          ),
+          SizedBox(width: 8),
+          Text(AppLocalizations.of(context)!.sync_distance_with_strava),
+        ],
+      ),
     );
   }
 
@@ -115,7 +146,10 @@ class ViewBikeView extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.pin_outlined),
+          Icon(
+            Icons.pin_outlined,
+            color: Theme.of(context).colorScheme.onSecondaryContainer,
+          ),
           SizedBox(width: 8),
           Text(AppLocalizations.of(context)!.log_mileage),
         ],
@@ -238,7 +272,10 @@ class ViewBikeView extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(Icons.build_circle_outlined),
+              Icon(
+                Icons.build_circle_outlined,
+                color: Theme.of(context).colorScheme.onSecondaryContainer,
+              ),
               SizedBox(width: 8),
               Text(AppLocalizations.of(context)!.register_maintenance),
             ],

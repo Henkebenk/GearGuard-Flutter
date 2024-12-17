@@ -46,7 +46,6 @@ class ComponentModel {
   }
 
   factory ComponentModel.fromMap(Map<String, dynamic> map) {
-    print("In bike.fromMap -> ${map['createdAt']}");
     return ComponentModel(
       id: map['componentId'] ?? 0,
       bikeId: map['bikeId'] ?? 0,

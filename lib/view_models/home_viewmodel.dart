@@ -18,7 +18,7 @@ class HomeViewmodel extends ChangeNotifier {
     _onAuthStateChanged();
   }
 
-    void _onAuthStateChanged() {
+  void _onAuthStateChanged() {
     _user = authService.currentUser;
     if (user != null) {
       subscribeToBikes();
@@ -30,11 +30,12 @@ class HomeViewmodel extends ChangeNotifier {
 
   Future<void> subscribeToBikes() async {
     if (authService.currentUser != null) {
-      bikeRepository.getUserBikeStream(authService.currentUser!.uid).listen((bikes) {
+      bikeRepository
+          .getUserBikeStream(authService.currentUser!.uid)
+          .listen((bikes) {
         _bikes = bikes;
         notifyListeners();
-      }
-      );
+      });
     }
 
     notifyListeners();

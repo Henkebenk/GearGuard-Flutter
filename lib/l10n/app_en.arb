@@ -129,6 +129,18 @@
     "component_category_tires": "Tires",
     "save_component": "Save component",
 
+    "guide_category_basicMaintenance": "Basic maintenance",
+    "guide_category_componentRepair": "Component repair",
+    "guide_category_bikeSetup": "Bike setup",
+    "guide_category_troubleshooting": "Troubleshooting",
+    "guide_category_toolsAndEquipment": "Tools and Equipment",
+    "guide_category_safetyAndChecks": "Safety and Checks",
+    "guide_category_upgrades": "Upgrades",
+    "guide_category_cleaning": "Cleaning",
+    "guide_category_seasonal": "Seasonal",
+    "guide_category_emergency": "Emergency",
+
+    "sync_distance_with_strava" : "Sync distance with strava",
     "log_mileage": "Log mileage",
     "register_maintenance": "Register new maintenance",
     "components": "Components",

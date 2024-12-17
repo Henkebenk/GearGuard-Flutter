@@ -22,7 +22,7 @@ class SettingsViewmodel extends ChangeNotifier {
   // Getters
   bool get isLoading => _isLoading;
   String? get error => _error;
-  bool get isConnectedToStrava => _isConnectedToStrava;
+  bool get isConnectedToStrava => _stravaService.isAuthenticatedWithStrava;
   Locale get currentLocale => _currentLocale;
   List<Locale> get supportedLocales => _supportedLocales;
 
@@ -33,7 +33,7 @@ class SettingsViewmodel extends ChangeNotifier {
   })  : _supportedLocales = supportedLocales,
         _authService = authService,
         _stravaService = stravaService {
-    _currentLocale = Locale(WidgetsBinding.instance.window.locale.languageCode);
+    _currentLocale = Locale(PlatformDispatcher.instance.locale.languageCode);
     _initPrefs();
   }
 
@@ -76,7 +76,8 @@ class SettingsViewmodel extends ChangeNotifier {
     return locale.languageCode;
   }
 
-  String getUserProviderId() {
+  String? getUserProviderId() {
+    if (_authService.currentUser == null) return null;
     return _authService.getUserProviderId();
   }
 
@@ -107,56 +108,22 @@ class SettingsViewmodel extends ChangeNotifier {
 // |_____/     |_|    |_|  \_\ /_/    \_\    \/    /_/    \_\
 
   Future<void> connectStrava() async {
-    try {
-      final token = await _stravaService.authenticate(
-        [
-          AuthenticationScope.profile_read_all,
-          AuthenticationScope.read_all,
-          AuthenticationScope.activity_read_all,
-        ],
-        "stravaflutter://redirect",
-      );
+    _isLoading = true;
+    notifyListeners();
 
-      this.token = token;
-      _isConnectedToStrava = true;
+    await _stravaService.connectToStrava();
 
-      print("Succesfully logged in!");
-      var userBikes = _stravaService.getAthleteBikes();
-      print("Number of user bikes: ${userBikes.length}");
-
-      for (var bike in userBikes) {
-        print("Bike name: ${bike.name}");
-        print("Bike id: ${bike.id}");
-        String bikeDistanceFull = bike.distance.toString();
-        String bikeDistanceRounded =
-            bikeDistanceFull.substring(0, bikeDistanceFull.length - 3);
-        print("Bike mileage: ${bikeDistanceRounded}km, full: ${bike.distance}");
-        // Print other bike properties as needed
-      }
-
-      notifyListeners();
-    } catch (e) {
-      print("Error connecting to Strava: $e");
-      _isConnectedToStrava = false;
-      notifyListeners();
-    }
+    _isLoading = false;
+    notifyListeners();
   }
 
   Future<void> disconnectStrava() async {
-    if (!_isConnectedToStrava) return;
+    _isLoading = true;
+    notifyListeners();
 
-    try {
-      _isLoading = true;
-      _error = null;
-      _isConnectedToStrava = false;
-      notifyListeners();
+    await _stravaService.disconnectFromStrava();
 
-      await _stravaService.deauthorize();
-    } catch (e) {
-      _error = "Failed to disconnect from Strava: ${e.toString()}";
-    } finally {
-      _isLoading = false;
-      notifyListeners();
-    }
+    _isLoading = false;
+    notifyListeners();
   }
 }

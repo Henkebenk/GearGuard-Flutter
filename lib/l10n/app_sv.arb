@@ -128,6 +128,18 @@
     "component_category_tires": "Däck",
     "save_component": "Spara komponent",
 
+    "guide_category_basicMaintenance": "Grundläggande underhåll",
+    "guide_category_componentRepair": "Komponentreparation",
+    "guide_category_bikeSetup": "Cykelinställning",
+    "guide_category_troubleshooting": "Felsökning",
+    "guide_category_toolsAndEquipment": "Verktyg och utrustning",
+    "guide_category_safetyAndChecks": "Säkerhet och kontroller",
+    "guide_category_upgrades": "Uppgraderingar",
+    "guide_category_cleaning": "Rengöring",
+    "guide_category_seasonal": "Säsongsbaserat",
+    "guide_category_emergency": "Akut",
+
+    "sync_distance_with_strava" : "Synkronisera avstånd med strava",
     "log_mileage": "Logga avstånd",
     "register_maintenance": "Registrera nytt underhåll",
     "components": "Komponenter",

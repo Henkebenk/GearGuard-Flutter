@@ -3,9 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:gearguard/repositories/bike_repository.dart';
 import 'package:gearguard/repositories/forum_repository.dart';
+import 'package:gearguard/repositories/guide_repository.dart';
 import 'package:gearguard/repositories/maintenance_repository.dart';
 import 'package:gearguard/repositories/user_repository.dart';
 import 'package:gearguard/routing/app_router.dart';
+import 'package:gearguard/services/startup_service.dart';
 import 'package:gearguard/services/strava_service.dart';
 import 'package:gearguard/services/theme_provider.dart';
 import 'package:gearguard/view_models/add_bike_viewmodel.dart';
@@ -14,6 +16,8 @@ import 'package:gearguard/view_models/add_maintenance_viewmodel.dart';
 import 'package:gearguard/view_models/change_password_viewmodel.dart';
 import 'package:gearguard/view_models/forgot_password_viewmodel.dart';
 import 'package:gearguard/view_models/forum_viewmodel.dart';
+import 'package:gearguard/view_models/guide_viewmodel.dart';
+import 'package:gearguard/view_models/guides_viewmodel.dart';
 import 'package:gearguard/view_models/home_viewmodel.dart';
 import 'package:gearguard/view_models/sign_in_viewmodel.dart';
 import 'package:gearguard/view_models/profile_edit_viewmodel.dart';
@@ -40,15 +44,24 @@ void main() async {
   final bikeRepository = BikeRepository();
   final maintenanceRepository = MaintenanceRepository();
   final forumRepository = ForumRepository();
-
-  final authService = AuthService(userRepository: userRepository);
+  final guideRepository = GuideRepository();
 
   final stravaClient = StravaClient(
     clientId: clientId,
     secret: secret,
   );
-
   final stravaService = StravaService(stravaClient);
+
+  final startupService = StartupService(
+    stravaService: stravaService,
+    userRepository: userRepository,
+    bikeRepository: bikeRepository,
+  );
+
+  final authService = AuthService(
+      userRepository: userRepository,
+      stravaService: stravaService,
+      startupService: startupService);
 
   final homeViewmodel = HomeViewmodel(
     authService: authService,
@@ -61,9 +74,14 @@ void main() async {
     maintenanceRepository: maintenanceRepository,
   );
   final addBikeViewmodel = AddBikeViewmodel(
-      authService: authService, bikeRepository: bikeRepository);
+    authService: authService,
+    bikeRepository: bikeRepository,
+    stravaService: stravaService,
+  );
   final viewBikeViewmodel = ViewBikeViewmodel(
-      authService: authService, bikeRepository: bikeRepository);
+      authService: authService,
+      bikeRepository: bikeRepository,
+      stravaService: stravaService);
   final addComponentViewmodel = AddComponentViewmodel(
       authService: authService, bikeRepository: bikeRepository);
   final addMaintenanceViewmodel = AddMaintenanceViewmodel(
@@ -75,6 +93,8 @@ void main() async {
   );
   final forumViewmodel = ForumViewmodel(
       forumRepository: forumRepository, userRepository: userRepository);
+  final guidesViewmodel = GuidesViewmodel(guideRepository: guideRepository);
+  final guideViewmodel = GuideViewmodel(guideRepository: guideRepository);
   final signUpViewmodel = SignUpViewmodel(authService: authService);
   final signInViewmodel = SignInViewmodel(authService: authService);
   final forgotPasswordViewmodel =
@@ -90,12 +110,15 @@ void main() async {
   runApp(
     MultiProvider(
       providers: [
+        Provider<StartupService>.value(value: startupService),
         ChangeNotifierProvider.value(value: authService),
         ChangeNotifierProvider.value(value: signUpViewmodel),
         ChangeNotifierProvider.value(value: profileEditViewmodel),
         ChangeNotifierProvider.value(value: signInViewmodel),
         ChangeNotifierProvider.value(value: homeViewmodel),
         ChangeNotifierProvider.value(value: forumViewmodel),
+        ChangeNotifierProvider.value(value: guidesViewmodel),
+        ChangeNotifierProvider.value(value: guideViewmodel),
         ChangeNotifierProvider.value(value: profileViewmodel),
         ChangeNotifierProvider.value(value: addBikeViewmodel),
         ChangeNotifierProvider.value(value: viewBikeViewmodel),

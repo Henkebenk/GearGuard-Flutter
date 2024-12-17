@@ -6,6 +6,7 @@ import 'package:gearguard/views/widgets/custom_snack_bar.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:strava_client/strava_client.dart';
 
 class AddBikeView extends StatelessWidget {
   const AddBikeView({super.key});
@@ -31,7 +32,8 @@ class AddBikeView extends StatelessWidget {
         children: [
           _buildAddPictureButton(viewmodel, context),
           SizedBox(height: 32),
-          _buildImportFromStravaButton(context),
+          _buildImportFromStravaButton(viewmodel, context),
+          _buildStravaBikesSection(viewmodel, context),
           SizedBox(height: 16),
           _buildBikeDataForm(viewmodel, context),
         ],
@@ -88,6 +90,8 @@ class AddBikeView extends StatelessWidget {
   TextFormField _buildMileageField(
       AddBikeViewmodel viewmodel, BuildContext context) {
     return TextFormField(
+      enabled: !viewmodel.isStravaBike,
+      controller: viewmodel.mileageController,
       keyboardType: TextInputType.number,
       decoration: InputDecoration(
         border: OutlineInputBorder(
@@ -101,7 +105,6 @@ class AddBikeView extends StatelessWidget {
       ),
       validator: (value) => viewmodel.validateMileage(context,
           value != null && value.isNotEmpty ? int.tryParse(value) : null),
-      onChanged: (value) => viewmodel.setMileage(int.tryParse(value) ?? 0),
     );
   }
 
@@ -144,6 +147,8 @@ class AddBikeView extends StatelessWidget {
   TextFormField _buildModelField(
       AddBikeViewmodel viewmodel, BuildContext context) {
     return TextFormField(
+      enabled: !viewmodel.isStravaBike,
+      controller: viewmodel.modelController,
       decoration: InputDecoration(
         border: OutlineInputBorder(
           borderRadius: BorderRadius.all(
@@ -154,13 +159,14 @@ class AddBikeView extends StatelessWidget {
         prefixIcon: Icon(Icons.abc),
       ),
       validator: (value) => viewmodel.validateModel(context, value),
-      onChanged: viewmodel.setModel,
     );
   }
 
   TextFormField _buildBrandField(
       AddBikeViewmodel viewmodel, BuildContext context) {
     return TextFormField(
+      enabled: !viewmodel.isStravaBike,
+      controller: viewmodel.brandController,
       decoration: InputDecoration(
         border: OutlineInputBorder(
           borderRadius: BorderRadius.all(
@@ -171,24 +177,121 @@ class AddBikeView extends StatelessWidget {
         prefixIcon: Icon(Icons.abc),
       ),
       validator: (value) => viewmodel.validateBrand(context, value),
-      onChanged: viewmodel.setBrand,
     );
   }
 
-  ElevatedButton _buildImportFromStravaButton(BuildContext context) {
+  ElevatedButton _buildImportFromStravaButton(
+      AddBikeViewmodel viewmodel, BuildContext context) {
     return ElevatedButton(
-      onPressed: null,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          SvgPicture.asset(
-            'assets/icons/strava.svg',
-            semanticsLabel: 'Strava icon',
-            width: 24,
-            height: 24,
+      onPressed: () => viewmodel.toggleStravaBikes(),
+      style: ElevatedButton.styleFrom(
+        padding: EdgeInsets.fromLTRB(16, 12, 12, 12),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(24),
+            bottom: Radius.circular(viewmodel.isStravabikesVisible ? 0 : 24),
           ),
-          SizedBox(width: 8),
-          Text(AppLocalizations.of(context)!.import_bike_data),
+        ),
+      ),
+      child: Stack(
+        alignment: Alignment.centerRight,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              SvgPicture.asset(
+                'assets/icons/strava.svg',
+                semanticsLabel: 'Strava icon',
+                width: 24,
+                height: 24,
+              ),
+              SizedBox(width: 8),
+              Text(AppLocalizations.of(context)!.import_bike_data),
+            ],
+          ),
+          Icon(viewmodel.isStravabikesVisible
+              ? Icons.keyboard_arrow_up
+              : Icons.keyboard_arrow_down),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildStravaBikesSection(
+      AddBikeViewmodel viewmodel, BuildContext context) {
+    List<SummaryGear> stravaUserBikes = viewmodel.stravaUserBikes;
+    return Visibility(
+      visible: viewmodel.isStravabikesVisible,
+      child: Container(
+        decoration: BoxDecoration(
+          color: Theme.of(context).colorScheme.surfaceContainerLow,
+          borderRadius: BorderRadius.vertical(
+            bottom: Radius.circular(24),
+          ),
+        ),
+        child: ListView.builder(
+          physics: const NeverScrollableScrollPhysics(),
+          shrinkWrap: true,
+          padding: EdgeInsets.zero,
+          itemCount: stravaUserBikes.length,
+          itemBuilder: (context, index) {
+            return _buildStravaBikeItem(
+                viewmodel, context, stravaUserBikes[index]);
+          },
+        ),
+      ),
+    );
+  }
+
+  Widget _buildStravaBikeItem(AddBikeViewmodel viewmodel, BuildContext context,
+      SummaryGear stravaUserBike) {
+    String bikeDistanceFull = stravaUserBike.distance.toString();
+    String bikeDistanceRounded =
+        bikeDistanceFull.substring(0, bikeDistanceFull.length - 3);
+
+    return CheckboxListTile(
+      tileColor: Theme.of(context).colorScheme.surfaceContainerLow,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+      contentPadding: EdgeInsets.fromLTRB(16, 4, 8, 4),
+      value:
+          viewmodel.isStravaBike && viewmodel.stravaBikeId == stravaUserBike.id,
+      onChanged: (bool? value) =>
+          viewmodel.populateStravaBikeData(stravaUserBike),
+      title: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Flexible(
+            flex: 1,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  stravaUserBike.name,
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w400,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          SizedBox(
+            width: 4,
+          ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text(
+                "$bikeDistanceRounded km",
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w400,
+                  color: Theme.of(context).colorScheme.primary,
+                ),
+              ),
+            ],
+          ),
         ],
       ),
     );
@@ -270,7 +373,7 @@ class AddBikeView extends StatelessWidget {
       if (context.mounted) {
         CustomSnackBar.show(
           context: context,
-          message: "Succesfully uploaded pictuer!", //TODO: ADD TRANSLATION
+          message: "Succesfully uploaded picture!", //TODO: ADD TRANSLATION
           icon: Icons.check_circle,
         );
       }

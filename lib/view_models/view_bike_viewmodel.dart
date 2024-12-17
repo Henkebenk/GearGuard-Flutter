@@ -3,31 +3,43 @@ import 'package:gearguard/models/bike_model.dart';
 import 'package:gearguard/models/user_model.dart';
 import 'package:gearguard/repositories/bike_repository.dart';
 import 'package:gearguard/services/auth_service.dart';
+import 'package:gearguard/services/strava_service.dart';
+import 'package:strava_client/strava_client.dart';
 
 class ViewBikeViewmodel extends ChangeNotifier {
   final BikeRepository bikeRepository;
+  final StravaService stravaService;
   final AuthService authService;
   List<BikeModel> _bikes = [];
   UserModel? _user;
   BikeModel? _currentBike;
-  final TextEditingController _textEditingController = TextEditingController();
+  List<SummaryGear> _stravaUserBikes = [];
+  int _distanceToBeLogged = 0;
 
-  ViewBikeViewmodel({required this.bikeRepository, required this.authService}) {
+  final TextEditingController distanceController = TextEditingController();
+
+  ViewBikeViewmodel(
+      {required this.bikeRepository,
+      required this.authService,
+      required this.stravaService}) {
     authService.addListener(_onAuthStateChanged);
-    _textEditingController.text = "0";
+    distanceController.addListener(() {
+      _distanceToBeLogged = int.tryParse(distanceController.text) ?? 0;
+    });
+    distanceController.text = "0";
     _onAuthStateChanged();
   }
 
   @override
   void dispose() {
     authService.removeListener(_onAuthStateChanged);
-    _textEditingController.dispose();
+    distanceController.dispose();
     super.dispose();
   }
 
   BikeModel? get currentBike => _currentBike;
   UserModel? get user => _user;
-  TextEditingController get textEditingController => _textEditingController;
+  TextEditingController get textEditingController => distanceController;
 
   void _onAuthStateChanged() {
     _user = authService.currentUser;
@@ -73,9 +85,7 @@ class ViewBikeViewmodel extends ChangeNotifier {
   }
 
   Future<void> logMileage() async {
-    int mileage = int.tryParse(_textEditingController.text) ?? 0;
-    if (mileage > 0) {
-      print("Tried to update mileage: ${_textEditingController.text}km");
+    if (_distanceToBeLogged > 0) {
       BikeModel updatedBike = BikeModel(
           id: _currentBike!.id,
           userId: _currentBike!.userId,
@@ -84,7 +94,7 @@ class ViewBikeViewmodel extends ChangeNotifier {
           imageUrl: _currentBike!.imageUrl,
           year: _currentBike!.year,
           type: _currentBike!.type,
-          mileage: _currentBike!.mileage + mileage,
+          mileage: _currentBike!.mileage + _distanceToBeLogged,
           createdAt: _currentBike!.createdAt,
           isStravaBike: _currentBike!.isStravaBike,
           lastUpdate: DateTime.now(),
@@ -93,6 +103,23 @@ class ViewBikeViewmodel extends ChangeNotifier {
       textEditingController.text = "0";
       notifyListeners();
     }
+  }
+
+  Future<void> syncDinstanceWithStrava() async {
+    _stravaUserBikes = stravaService.getAthleteBikes();
+    SummaryGear bike = _stravaUserBikes.firstWhere(
+        (stravaBike) => stravaBike.id == _currentBike!.id,
+        orElse: () =>
+            throw ("Bike with id ${currentBike!.id} was not found on your strava account"));
+    int distance = roundDownKilometers(bike.distance);
+    print(
+        "Current distance: ${currentBike!.mileage}, strava distance: $distance");
+    _distanceToBeLogged = (distance - currentBike!.mileage);
+    await logMileage();
+  }
+
+  int roundDownKilometers(int meters) {
+    return meters ~/ 1000;
   }
 
   void deleteBike() {
