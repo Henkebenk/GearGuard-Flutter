@@ -19,7 +19,6 @@ class SettingsViewmodel extends ChangeNotifier {
   SharedPreferences? _prefs;
   TokenResponse? token;
 
-  // Getters
   bool get isLoading => _isLoading;
   String? get error => _error;
   bool get isConnectedToStrava => _stravaService.isAuthenticatedWithStrava;

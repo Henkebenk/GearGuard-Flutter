@@ -21,9 +21,13 @@ class StartupService {
   Future<void> handleUserSignIn(UserModel user) async {
     final userDetails = await _userRepository.getUser(user.uid);
     if (userDetails!.isStravaConnected) {
-      await _stravaService.connectToStrava();
-      await _syncStravaBikes(user.uid);
+      fetchStravaBikes(user);
     }
+  }
+
+  Future<void> fetchStravaBikes(UserModel user) async {
+    await _stravaService.connectToStrava();
+    await _syncStravaBikes(user.uid);
   }
 
   Future<void> handleUserSignOut() async {

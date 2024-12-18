@@ -1,4 +1,5 @@
 enum GuideCategoryModel {
+  all,
   basicMaintenance,
   componentRepair,
   bikeSetup,

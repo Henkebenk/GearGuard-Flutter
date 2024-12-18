@@ -152,20 +152,17 @@ class AddBikeViewmodel extends ChangeNotifier {
   }
 
   void populateStravaBikeData(SummaryGear bike) {
-    // If this bike is already selected, clear the selection
     if (_isStravaBike && _stravaBikeId == bike.id) {
       clearStravaBikeData();
       return;
     }
 
-    // Otherwise, select this bike and populate data
     _isStravaBike = true;
     _stravaBikeId = bike.id;
     notifyListeners();
     setMileage(roundDownKilometers(bike.distance));
     int spaceIndex = bike.name.indexOf(" ");
     if (spaceIndex != -1) {
-      // Changed from bike.name.length to -1 for better readability
       setBrand(bike.name.substring(0, spaceIndex));
       setModel(bike.name.substring(spaceIndex + 1));
     } else {

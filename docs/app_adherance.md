@@ -1,0 +1,1 @@
+Follows MVVM arcitechture that aligns with googles [Recommendations for Android architecture](https://developer.android.com/topic/architecture/recommendations)

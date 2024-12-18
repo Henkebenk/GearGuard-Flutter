@@ -14,11 +14,13 @@ import 'package:gearguard/view_models/add_bike_viewmodel.dart';
 import 'package:gearguard/view_models/add_component_viewmodel.dart';
 import 'package:gearguard/view_models/add_maintenance_viewmodel.dart';
 import 'package:gearguard/view_models/change_password_viewmodel.dart';
+import 'package:gearguard/view_models/create_post_viewmodel.dart';
 import 'package:gearguard/view_models/forgot_password_viewmodel.dart';
 import 'package:gearguard/view_models/forum_viewmodel.dart';
 import 'package:gearguard/view_models/guide_viewmodel.dart';
 import 'package:gearguard/view_models/guides_viewmodel.dart';
 import 'package:gearguard/view_models/home_viewmodel.dart';
+import 'package:gearguard/view_models/post_detail_viewmodel.dart';
 import 'package:gearguard/view_models/sign_in_viewmodel.dart';
 import 'package:gearguard/view_models/profile_edit_viewmodel.dart';
 import 'package:gearguard/view_models/profile_viewmodel.dart';
@@ -92,7 +94,15 @@ void main() async {
     stravaService: stravaService,
   );
   final forumViewmodel = ForumViewmodel(
-      forumRepository: forumRepository, userRepository: userRepository);
+      forumRepository: forumRepository,
+      userRepository: userRepository,
+      authService: authService);
+  final postDetailViewmodel = PostDetailViewmodel(
+      forumRepository: forumRepository,
+      userRepository: userRepository,
+      authService: authService);
+  final createPostViewmodel = CreatePostViewmodel(
+      forumRepository: forumRepository, authService: authService);
   final guidesViewmodel = GuidesViewmodel(guideRepository: guideRepository);
   final guideViewmodel = GuideViewmodel(guideRepository: guideRepository);
   final signUpViewmodel = SignUpViewmodel(authService: authService);
@@ -117,6 +127,8 @@ void main() async {
         ChangeNotifierProvider.value(value: signInViewmodel),
         ChangeNotifierProvider.value(value: homeViewmodel),
         ChangeNotifierProvider.value(value: forumViewmodel),
+        ChangeNotifierProvider.value(value: createPostViewmodel),
+        ChangeNotifierProvider.value(value: postDetailViewmodel),
         ChangeNotifierProvider.value(value: guidesViewmodel),
         ChangeNotifierProvider.value(value: guideViewmodel),
         ChangeNotifierProvider.value(value: profileViewmodel),

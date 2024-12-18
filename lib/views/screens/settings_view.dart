@@ -59,7 +59,6 @@ class SettingsView extends StatelessWidget {
                       ? '${AppLocalizations.of(context)!.sync_with_strava} (Connected)'
                       : AppLocalizations.of(context)!.sync_with_strava,
                 ),
-                // Change this condition to handle null
                 if (viewmodel.getUserProviderId() != null &&
                     viewmodel.getUserProviderId() == 'password')
                   SettingsButton(

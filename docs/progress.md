@@ -29,7 +29,7 @@
 
 - [X] Use Cloud Firestore or Realtime Database as a database. Both are Google's storage services for mobile and web apps offering database and authentication. Firebase Cloud Storage is also available for more general database solutions. (2 points)
 - [ ] Implement and test notifications, even when the app is not running. (1 point)
-- [ ] Use some form of AI via a public interface (API) (2 points)
+- [X] Use some form of AI via a public interface (API) (2 points)
 - [X] Multi-language support. Use Flutter's method to identify at least 2 languages, using English as default and Swedish for users with Swedish language settings. (1 point)
 - [ ] Implement a search function in the app, allowing users to enter a keyword and get relevant information. Usually requires backend-side searching. (2 points)
 - [X] Some type of UX setting, e.g., the ability to switch to dark mode (1 point)
@@ -40,4 +40,4 @@
 - [ ] Implement Performance monitoring, e.g., use Firebase Performance Monitoring to measure start-up time. (1 point)
 - [ ] Your own proposal for an entrepreneurial aspect that can be naturally incorporated into your app. Contact course staff to ensure your proposal will be eligible for points.
 
-`4/17`
+`6/17`

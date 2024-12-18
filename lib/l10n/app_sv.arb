@@ -91,7 +91,22 @@
     "forum_category_support": "Hjälp",
     "forum_category_other": "Annat",
 
-    "guides_not_found": "Inga guider hittades",
+    "create_post": "Skapa inlägg",
+    "title": "Titel",
+    "body": "Innehåll",
+    "publish_post": "Publicera inlägg",
+
+    "post": "Inlägg",
+    "comments": "Kommentarer",
+    "write_comment": "Skriv kommentar",
+
+    "guides" : "Guider",
+    "guides_not_found": "Inga guider hittades i",
+    "difficulty": "Svårighet",
+
+    "published": "Publicerad",
+    "by": "av",
+    "last_updated": "Uppdaterad",
 
     "add_component": "Lägg till komponent",
     "category": "Kategori",

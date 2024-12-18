@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:gearguard/models/forum_post_model.dart';
 import 'package:gearguard/models/forum_user_detail.dart';
 import 'package:gearguard/utils/get_localized_string.dart';
+import 'package:gearguard/utils/get_time_ago.dart';
 import 'package:gearguard/view_models/forum_viewmodel.dart';
+import 'package:gearguard/views/widgets/custom_snack_bar.dart';
 import 'package:gearguard/views/widgets/forum_dropwdown.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
-import 'dart:math';
 
 class ForumView extends StatelessWidget {
   const ForumView({super.key});
@@ -16,22 +18,32 @@ class ForumView extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Forum'),
-        actions: [ForumDropwdown(), SizedBox(width: 8,)],
+        title: Text(AppLocalizations.of(context)!.forum),
+        actions: [
+          ForumDropwdown(),
+          SizedBox(
+            width: 8,
+          )
+        ],
       ),
       floatingActionButton: ElevatedButton(
-        onPressed: () => context.go('/forum'),
+        onPressed: () => context.go('/forum/create'),
+        style: ElevatedButton.styleFrom(
+          backgroundColor: Theme.of(context).colorScheme.secondaryContainer,
+          foregroundColor: Theme.of(context).colorScheme.onSecondaryContainer,
+        ),
         child: const Icon(Icons.edit),
       ),
       body: SafeArea(
         child: Consumer<ForumViewmodel>(
           builder: (context, viewmodel, _) {
             return Padding(
-              padding: const EdgeInsets.only(left: 8,right: 8),
+              padding: const EdgeInsets.only(left: 8, right: 8),
               child: viewmodel.isLoading
                   ? const Center(child: CircularProgressIndicator())
                   : viewmodel.posts.isEmpty
-                      ? _buildNoPostsMessage(context, viewmodel.currentCategory?.name)
+                      ? _buildNoPostsMessage(
+                          context, viewmodel.currentCategory?.name)
                       : ListView.separated(
                           separatorBuilder: (BuildContext context, int index) =>
                               const Divider(),
@@ -73,7 +85,6 @@ class ForumView extends StatelessWidget {
                                           fit: BoxFit.cover),
                                     );
                                   }
-                                  var rng = Random();
 
                                   return Card(
                                     child: Padding(
@@ -106,7 +117,7 @@ class ForumView extends StatelessWidget {
                                                             fontSize: 12),
                                                       ),
                                                       Text(
-                                                        " • ${_getTimeAgo(post.createdAt, context)}",
+                                                        " • ${getTimeAgo(post.createdAt, context)}",
                                                         style: TextStyle(
                                                             color: Theme.of(
                                                                     context)
@@ -117,7 +128,9 @@ class ForumView extends StatelessWidget {
                                                     ],
                                                   ),
                                                   Text(
-                                                    getLocalizedString(post.category.name,context),
+                                                    getLocalizedString(
+                                                        post.category.name,
+                                                        context),
                                                     style: TextStyle(
                                                         color: Theme.of(context)
                                                             .colorScheme
@@ -133,71 +146,23 @@ class ForumView extends StatelessWidget {
                                             title: Text(
                                               post.title,
                                               style: TextStyle(
-                                                fontWeight: FontWeight.w600
-                                              ),
+                                                  fontWeight: FontWeight.w600),
                                             ),
                                             subtitle: Text(post.content),
                                             onTap: () {
-                                              // Navigate to post details
+                                              context
+                                                  .go('/forum/post/${post.id}');
                                             },
                                           ),
                                           Row(
                                             children: [
-                                              OutlinedButton(
-                                                style: ButtonStyle(
-                                                  padding:
-                                                      WidgetStatePropertyAll<
-                                                              EdgeInsets>(
-                                                          EdgeInsets.all(0)),
-                                                ),
-                                                onPressed: () => {},
-                                                child: Row(
-                                                  children: [
-                                                    Icon(
-                                                      Icons.thumb_up_outlined,
-                                                      size: 16,
-                                                      color: Theme.of(context)
-                                                          .colorScheme
-                                                          .onSurfaceVariant,
-                                                    ),
-                                                    SizedBox(
-                                                      width: 4,
-                                                    ),
-                                                    Text(rng
-                                                        .nextInt(10)
-                                                        .toString())
-                                                  ],
-                                                ),
-                                              ),
+                                              _buildLikeButton(
+                                                  viewmodel, post, context),
                                               SizedBox(
                                                 width: 8,
                                               ),
-                                              OutlinedButton(
-                                                style: ButtonStyle(
-                                                  padding:
-                                                      WidgetStatePropertyAll<
-                                                              EdgeInsets>(
-                                                          EdgeInsets.all(0)),
-                                                ),
-                                                onPressed: () => {},
-                                                child: Row(
-                                                  children: [
-                                                    Icon(
-                                                      Icons.comment_outlined,
-                                                      size: 16,
-                                                      color: Theme.of(context)
-                                                          .colorScheme
-                                                          .onSurfaceVariant,
-                                                    ),
-                                                    SizedBox(
-                                                      width: 4,
-                                                    ),
-                                                    Text(rng
-                                                        .nextInt(5)
-                                                        .toString())
-                                                  ],
-                                                ),
-                                              ),
+                                              _buidCommentButton(
+                                                  viewmodel, post, context),
                                             ],
                                           )
                                         ],
@@ -216,63 +181,105 @@ class ForumView extends StatelessWidget {
     );
   }
 
-  Widget _buildNoPostsMessage(BuildContext context, String? category) {
-    return Center(
-      child: Column(
+  OutlinedButton _buidCommentButton(
+      ForumViewmodel viewmodel, ForumPostModel post, BuildContext context) {
+    return OutlinedButton(
+      style: ButtonStyle(
+        padding: WidgetStatePropertyAll<EdgeInsets>(EdgeInsets.all(0)),
+      ),
+      onPressed: () => {},
+      child: Row(
         children: [
-          SizedBox(
-            height: 64,
-          ),
-          SvgPicture.asset(
-            height: 56,
-            'assets/icons/no_posts.svg',
-            colorFilter: ColorFilter.mode(
-              Theme.of(context).colorScheme.secondary,
-              BlendMode.srcIn,
-            ),
+          Icon(
+            Icons.comment_outlined,
+            size: 16,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
           SizedBox(
-            height: 32,
+            width: 4,
           ),
-          Text(
-            "${AppLocalizations.of(context)!.posts_not_found} ${getLocalizedString(category!, context)}",
-            style: TextStyle(
-              fontSize: 24,
-            ),
-            textAlign: TextAlign.center,
-          ),
-          SizedBox(
-            height: 16,
-          ),
-          Directionality(
-            textDirection: TextDirection.rtl,
-            child: ElevatedButton.icon(
-              onPressed: () => context.go('/profile'),
-              label: Text(AppLocalizations.of(context)!.first_to_post),
-              icon:Icon(Icons.edit),
-            ),
-          )
+          Text(post.comments.length.toString())
         ],
       ),
     );
   }
 
-  String _getTimeAgo(DateTime timeThen, BuildContext context) {
-    DateTime timeNow = DateTime.now();
-    int timeAgo = timeNow.difference(timeThen).inMinutes;
+  OutlinedButton _buildLikeButton(
+      ForumViewmodel viewmodel, ForumPostModel post, BuildContext context) {
+    return OutlinedButton(
+      style: ButtonStyle(
+        padding: WidgetStatePropertyAll<EdgeInsets>(EdgeInsets.all(0)),
+      ),
+      onPressed: () async {
+        try {
+          await viewmodel.toggleLike(post.id);
+        } catch (error) {
+          if (context.mounted) {
+            CustomSnackBar.show(
+              context: context,
+              message: "Failed to like post",
+              icon: Icons.error,
+            );
+          }
+        }
+      },
+      child: Row(
+        children: [
+          Icon(
+            viewmodel.isLikedByCurrentUser(post.id)
+                ? Icons.thumb_up
+                : Icons.thumb_up_outlined,
+            size: 16,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
+          SizedBox(width: 4),
+          Text(post.likedBy.length.toString())
+        ],
+      ),
+    );
+  }
 
-    if (timeAgo <= 1) {
-      return AppLocalizations.of(context)!.time_just_now;
-    } else if (timeAgo < 60) {
-      return "$timeAgo ${AppLocalizations.of(context)!.time_min_ago}";
-    } else if (timeAgo < 1440) {
-      return "${(timeAgo / 60).round()} ${AppLocalizations.of(context)!.time_hour_ago}";
-    } else if (timeAgo < 43829.0639) {
-      return "${(timeAgo / 60).round()} ${AppLocalizations.of(context)!.time_days_ago}";
-    } else if (timeAgo < 525948.766) {
-      return "${(timeAgo / 43829.0639).round()} ${AppLocalizations.of(context)!.time_months_ago}";
-    } else {
-      return "${(timeAgo / 525948.766).round()} ${AppLocalizations.of(context)!.time_years_ago}";
-    }
+  Widget _buildNoPostsMessage(BuildContext context, String? category) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.only(left: 8, right: 8),
+        child: Column(
+          children: [
+            SizedBox(
+              height: 64,
+            ),
+            SvgPicture.asset(
+              height: 56,
+              'assets/icons/no_posts.svg',
+              colorFilter: ColorFilter.mode(
+                Theme.of(context).colorScheme.secondary,
+                BlendMode.srcIn,
+              ),
+            ),
+            SizedBox(
+              height: 32,
+            ),
+            Text(
+              "${AppLocalizations.of(context)!.posts_not_found} ${getLocalizedString(category!, context)}",
+              style: TextStyle(
+                fontSize: 24,
+              ),
+              textAlign: TextAlign.center,
+            ),
+            SizedBox(
+              height: 16,
+            ),
+            Directionality(
+              textDirection: TextDirection.rtl,
+              child: ElevatedButton.icon(
+                onPressed: () => context.go('/forum/create'),
+                label: Text(AppLocalizations.of(context)!.first_to_post),
+                icon: Icon(Icons.edit),
+              ),
+            )
+          ],
+        ),
+      ),
+    );
   }
 }

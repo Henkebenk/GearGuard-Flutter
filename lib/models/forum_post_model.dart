@@ -1,3 +1,4 @@
+import 'package:gearguard/models/comment_model.dart';
 import 'package:gearguard/models/forum_category_model.dart';
 
 class ForumPostModel {
@@ -7,6 +8,8 @@ class ForumPostModel {
   final String content;
   final ForumCategoryModel category;
   final DateTime createdAt;
+  final List<String> likedBy;
+  final List<CommentModel> comments;
 
   ForumPostModel({
     required this.id,
@@ -15,8 +18,10 @@ class ForumPostModel {
     required this.content,
     required this.category,
     required this.createdAt,
+    this.likedBy = const [],
+    this.comments = const [],
   });
-  
+
   factory ForumPostModel.fromMap(Map<String, dynamic> map, String id) {
     return ForumPostModel(
       id: id,
@@ -25,6 +30,11 @@ class ForumPostModel {
       content: map['content'],
       category: CategoryEnumExtension.fromString(map['category'] ?? ''),
       createdAt: map['createdAt'].toDate(),
+      likedBy: List<String>.from(map['likedBy'] ?? []),
+      comments: (map['comments'] as List<dynamic>?)
+              ?.map((commentMap) => CommentModel.fromMap(commentMap))
+              .toList() ??
+          [],
     );
   }
 
@@ -35,6 +45,8 @@ class ForumPostModel {
       'content': content,
       'category': category.name,
       'createdAt': createdAt,
+      'likedBy': likedBy,
+      'comments': comments.map((comment) => comment.toMap()).toList(),
     };
   }
 }

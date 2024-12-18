@@ -91,8 +91,22 @@
     "forum_category_support": "Support",
     "forum_category_other": "Other",
 
+    "create_post": "Create Post",
+    "title": "Title",
+    "body": "Body",
+    "publish_post": "Publish post",
 
-    "guides_not_found": "No guides were found",
+    "post": "Post",
+    "comments": "Comments",
+    "write_comment": "Write comment",
+
+    "guides" : "Guides",
+    "guides_not_found": "No guides found in",
+    "difficulty": "Difficuty",
+
+    "published": "Published",
+    "by": "by",
+    "last_updated": "Updated",
 
     "add_component": "Add component",
     "category": "Category",

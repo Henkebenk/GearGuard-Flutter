@@ -122,7 +122,7 @@ Card _buildMaintenanceCard(BikeModel bike, ProfileViewmodel viewmodel,
                       ),
                     ),
                     Text(
-                      "${DateFormat('yyyy-MM-dd').format(maintenance.date)}",
+                      DateFormat('yyyy-MM-dd').format(maintenance.date),
                       style: TextStyle(
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),

@@ -29,13 +29,6 @@ class AuthService extends ChangeNotifier {
       try {
         _updateUserModel(user);
 
-        // if (user != null) {
-        //   final userDetails = await userRepository.getUser(user.uid);
-        //   if (userDetails?.stravaAthleteId != null) {
-        //     _stravaService.connectToStrava();
-        //   }
-        // }
-
         if (user != null) {
           await _startupService.handleUserSignIn(_userModel!);
         } else {
@@ -82,7 +75,6 @@ class AuthService extends ChangeNotifier {
         idToken: googleAuth?.idToken,
       );
 
-      // Once signed in, return the UserModel
       final UserCredential userCredential =
           await FirebaseAuth.instance.signInWithCredential(credential);
       _updateUserModel(userCredential.user);

@@ -5,7 +5,6 @@ class UserModel {
   final String? displayName;
   final String? email;
   final String? photoURL;
-  // Strava integration
   String? stravaAccessToken;
   String? stravaRefreshToken;
   DateTime? stravaTokenExpiration;

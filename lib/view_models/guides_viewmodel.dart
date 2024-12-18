@@ -5,7 +5,7 @@ import 'package:gearguard/repositories/guide_repository.dart';
 
 class GuidesViewmodel extends ChangeNotifier {
   final GuideRepository guideRepository;
-  GuideCategoryModel? _category = GuideCategoryModel.basicMaintenance;
+  GuideCategoryModel? _category = GuideCategoryModel.all;
 
   List<GuideModel> _guides = [];
   bool _isLoading = false;
@@ -22,8 +22,7 @@ class GuidesViewmodel extends ChangeNotifier {
     _isLoading = true;
     notifyListeners();
 
-    if (_category == GuideCategoryModel.basicMaintenance) {
-      print("Fetching without category");
+    if (_category == GuideCategoryModel.all) {
       guideRepository.getGuides().listen((guides) {
         _guides = guides;
         _isLoading = false;
@@ -36,5 +35,10 @@ class GuidesViewmodel extends ChangeNotifier {
         notifyListeners();
       });
     }
+  }
+
+  void setCategory(GuideCategoryModel value) {
+    _category = value;
+    fetchGuides();
   }
 }

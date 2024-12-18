@@ -5,7 +5,6 @@ class GuideRepository {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
   Stream<List<GuideModel>> getGuides() {
-    print("Getting guides!!!!!!!!!!!!!!!!");
     return _firestore
         .collection('guides')
         .orderBy('createdAt', descending: true)

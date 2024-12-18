@@ -1,7 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
+import 'package:gearguard/models/guide_model.dart';
+import 'package:gearguard/utils/get_localized_string.dart';
 import 'package:gearguard/view_models/guide_viewmodel.dart';
+import 'package:gearguard/views/widgets/difficulty_indicator.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:go_router/go_router.dart';
 
 class GuideView extends StatelessWidget {
@@ -28,7 +33,7 @@ class GuideView extends StatelessWidget {
 
         return Scaffold(
           appBar: AppBar(
-            title: Text(currentGuide.title),
+            title: Text(AppLocalizations.of(context)!.guide),
             leading: IconButton(
               icon: Icon(Icons.arrow_back),
               onPressed: () {
@@ -40,44 +45,159 @@ class GuideView extends StatelessWidget {
           body: SafeArea(
             child: SingleChildScrollView(
               child: Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    MarkdownBody(
-                      data: currentGuide.content,
-                      selectable: true,
-                      styleSheet: MarkdownStyleSheet(
-                        p: TextStyle(
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                padding: const EdgeInsets.only(left: 8, right: 8),
+                child: Card(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(12.0, 16, 12, 16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          currentGuide.title,
+                          style: TextStyle(fontSize: 24),
                         ),
-                        h1: TextStyle(
-                          color: Theme.of(context).colorScheme.onSurface,
+                        _buildTimeCatDifficultySection(currentGuide, context),
+                        SizedBox(
+                          height: 16,
                         ),
-                        h2: TextStyle(
-                          color: Theme.of(context).colorScheme.onSurface,
+                        _buildGuideContent(currentGuide, context),
+                        SizedBox(
+                          height: 32,
                         ),
-                        h3: TextStyle(
-                          color: Theme.of(context).colorScheme.onSurface,
+                        _buildAuthorDetails(context, currentGuide),
+                        SizedBox(
+                          height: 16,
                         ),
-                        code: TextStyle(
-                          backgroundColor: Colors.black12,
-                          color: Colors.redAccent,
-                          fontFamily: 'Courier',
-                        ),
-                        blockquote: TextStyle(
-                          color: Colors.deepPurple,
-                          fontStyle: FontStyle.italic,
-                        ),
-                      ),
+                        _buildTagSection(currentGuide),
+                      ],
                     ),
-                  ],
+                  ),
                 ),
               ),
             ),
           ),
         );
       },
+    );
+  }
+
+  Builder _buildTagSection(GuideModel currentGuide) {
+    return Builder(
+      builder: (context) => Wrap(
+        runSpacing: 4,
+        spacing: 4,
+        children: currentGuide.tags
+            .map(
+              (tag) => Container(
+                decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(12),
+                    color: Theme.of(context).colorScheme.surfaceContainerHigh),
+                padding: EdgeInsets.fromLTRB(8, 4, 8, 4),
+                child: Text(
+                  tag,
+                  style: TextStyle(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant),
+                ),
+              ),
+            )
+            .toList(),
+      ),
+    );
+  }
+
+  Row _buildTimeCatDifficultySection(
+      GuideModel currentGuide, BuildContext context) {
+    return Row(
+      children: [
+        Text(
+          "${currentGuide.timeLength} min • ${getLocalizedString(currentGuide.category.name, context)}",
+          style: TextStyle(
+            fontWeight: FontWeight.w600,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+            fontSize: 12,
+          ),
+        ),
+        Spacer(),
+        Text(
+          "${AppLocalizations.of(context)!.difficulty} ",
+          style: TextStyle(
+            fontWeight: FontWeight.w600,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+            fontSize: 12,
+          ),
+        ),
+        DifficultyIndicator(
+          context: context,
+          difficulty: currentGuide.difficulty,
+        ),
+      ],
+    );
+  }
+
+  Column _buildAuthorDetails(BuildContext context, GuideModel currentGuide) {
+    return Column(
+      children: [
+        Row(
+          children: [
+            Text(
+              "${AppLocalizations.of(context)!.published} ${DateFormat('yyyy-MM-dd').format(currentGuide.createdAt)} ${AppLocalizations.of(context)!.by} ",
+              style: TextStyle(
+                fontWeight: FontWeight.w600,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+                fontSize: 12,
+              ),
+            ),
+            Text(
+              currentGuide.author,
+              style: TextStyle(
+                fontWeight: FontWeight.w600,
+                color: Theme.of(context).colorScheme.primary,
+                fontSize: 12,
+              ),
+            ),
+          ],
+        ),
+        Row(
+          children: [
+            Text(
+              "${AppLocalizations.of(context)!.last_updated} ${DateFormat('yyyy-MM-dd').format(currentGuide.updatedAt)}",
+              style: TextStyle(
+                fontWeight: FontWeight.w600,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+                fontSize: 12,
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  MarkdownBody _buildGuideContent(
+      GuideModel currentGuide, BuildContext context) {
+    return MarkdownBody(
+      data: currentGuide.content,
+      selectable: true,
+      styleSheet: MarkdownStyleSheet(
+        p: TextStyle(
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
+        ),
+        h1: TextStyle(
+          color: Theme.of(context).colorScheme.onSurface,
+        ),
+        h2: TextStyle(
+          color: Theme.of(context).colorScheme.onSurface,
+        ),
+        h3: TextStyle(
+          color: Theme.of(context).colorScheme.onSurface,
+        ),
+        code: TextStyle(
+          fontFamily: 'Courier',
+        ),
+        blockquote: TextStyle(
+          fontStyle: FontStyle.italic,
+        ),
+      ),
     );
   }
 }

@@ -3,9 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:gearguard/views/screens/add_bike_view.dart';
 import 'package:gearguard/views/screens/add_component_view.dart';
 import 'package:gearguard/views/screens/add_maintenance_view.dart';
+import 'package:gearguard/views/screens/create_post_view.dart';
 import 'package:gearguard/views/screens/forgot_password_view.dart';
 import 'package:gearguard/views/screens/guide_view.dart';
-import 'package:gearguard/views/screens/link_strava_view.dart';
+import 'package:gearguard/views/screens/post_detail_view.dart';
 import 'package:gearguard/views/screens/profile_edit_view.dart';
 import 'package:gearguard/views/screens/settings_view.dart';
 import 'package:gearguard/views/screens/home_view.dart';
@@ -27,6 +28,8 @@ final _profileTabNavigatorKey = GlobalKey<NavigatorState>();
 
 const homePath = '/home';
 const forumPath = '/forum';
+const createPostPath = "/create";
+const postDetailPath = "/post/:postId";
 const guidePath = '/guides';
 const guideDetailPath = ':guideId';
 const profilePath = '/profile';
@@ -95,6 +98,22 @@ class AppRouter {
                     state: state,
                   );
                 },
+                routes: [
+                  GoRoute(
+                    path: createPostPath,
+                    builder: (context, state) => const CreatePostView(),
+                  ),
+                  GoRoute(
+                    path: postDetailPath,
+                    pageBuilder: (context, state) {
+                      final postId = state.pathParameters['postId'];
+                      return getPage(
+                        child: PostDetailView(postId: postId!),
+                        state: state,
+                      );
+                    },
+                  ),
+                ],
               ),
             ],
           ),
@@ -111,7 +130,7 @@ class AppRouter {
                 },
                 routes: [
                   GoRoute(
-                    path: ':guideId', // Add this route for guide details
+                    path: ':guideId',
                     pageBuilder: (context, state) {
                       final guideId = state.pathParameters['guideId'];
                       return getPage(
@@ -154,15 +173,6 @@ class AppRouter {
                           );
                         },
                       ),
-                      GoRoute(
-                        path: linkStravaPath,
-                        pageBuilder: (context, state) {
-                          return getPage(
-                            child: const LinkStravaView(),
-                            state: state,
-                          );
-                        },
-                      ),
                     ],
                   ),
                   GoRoute(
@@ -196,7 +206,7 @@ class AppRouter {
                     },
                     routes: [
                       GoRoute(
-                        path: '$addComponentPath',
+                        path: addComponentPath,
                         pageBuilder: (context, state) {
                           final bikeId = state.pathParameters['bikeId'];
                           return getPage(
@@ -206,7 +216,7 @@ class AppRouter {
                         },
                       ),
                       GoRoute(
-                        path: '$addMaintenancePath',
+                        path: addMaintenancePath,
                         pageBuilder: (context, state) {
                           final bikeId = state.pathParameters['bikeId'];
                           return getPage(

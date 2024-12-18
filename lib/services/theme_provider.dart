@@ -43,7 +43,6 @@ class ThemeProvider extends ChangeNotifier {
       textTheme: GoogleFonts.varelaRoundTextTheme(
         ThemeData.light().textTheme,
       ),
-      // fontFamily: 'Montserrat',
       colorScheme: ColorScheme.fromSeed(
         seedColor: Colors.green,
         brightness: Brightness.light,
@@ -65,7 +64,6 @@ class ThemeProvider extends ChangeNotifier {
       textTheme: GoogleFonts.varelaRoundTextTheme(
         ThemeData.dark().textTheme,
       ),
-      // fontFamily: 'Montserrat',
       colorScheme: ColorScheme.fromSeed(
         seedColor: Colors.green,
         brightness: Brightness.dark,

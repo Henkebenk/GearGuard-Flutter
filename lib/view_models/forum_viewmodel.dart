@@ -4,10 +4,12 @@ import 'package:gearguard/models/forum_post_model.dart';
 import 'package:gearguard/models/forum_user_detail.dart';
 import 'package:gearguard/repositories/forum_repository.dart';
 import 'package:gearguard/repositories/user_repository.dart';
+import 'package:gearguard/services/auth_service.dart';
 
 class ForumViewmodel extends ChangeNotifier {
   final ForumRepository forumRepository;
   final UserRepository userRepository;
+  final AuthService authService;
   ForumCategoryModel? _category = ForumCategoryModel.all;
 
   List<ForumPostModel> _posts = [];
@@ -18,7 +20,9 @@ class ForumViewmodel extends ChangeNotifier {
   ForumCategoryModel? get currentCategory => _category;
 
   ForumViewmodel(
-      {required this.forumRepository, required this.userRepository}) {
+      {required this.forumRepository,
+      required this.userRepository,
+      required this.authService}) {
     fetchPosts();
   }
 
@@ -42,7 +46,7 @@ class ForumViewmodel extends ChangeNotifier {
     }
   }
 
-  Future<ForumUserDetail?> getForumUserDetails(userId) {
+  Future<ForumUserDetail?> getForumUserDetails(String userId) {
     return userRepository.getForumUserDetails(userId);
   }
 
@@ -62,5 +66,25 @@ class ForumViewmodel extends ChangeNotifier {
   void setCategory(ForumCategoryModel value) {
     _category = value;
     fetchPosts();
+  }
+
+  bool isLikedByCurrentUser(String postId) {
+    final user = authService.currentUser;
+    if (user == null) return false;
+
+    final post = posts.firstWhere((post) => post.id == postId);
+    return post.likedBy.contains(user.uid);
+  }
+
+  Future<void> toggleLike(String postId) async {
+    if (authService.currentUser == null) {
+      return;
+    }
+    try {
+      await forumRepository.toggleLike(postId, authService.currentUser!.uid);
+    } catch (e) {
+      print('Error toggling like: $e');
+      rethrow;
+    }
   }
 }

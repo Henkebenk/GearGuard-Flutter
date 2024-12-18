@@ -1,24 +1,20 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_storage/firebase_storage.dart';
 import 'package:gearguard/models/forum_user_detail.dart';
 import 'package:gearguard/models/user_model.dart';
 
 class UserRepository {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
-  final FirebaseStorage _storage = FirebaseStorage.instance;
 
   Future<UserModel?> getUser(String userId) async {
     try {
       final snapshot = await _firestore.collection('users').doc(userId).get();
 
       if (!snapshot.exists || snapshot.data() == null) {
-        // Return null if document doesn't exist
         return null;
       }
 
-      // Add the uid to the data map before creating UserModel
       final data = snapshot.data()!;
-      data['uid'] = userId; // Ensure uid is present
+      data['uid'] = userId;
       return UserModel.fromMap(data);
     } catch (e) {
       print('Error getting user: $e');
