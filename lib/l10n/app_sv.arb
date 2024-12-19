@@ -105,6 +105,9 @@
     "post": "Inlägg",
     "comments": "Kommentarer",
     "write_comment": "Skriv kommentar",
+    "comment_empty": "Kommentaren kan inte vara tom",
+    "comment_short": "Kommentaren måste vara minst {min} tecken långt",
+    "comment_long": "Kommentaren måste vara kortare än {max} tecken",
 
     "guides" : "Guider",
     "guides_not_found": "Inga guider hittades i",
