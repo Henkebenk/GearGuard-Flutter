@@ -22,6 +22,7 @@ class CreatePostViewmodel extends ChangeNotifier {
   bool get isLoading => _isLoading;
   ForumCategoryModel? get selectedCategory => _category;
 
+  // Constructor
   CreatePostViewmodel({
     required this.forumRepository,
     required this.authService,

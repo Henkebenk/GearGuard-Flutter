@@ -1,3 +1,4 @@
+/// Enum representing different categories of forum topics
 enum ForumCategoryModel {
   all,
   general,
@@ -10,11 +11,8 @@ enum ForumCategoryModel {
   other,
 }
 
+// Extended functionality for converting a string to a category enum
 extension CategoryEnumExtension on ForumCategoryModel {
-  String get name {
-    return toString().split('.').last;
-  }
-
   static ForumCategoryModel fromString(String name) {
     return ForumCategoryModel.values.firstWhere(
       (e) => e.name.toLowerCase() == name.toLowerCase(),

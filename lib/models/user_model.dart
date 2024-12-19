@@ -1,5 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 
+/// Model representing a user
 class UserModel {
   final String uid;
   final String? displayName;
@@ -10,6 +11,7 @@ class UserModel {
   DateTime? stravaTokenExpiration;
   String? stravaAthleteId;
 
+  // Constructor
   UserModel({
     required this.uid,
     this.displayName,
@@ -21,6 +23,7 @@ class UserModel {
     this.stravaAthleteId,
   });
 
+  // Creates a user model from Firebase Auth user
   factory UserModel.fromFirebaseUser(User user) {
     return UserModel(
       uid: user.uid,
@@ -30,6 +33,21 @@ class UserModel {
     );
   }
 
+  // Converts user model to a map for Firestore storage
+  Map<String, dynamic> toMap() {
+    return {
+      'uid': uid,
+      'displayName': displayName,
+      'email': email,
+      'photoURL': photoURL,
+      'stravaAccessToken': stravaAccessToken,
+      'stravaRefreshToken': stravaRefreshToken,
+      'stravaTokenExpiration': stravaTokenExpiration?.toIso8601String(),
+      'stravaAthleteId': stravaAthleteId,
+    };
+  }
+
+  // Creates a user model from Firestore data
   factory UserModel.fromMap(Map<String, dynamic> map) {
     return UserModel(
       uid: map['uid'],
@@ -45,19 +63,7 @@ class UserModel {
     );
   }
 
-  Map<String, dynamic> toMap() {
-    return {
-      'uid': uid,
-      'displayName': displayName,
-      'email': email,
-      'photoURL': photoURL,
-      'stravaAccessToken': stravaAccessToken,
-      'stravaRefreshToken': stravaRefreshToken,
-      'stravaTokenExpiration': stravaTokenExpiration?.toIso8601String(),
-      'stravaAthleteId': stravaAthleteId,
-    };
-  }
-
+  // Creates a copy of the user model with updated Strava data
   UserModel copyWith({
     String? stravaAccessToken,
     String? stravaRefreshToken,
@@ -77,12 +83,7 @@ class UserModel {
     );
   }
 
-  bool get isStravaTokenExpired {
-    if (stravaTokenExpiration == null) return true;
-    return DateTime.now()
-        .isAfter(stravaTokenExpiration!.subtract(Duration(minutes: 5)));
-  }
-
+  // Checks if user has active Strava connection
   bool get isStravaConnected {
     return stravaAccessToken != null && stravaAthleteId != null;
   }

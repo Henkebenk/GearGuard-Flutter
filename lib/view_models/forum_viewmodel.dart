@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:gearguard/models/forum_category_model.dart';
 import 'package:gearguard/models/forum_post_model.dart';
-import 'package:gearguard/models/forum_user_detail.dart';
+import 'package:gearguard/models/forum_user_detail_model.dart';
 import 'package:gearguard/repositories/forum_repository.dart';
 import 'package:gearguard/repositories/user_repository.dart';
 import 'package:gearguard/services/auth_service.dart';
@@ -19,7 +19,7 @@ class ForumViewmodel extends ChangeNotifier {
   bool _isLoading = false;
 
   // Cache for user details to avoid multiple API calls
-  final Map<String, ForumUserDetail?> _userDetailsCache = {};
+  final Map<String, ForumUserDetailModel?> _userDetailsCache = {};
 
   // Getters
   List<ForumPostModel> get posts => _posts;
@@ -81,7 +81,7 @@ class ForumViewmodel extends ChangeNotifier {
   }
 
   /// Get cached user details
-  ForumUserDetail? getUserDetails(String userId) {
+  ForumUserDetailModel? getUserDetails(String userId) {
     return _userDetailsCache[userId];
   }
 

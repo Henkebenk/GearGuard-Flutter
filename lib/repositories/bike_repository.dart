@@ -1,4 +1,3 @@
-// Handles all firestore operations related to bikes
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:gearguard/models/bike_model.dart';
@@ -6,9 +5,14 @@ import 'package:gearguard/models/component_category_model.dart';
 import 'package:gearguard/models/maintenance_model.dart';
 import 'package:image_cropper/image_cropper.dart';
 
+/// Repository that handles all Firestore operations related to bikes
 class BikeRepository {
+  // Firebase instances
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
   final FirebaseStorage _storage = FirebaseStorage.instance;
+
+  // Map containing recommended service intervals (in kilometers),
+  // for different bike components
   final Map<ComponentCategoryModel, int> _recommendedIntervals = {
     ComponentCategoryModel.tires: 5000,
     ComponentCategoryModel.brakePad: 1000,
@@ -32,6 +36,7 @@ class BikeRepository {
     ComponentCategoryModel.other: 2500,
   };
 
+  // Returns a stream of bikes belonging to a specific user
   Stream<List<BikeModel>> getUserBikeStream(String userId) {
     return _firestore
         .collection('users')
@@ -42,6 +47,7 @@ class BikeRepository {
             snapshot.docs.map((doc) => BikeModel.fromMap(doc.data())).toList());
   }
 
+  // Retrieves all bikes belonging to a specific user as a one-time fetch
   Future<List<BikeModel>> getUserBikes(String userId) async {
     final snapshot = await _firestore
         .collection('users')
@@ -52,6 +58,7 @@ class BikeRepository {
     return snapshot.docs.map((doc) => BikeModel.fromMap(doc.data())).toList();
   }
 
+  // Creates a new bike entry in Firestore
   Future<void> createNewBike(
       String bikeId,
       String userId,
@@ -86,10 +93,12 @@ class BikeRepository {
         .set(newBike.toMap());
   }
 
+  // Retrieves the recommended service interval for a component category
   int getRecommendedServiceInterval(ComponentCategoryModel category) {
     return _recommendedIntervals[category] ?? 5000;
   }
 
+  // Image handling
   Future<String> addImage(String userId, String itemId,
       CroppedFile croppedImage, String folder) async {
     final storageRef =
@@ -101,6 +110,7 @@ class BikeRepository {
     return imageUrl;
   }
 
+  // Updates an existing bike's information in Firestore
   Future<void> updateBike(String userId, BikeModel bike) async {
     await _firestore
         .collection('users')
@@ -110,6 +120,7 @@ class BikeRepository {
         .update(bike.toMap());
   }
 
+  // Deletes an existing bike along with its image
   Future<void> deleteBike(String userId, String bikeId) async {
     final imageRef = _storage.ref().child('user_images/$userId/$bikeId');
     await imageRef.delete();
@@ -122,6 +133,7 @@ class BikeRepository {
         .delete();
   }
 
+  // Adding maintenance to firestore
   Future<void> addMaintenance(MaintenanceModel maintenance) async {
     await _firestore
         .collection('users')

@@ -1,5 +1,6 @@
 import 'package:gearguard/models/component_category_model.dart';
 
+/// Model representing a bike component
 class ComponentModel {
   final String id;
   final String bikeId;
@@ -14,6 +15,7 @@ class ComponentModel {
   final DateTime createdAt;
   final DateTime lastUpdate;
 
+  // Constructor
   ComponentModel(
       {required this.id,
       required this.bikeId,
@@ -28,6 +30,7 @@ class ComponentModel {
       required this.createdAt,
       required this.lastUpdate});
 
+  // Converts component model to a map for Firestore storage
   Map<String, dynamic> toMap() {
     return {
       'componentId': id,
@@ -45,6 +48,7 @@ class ComponentModel {
     };
   }
 
+  // Creates a component model from Firestore data
   factory ComponentModel.fromMap(Map<String, dynamic> map) {
     return ComponentModel(
       id: map['componentId'] ?? 0,

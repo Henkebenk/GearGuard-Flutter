@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:gearguard/models/comment_model.dart';
 import 'package:gearguard/models/forum_post_model.dart';
-import 'package:gearguard/models/forum_user_detail.dart';
+import 'package:gearguard/models/forum_user_detail_model.dart';
 import 'package:gearguard/utils/get_localized_string.dart';
 import 'package:gearguard/utils/get_time_ago.dart';
 import 'package:gearguard/views/widgets/custom_snack_bar.dart';
@@ -255,7 +255,7 @@ class PostDetailView extends StatelessWidget {
   Widget _buildCommentItem(
     BuildContext context,
     CommentModel comment,
-    ForumUserDetail? author,
+    ForumUserDetailModel? author,
   ) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -316,44 +316,49 @@ class PostDetailView extends StatelessWidget {
           ),
         ),
       ),
-      child: Row(
-        children: [
-          Expanded(
-            child: TextField(
-              decoration: InputDecoration(
-                hintText: AppLocalizations.of(context)!.write_comment,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(24),
+      child: Form(
+        key: viewmodel.formKey,
+        child: Row(
+          children: [
+            Expanded(
+              child: TextFormField(
+                focusNode: viewmodel.commentFocusNode,
+                decoration: InputDecoration(
+                  hintText: AppLocalizations.of(context)!.write_comment,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(24),
+                  ),
                 ),
+                validator: (value) => viewmodel.validateComment(context, value),
+                onChanged: viewmodel.setNewCommentText,
               ),
-              onChanged: viewmodel.setNewCommentText,
             ),
-          ),
-          const SizedBox(width: 8),
-          IconButton(
-            onPressed: () async {
-              try {
-                await viewmodel.addComment();
-              } catch (error) {
-                if (context.mounted) {
-                  CustomSnackBar.show(
-                    context: context,
-                    message: "Failed to add comment",
-                    icon: Icons.error,
-                  );
+            const SizedBox(width: 8),
+            IconButton(
+              onPressed: () async {
+                try {
+                  await viewmodel.addComment();
+                } catch (error) {
+                  if (context.mounted) {
+                    CustomSnackBar.show(
+                      context: context,
+                      message: "Failed to add comment",
+                      icon: Icons.error,
+                    );
+                  }
                 }
-              }
-            },
-            icon: const Icon(Icons.send),
-          ),
-        ],
+              },
+              icon: const Icon(Icons.send),
+            ),
+          ],
+        ),
       ),
     );
   }
 
   /// Builds a users avatar icon based on imageUrl,
   /// If user does not have an image display he users initial
-  Widget _buildUserAvatar(ForumUserDetail? userDetails) {
+  Widget _buildUserAvatar(ForumUserDetailModel? userDetails) {
     if (userDetails == null) {
       return const CircularProgressIndicator();
     }

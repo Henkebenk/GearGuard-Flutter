@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:gearguard/models/forum_post_model.dart';
-import 'package:gearguard/models/forum_user_detail.dart';
+import 'package:gearguard/models/forum_user_detail_model.dart';
 import 'package:gearguard/utils/get_localized_string.dart';
 import 'package:gearguard/utils/get_time_ago.dart';
 import 'package:gearguard/view_models/forum_viewmodel.dart';
@@ -98,7 +98,7 @@ class ForumView extends StatelessWidget {
   }
 
   /// Builds an individuald post item
-  Card _buildPostItem(Widget userImageWidget, ForumUserDetail? userDetail,
+  Card _buildPostItem(Widget userImageWidget, ForumUserDetailModel? userDetail,
       ForumPostModel post, BuildContext context, ForumViewmodel viewmodel) {
     return Card(
       child: Padding(
@@ -142,8 +142,8 @@ class ForumView extends StatelessWidget {
   }
 
   /// Builds a field for the author details
-  Column _buildAuthorDetails(
-      ForumUserDetail? userDetail, ForumPostModel post, BuildContext context) {
+  Column _buildAuthorDetails(ForumUserDetailModel? userDetail,
+      ForumPostModel post, BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

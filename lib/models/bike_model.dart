@@ -1,5 +1,6 @@
 import 'package:gearguard/models/component_model.dart';
 
+/// Model representing a bike
 class BikeModel {
   final String id;
   final String userId;
@@ -14,6 +15,7 @@ class BikeModel {
   List<ComponentModel> components;
   final bool isStravaBike;
 
+  // Constructor
   BikeModel({
     required this.id,
     required this.userId,
@@ -29,6 +31,7 @@ class BikeModel {
     required this.isStravaBike,
   });
 
+  // Converts bike model to a map for Firestore storage
   Map<String, dynamic> toMap() {
     return {
       'id': id,
@@ -46,6 +49,7 @@ class BikeModel {
     };
   }
 
+  // Creates a bike model from Firestore data
   factory BikeModel.fromMap(Map<String, dynamic> map) {
     return BikeModel(
       id: map['id'] ?? 'Unknown',

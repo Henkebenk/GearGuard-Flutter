@@ -104,6 +104,9 @@
     "post": "Post",
     "comments": "Comments",
     "write_comment": "Write comment",
+    "comment_empty": "Comment cannot be empty",
+    "comment_short": "Comment must be at least {min} characters long",
+    "comment_long": "Comment must be less than {max} characters",
 
     "guides" : "Guides",
     "guides_not_found": "No guides found in",

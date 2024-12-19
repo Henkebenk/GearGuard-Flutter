@@ -1,3 +1,4 @@
+/// Model representing a comment on a post
 class CommentModel {
   final String id;
   final String userId;
@@ -5,6 +6,7 @@ class CommentModel {
   final DateTime createdAt;
   final List<String> likedBy;
 
+  // Constructor
   CommentModel({
     required this.id,
     required this.userId,
@@ -13,6 +15,7 @@ class CommentModel {
     this.likedBy = const [],
   });
 
+  // Converts comment model to a map for Firestore storage
   factory CommentModel.fromMap(Map<String, dynamic> map) {
     return CommentModel(
       id: map['id'],
@@ -23,6 +26,7 @@ class CommentModel {
     );
   }
 
+  // Creates a comment model from Firestore data
   Map<String, dynamic> toMap() {
     return {
       'id': id,

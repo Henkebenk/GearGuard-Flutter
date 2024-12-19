@@ -1,3 +1,4 @@
+/// Enum representing different categories of guide topics
 enum GuideCategoryModel {
   all,
   basicMaintenance,
@@ -12,11 +13,8 @@ enum GuideCategoryModel {
   emergency;
 }
 
+// Extended functionality for converting a string to a category enum
 extension CategoryEnumExtension on GuideCategoryModel {
-  String get name {
-    return toString().split('.').last;
-  }
-
   static GuideCategoryModel fromString(String name) {
     return GuideCategoryModel.values.firstWhere(
       (e) => e.name.toLowerCase() == name.toLowerCase(),

@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:gearguard/models/comment_model.dart';
 import 'package:gearguard/models/forum_post_model.dart';
-import 'package:gearguard/models/forum_user_detail.dart';
+import 'package:gearguard/models/forum_user_detail_model.dart';
 import 'package:gearguard/repositories/forum_repository.dart';
 import 'package:gearguard/repositories/user_repository.dart';
 import 'package:gearguard/services/auth_service.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 /// Viewmodel for managing the presentation and interaction of a single post
 class PostDetailViewmodel extends ChangeNotifier {
@@ -14,14 +15,13 @@ class PostDetailViewmodel extends ChangeNotifier {
   final AuthService authService;
 
   // State
+  final FocusNode commentFocusNode = FocusNode();
+  final GlobalKey<FormState> formKey = GlobalKey<FormState>();
   ForumPostModel? _currentPost;
   List<ForumPostModel> _posts = [];
-  final Map<String, ForumUserDetail?> _userDetailsCache = {};
+  final Map<String, ForumUserDetailModel?> _userDetailsCache = {};
   bool _isLoading = false;
   String _newCommentText = '';
-
-  // Controllers
-  final TextEditingController commentController = TextEditingController();
 
   // Getters
   ForumPostModel? get post => _currentPost;
@@ -37,12 +37,6 @@ class PostDetailViewmodel extends ChangeNotifier {
     subscribeToPosts();
   }
 
-  @override
-  void dispose() {
-    commentController.dispose();
-    super.dispose();
-  }
-
   // Listeners and Initialization
   Future<void> subscribeToPosts() async {
     if (_posts.isEmpty) {
@@ -56,10 +50,23 @@ class PostDetailViewmodel extends ChangeNotifier {
   // Setters
   void setNewCommentText(String value) {
     _newCommentText = value;
+    notifyListeners();
+  }
+
+  // Validation
+  String? validateComment(BuildContext context, String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return AppLocalizations.of(context)!.comment_empty;
+    } else if (value.length < 3) {
+      return AppLocalizations.of(context)!.comment_short(3);
+    } else if (value.length > 300) {
+      return AppLocalizations.of(context)!.comment_short(300);
+    }
+    return null;
   }
 
   // Utility methods
-  ForumUserDetail? getUserDetails(String userId) {
+  ForumUserDetailModel? getUserDetails(String userId) {
     if (!_userDetailsCache.keys.contains(userId)) {
       _fetchUserDetailsForComments();
     }
@@ -68,7 +75,6 @@ class PostDetailViewmodel extends ChangeNotifier {
 
   Future<void> _fetchUserDetailsForComments() async {
     if (_currentPost == null) return;
-
     final commenterIds =
         _currentPost!.comments.map((comment) => comment.userId).toSet();
     for (final userId in commenterIds) {
@@ -87,7 +93,6 @@ class PostDetailViewmodel extends ChangeNotifier {
   ForumPostModel? getCurrentPost(String postId) {
     _currentPost = _posts.where((post) => post.id == postId).firstOrNull;
     _fetchAndCacheUserDetails(_currentPost!.userId);
-    // Sort comments by latest published
     _currentPost!.comments.sort((a, b) => b.createdAt.compareTo(a.createdAt));
     return _currentPost;
   }
@@ -107,11 +112,12 @@ class PostDetailViewmodel extends ChangeNotifier {
         _currentPost!.id, authService.currentUser!.uid);
   }
 
-  // Adds comment to post on firebase
+  // Adds comment to post on firebase if form validation passes,
+  // Hides the keyboard using focus node
   Future<void> addComment() async {
     if (_currentPost == null ||
         authService.currentUser == null ||
-        _newCommentText.trim().isEmpty) return;
+        !formKey.currentState!.validate()) return;
 
     final comment = CommentModel(
       id: DateTime.now().millisecondsSinceEpoch.toString(),
@@ -122,7 +128,8 @@ class PostDetailViewmodel extends ChangeNotifier {
 
     await forumRepository.addComment(_currentPost!.id, comment);
     _newCommentText = '';
-    commentController.clear();
+    formKey.currentState!.reset();
+    commentFocusNode.unfocus();
     notifyListeners();
   }
 }

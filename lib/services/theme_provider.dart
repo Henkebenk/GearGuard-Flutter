@@ -21,7 +21,7 @@ class ThemeProvider extends ChangeNotifier {
     _initPrefs();
   }
 
-  // Manage user preferences
+  // Manage user preferences using shared preferences
   Future<void> _initPrefs() async {
     _prefs = await SharedPreferences.getInstance();
     _loadFromPrefs();

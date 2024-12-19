@@ -1,5 +1,6 @@
 import 'package:gearguard/models/component_model.dart';
 
+/// Model representing a maintenane task
 class MaintenanceModel {
   final String id;
   final String bikeId;
@@ -9,6 +10,7 @@ class MaintenanceModel {
   int atMileage;
   String? notes;
 
+  // Constructor
   MaintenanceModel({
     required this.id,
     required this.bikeId,
@@ -19,6 +21,7 @@ class MaintenanceModel {
     this.notes,
   });
 
+  // Converts maintenance model to a map for Firestore storage
   Map<String, dynamic> toMap() {
     return {
       'maintenanceId': id,
@@ -31,6 +34,7 @@ class MaintenanceModel {
     };
   }
 
+  // Creates a maintenance model from Firestore data
   factory MaintenanceModel.fromMap(Map<String, dynamic> map) {
     return MaintenanceModel(
       id: map['maintenanceId'] ?? 0,

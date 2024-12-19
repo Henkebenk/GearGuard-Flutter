@@ -45,6 +45,7 @@ const signInPath = '/';
 const signUpPath = '/sign-up';
 const forgotPasswordPath = '/forgot-password';
 
+/// The main app router, supporting URL-based navigation with the GoRouter package
 class AppRouter {
   static final GoRouter router = GoRouter(
     navigatorKey: _rootNavigatorKey,
@@ -245,6 +246,8 @@ class AppRouter {
       ),
     ],
     redirect: (BuildContext context, GoRouterState state) async {
+      // Checks if the user is authenticated between each route,
+      // If not, send the user to the Sign In page
       final bool loggedIn = FirebaseAuth.instance.currentUser != null;
       final bool loggingIn = state.matchedLocation == signInPath;
       final bool isSigningUp = state.matchedLocation == signUpPath;

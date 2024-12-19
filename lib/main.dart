@@ -110,6 +110,7 @@ void main() async {
     AppRouter.router.refresh();
   });
 
+  // Start the application with Provider for dependency injection
   runApp(
     MultiProvider(
       providers: [
@@ -139,6 +140,8 @@ void main() async {
   );
 }
 
+/// Root widget of the application
+/// Handles theme configuration and localization setup
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 

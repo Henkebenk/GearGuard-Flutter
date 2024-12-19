@@ -1,5 +1,6 @@
 import 'package:gearguard/models/guide_category_model.dart';
 
+/// Model representing a guide
 class GuideModel {
   final String id;
   final String author;
@@ -12,6 +13,7 @@ class GuideModel {
   final int difficulty;
   final int timeLength;
 
+  // Constructor
   GuideModel({
     required this.id,
     required this.author,
@@ -25,6 +27,7 @@ class GuideModel {
     required this.timeLength,
   });
 
+  // Creates a guide model from Firestore data
   factory GuideModel.fromMap(Map<String, dynamic> map, String id) {
     return GuideModel(
       id: id,
