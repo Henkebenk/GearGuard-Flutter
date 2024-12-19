@@ -222,10 +222,10 @@ class SignInView extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         SvgPicture.asset(
-          width: 64,
+          width: 54,
           'assets/icons/gearguard_chain.svg',
           colorFilter: ColorFilter.mode(
-            Theme.of(context).colorScheme.secondary,
+            Theme.of(context).colorScheme.primary,
             BlendMode.srcIn,
           ),
         ),
@@ -235,7 +235,7 @@ class SignInView extends StatelessWidget {
         Text(
           "GearGuard",
           style: TextStyle(
-            color: Theme.of(context).colorScheme.secondary,
+            color: Theme.of(context).colorScheme.primary,
             fontSize: 36,
           ),
         )

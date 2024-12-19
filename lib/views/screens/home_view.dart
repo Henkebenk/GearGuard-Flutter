@@ -98,7 +98,7 @@ class HomeView extends StatelessWidget {
         height: 56,
         'assets/icons/gearguard_chain.svg',
         colorFilter: ColorFilter.mode(
-          Theme.of(context).colorScheme.secondary,
+          Theme.of(context).colorScheme.primary,
           BlendMode.srcIn,
         ),
       ),

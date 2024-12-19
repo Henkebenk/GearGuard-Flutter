@@ -169,7 +169,7 @@ class AddComponentViewmodel extends ChangeNotifier {
       return ("${AppLocalizations.of(context)!.last_service_invalid} (${_currentBike!.mileage})");
     }
     if (hasBeenServiced == false && _currentBike != null) {
-      _lastService = _currentBike!.mileage;
+      _lastService = 0;
     }
     return null;
   }
@@ -257,6 +257,7 @@ class AddComponentViewmodel extends ChangeNotifier {
     bikeRepository.updateBike(_user!.uid, _currentBike!);
 
     _croppedImage = null;
+    _hasBeenServiced = false;
     notifyListeners();
   }
 }

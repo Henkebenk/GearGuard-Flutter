@@ -125,6 +125,7 @@ class BikeRepository {
     final imageRef = _storage.ref().child('user_images/$userId/bikes/$bikeId');
     await imageRef.delete();
 
+    // TODO: Delete all maintenances related to bike!!!
     await _firestore
         .collection('users')
         .doc(userId)
