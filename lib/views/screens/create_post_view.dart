@@ -6,6 +6,7 @@ import 'package:gearguard/views/widgets/forum_category_dropdown.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+/// A view for creating new forum posts.
 class CreatePostView extends StatelessWidget {
   const CreatePostView({super.key});
 
@@ -24,6 +25,7 @@ class CreatePostView extends StatelessWidget {
     );
   }
 
+  /// Builds the main content structure of the Create Post view
   Widget _buildCreatePostContent() {
     return Consumer<CreatePostViewmodel>(
       builder: (context, viewmodel, _) {
@@ -50,11 +52,13 @@ class CreatePostView extends StatelessWidget {
     );
   }
 
+  /// Builds the dropdown for selecting post category
   Widget _buildCategoryDropdown(
       CreatePostViewmodel viewmodel, BuildContext context) {
     return const ForumCategoryDropdown();
   }
 
+  /// Builds the input field for post title
   TextFormField _buildTitleField(
     CreatePostViewmodel viewmodel,
     BuildContext context,
@@ -72,6 +76,7 @@ class CreatePostView extends StatelessWidget {
     );
   }
 
+  /// Builds the input field for post content
   TextFormField _buildContentField(
     CreatePostViewmodel viewmodel,
     BuildContext context,
@@ -79,7 +84,7 @@ class CreatePostView extends StatelessWidget {
     return TextFormField(
       decoration: InputDecoration(
         prefixIcon: Icon(Icons.notes),
-        labelText: AppLocalizations.of(context)!.body,
+        labelText: AppLocalizations.of(context)!.content,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(24),
         ),
@@ -90,6 +95,7 @@ class CreatePostView extends StatelessWidget {
     );
   }
 
+  /// Builds the publish button for submitting the post
   Widget _buildCreatePostButton(
     BuildContext context,
     CreatePostViewmodel viewmodel,
@@ -105,6 +111,7 @@ class CreatePostView extends StatelessWidget {
     );
   }
 
+  /// Builds the app bar with title and back button
   AppBar _buildAppBar(BuildContext context) {
     return AppBar(
       title: Text(AppLocalizations.of(context)!.create_post),
@@ -115,6 +122,7 @@ class CreatePostView extends StatelessWidget {
     );
   }
 
+  /// Handles the submission of a new post
   Future<void> _handleCreatePost(
     BuildContext context,
     CreatePostViewmodel viewmodel,

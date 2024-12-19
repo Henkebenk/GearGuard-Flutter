@@ -15,7 +15,6 @@ class ForumRepository {
         .orderBy('createdAt', descending: true)
         .snapshots()
         .map((snapshot) => snapshot.docs.map((doc) {
-              print("Post ID: ${doc.id}"); // Debug print
               return ForumPostModel.fromMap(doc.data(), doc.id);
             }).toList());
   }

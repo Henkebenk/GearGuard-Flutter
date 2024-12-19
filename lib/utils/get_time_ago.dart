@@ -1,21 +1,28 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
+/// Converts a timestamp to a localized "time ago" string.
 String getTimeAgo(DateTime timeThen, BuildContext context) {
-  DateTime timeNow = DateTime.now();
-  int timeAgo = timeNow.difference(timeThen).inMinutes;
+  final DateTime timeNow = DateTime.now();
+  final Duration difference = timeNow.difference(timeThen);
 
-  if (timeAgo <= 1) {
+  final int minutesAgo = difference.inMinutes;
+  final int hoursAgo = difference.inHours;
+  final int daysAgo = difference.inDays;
+
+  if (minutesAgo <= 1) {
     return AppLocalizations.of(context)!.time_just_now;
-  } else if (timeAgo < 60) {
-    return "$timeAgo ${AppLocalizations.of(context)!.time_min_ago}";
-  } else if (timeAgo < 1440) {
-    return "${(timeAgo / 60).round()} ${AppLocalizations.of(context)!.time_hour_ago}";
-  } else if (timeAgo < 43829.0639) {
-    return "${(timeAgo / 60).round()} ${AppLocalizations.of(context)!.time_days_ago}";
-  } else if (timeAgo < 525948.766) {
-    return "${(timeAgo / 43829.0639).round()} ${AppLocalizations.of(context)!.time_months_ago}";
+  } else if (minutesAgo < 60) {
+    return AppLocalizations.of(context)!.time_min_ago(minutesAgo);
+  } else if (hoursAgo < 24) {
+    return AppLocalizations.of(context)!.time_hour_ago(hoursAgo);
+  } else if (daysAgo < 30) {
+    return AppLocalizations.of(context)!.time_days_ago(daysAgo);
+  } else if (daysAgo < 365) {
+    final int monthsAgo = (daysAgo / 30).floor();
+    return AppLocalizations.of(context)!.time_months_ago(monthsAgo);
   } else {
-    return "${(timeAgo / 525948.766).round()} ${AppLocalizations.of(context)!.time_years_ago}";
+    final int yearsAgo = (daysAgo / 365).floor();
+    return AppLocalizations.of(context)!.time_years_ago(yearsAgo);
   }
 }

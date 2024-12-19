@@ -1,4 +1,3 @@
-// forum_category_dropdown.dart
 import 'package:flutter/material.dart';
 import 'package:gearguard/models/forum_category_model.dart';
 import 'package:gearguard/utils/get_localized_string.dart';
@@ -6,6 +5,8 @@ import 'package:gearguard/view_models/create_post_viewmodel.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
 
+/// A widget that opens a dropdownmenu for selecting a forum category,
+/// Used when creating a new post
 class ForumCategoryDropdown extends StatelessWidget {
   const ForumCategoryDropdown({super.key});
 

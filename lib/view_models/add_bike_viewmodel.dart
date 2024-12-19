@@ -4,21 +4,21 @@ import 'package:gearguard/repositories/bike_repository.dart';
 import 'package:gearguard/services/auth_service.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:gearguard/services/strava_service.dart';
+import 'package:gearguard/utils/round_down_kilometers.dart';
 import 'package:image_cropper/image_cropper.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:strava_client/strava_client.dart';
 
+/// Viewmodel for managing the "Add bike" functionality
 class AddBikeViewmodel extends ChangeNotifier {
-  final GlobalKey<FormState> formKey = GlobalKey<FormState>();
+  // Services and repositories
   final AuthService authService;
   final StravaService stravaService;
   final BikeRepository bikeRepository;
+
+  // State
+  final GlobalKey<FormState> formKey = GlobalKey<FormState>();
   UserModel? _user;
-
-  final TextEditingController mileageController = TextEditingController();
-  final TextEditingController brandController = TextEditingController();
-  final TextEditingController modelController = TextEditingController();
-
   CroppedFile? _croppedImage;
   bool _isLoading = false;
   bool _isStravaBikesVisible = false;
@@ -31,6 +31,21 @@ class AddBikeViewmodel extends ChangeNotifier {
   bool _isStravaBike = false;
   List<SummaryGear> _stravaUserBikes = [];
 
+  // Controllers
+  final TextEditingController mileageController = TextEditingController();
+  final TextEditingController brandController = TextEditingController();
+  final TextEditingController modelController = TextEditingController();
+
+  // Getters
+  bool get isLoading => _isLoading;
+  int get mileage => _mileage;
+  bool get isStravaBike => _isStravaBike;
+  String get stravaBikeId => _stravaBikeId;
+  bool get isStravabikesVisible => _isStravaBikesVisible;
+  List<SummaryGear> get stravaUserBikes => _stravaUserBikes;
+  CroppedFile? get croppedImage => _croppedImage;
+
+  // Constructor
   AddBikeViewmodel(
       {required this.authService,
       required this.bikeRepository,
@@ -38,7 +53,7 @@ class AddBikeViewmodel extends ChangeNotifier {
     authService.addListener(_onAuthStateChanged);
     _onAuthStateChanged();
 
-    // Listeners for controllers to update private variablees
+    // Listeners for controllers to update state variablees
     mileageController.addListener(() {
       _mileage = int.tryParse(mileageController.text) ?? 0;
     });
@@ -59,19 +74,13 @@ class AddBikeViewmodel extends ChangeNotifier {
     super.dispose();
   }
 
-  bool get isLoading => _isLoading;
-  int get mileage => _mileage;
-  bool get isStravaBike => _isStravaBike;
-  String get stravaBikeId => _stravaBikeId;
-  bool get isStravabikesVisible => _isStravaBikesVisible;
-  List<SummaryGear> get stravaUserBikes => _stravaUserBikes;
-  CroppedFile? get croppedImage => _croppedImage;
-
+  // Listeners and Initialization
   void _onAuthStateChanged() {
     _user = authService.currentUser;
     notifyListeners();
   }
 
+  // Setters
   void setBrand(String value) {
     _brand = value;
     if (brandController.text != value.toString()) {
@@ -106,6 +115,7 @@ class AddBikeViewmodel extends ChangeNotifier {
     notifyListeners();
   }
 
+  // Validation
   String? validateBrand(BuildContext context, String? value) {
     if (value == null || value.isEmpty) {
       return AppLocalizations.of(context)!.brand_empty;
@@ -141,6 +151,7 @@ class AddBikeViewmodel extends ChangeNotifier {
     return null;
   }
 
+  // Exposing strava bikes to the view
   void toggleStravaBikes() {
     if (_isStravaBikesVisible) {
       _isStravaBikesVisible = false;
@@ -170,17 +181,14 @@ class AddBikeViewmodel extends ChangeNotifier {
     }
   }
 
-  int roundDownKilometers(int meters) {
-    return meters ~/ 1000;
-  }
-
   void clearStravaBikeData() {
     _isStravaBike = false;
     _stravaBikeId = "";
     notifyListeners();
   }
 
-  Future<void> uploadBikePicture(
+  // Image handling
+  Future<void> loadBikeImage(
     BuildContext context,
   ) async {
     _isLoading = true;
@@ -215,6 +223,7 @@ class AddBikeViewmodel extends ChangeNotifier {
     notifyListeners();
   }
 
+  // Adding bike to firebase
   Future<void> addBike() async {
     if (_croppedImage == null) {
       throw ("Error");

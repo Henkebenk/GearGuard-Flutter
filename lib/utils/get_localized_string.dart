@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
+/// Dynamically get localized strings based on keys
 String getLocalizedString(String key, BuildContext context) {
   switch (key) {
     case "accessories":

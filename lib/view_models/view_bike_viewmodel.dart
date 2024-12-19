@@ -4,20 +4,32 @@ import 'package:gearguard/models/user_model.dart';
 import 'package:gearguard/repositories/bike_repository.dart';
 import 'package:gearguard/services/auth_service.dart';
 import 'package:gearguard/services/strava_service.dart';
+import 'package:gearguard/utils/round_down_kilometers.dart';
 import 'package:strava_client/strava_client.dart';
 
+/// Viewmodel for managing the presentation and interaction of a users bike
 class ViewBikeViewmodel extends ChangeNotifier {
+  // Services and repositories
   final BikeRepository bikeRepository;
   final StravaService stravaService;
   final AuthService authService;
+
+  // State
   List<BikeModel> _bikes = [];
   UserModel? _user;
   BikeModel? _currentBike;
   List<SummaryGear> _stravaUserBikes = [];
   int _distanceToBeLogged = 0;
 
+  // Controllers
   final TextEditingController distanceController = TextEditingController();
 
+  // Getters
+  BikeModel? get currentBike => _currentBike;
+  UserModel? get user => _user;
+  TextEditingController get textEditingController => distanceController;
+
+  // Constructor
   ViewBikeViewmodel(
       {required this.bikeRepository,
       required this.authService,
@@ -37,10 +49,7 @@ class ViewBikeViewmodel extends ChangeNotifier {
     super.dispose();
   }
 
-  BikeModel? get currentBike => _currentBike;
-  UserModel? get user => _user;
-  TextEditingController get textEditingController => distanceController;
-
+  // Listeners and Initialization
   void _onAuthStateChanged() {
     _user = authService.currentUser;
     if (user != null) {
@@ -63,6 +72,7 @@ class ViewBikeViewmodel extends ChangeNotifier {
     notifyListeners();
   }
 
+  // Utility methods
   BikeModel? getCurrentBike(String bikeId) {
     _currentBike = _bikes.firstWhere((bike) => bike.id == bikeId);
     return _currentBike;
@@ -84,6 +94,19 @@ class ViewBikeViewmodel extends ChangeNotifier {
     }
   }
 
+  void deleteBike() {
+    if (_user != null && _currentBike != null) {
+      bikeRepository.deleteBike(_user!.uid, _currentBike!.id);
+      clearCurrentBike();
+    }
+  }
+
+  void clearCurrentBike() {
+    _currentBike = null;
+    notifyListeners();
+  }
+
+  // Append the entered distance to the currents bike distance
   Future<void> logMileage() async {
     if (_distanceToBeLogged > 0) {
       BikeModel updatedBike = BikeModel(
@@ -105,32 +128,18 @@ class ViewBikeViewmodel extends ChangeNotifier {
     }
   }
 
+  // Manually update the current bikes distance with data from strava
   Future<void> syncDinstanceWithStrava() async {
+    if (!currentBike!.isStravaBike) {
+      return;
+    }
     _stravaUserBikes = stravaService.getAthleteBikes();
     SummaryGear bike = _stravaUserBikes.firstWhere(
         (stravaBike) => stravaBike.id == _currentBike!.id,
         orElse: () =>
             throw ("Bike with id ${currentBike!.id} was not found on your strava account"));
     int distance = roundDownKilometers(bike.distance);
-    print(
-        "Current distance: ${currentBike!.mileage}, strava distance: $distance");
     _distanceToBeLogged = (distance - currentBike!.mileage);
     await logMileage();
-  }
-
-  int roundDownKilometers(int meters) {
-    return meters ~/ 1000;
-  }
-
-  void deleteBike() {
-    if (_user != null && _currentBike != null) {
-      bikeRepository.deleteBike(_user!.uid, _currentBike!.id);
-      clearCurrentBike();
-    }
-  }
-
-  void clearCurrentBike() {
-    _currentBike = null;
-    notifyListeners();
   }
 }

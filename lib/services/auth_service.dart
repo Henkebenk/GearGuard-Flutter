@@ -1,62 +1,69 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/material.dart';
+import 'package:gearguard/models/user_model.dart';
 import 'package:gearguard/repositories/user_repository.dart';
 import 'package:gearguard/services/startup_service.dart';
 import 'package:gearguard/services/strava_service.dart';
+import 'package:gearguard/utils/crop_image_config.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:flutter_facebook_auth/flutter_facebook_auth.dart';
-import 'package:gearguard/models/user_model.dart';
 import 'package:image_cropper/image_cropper.dart';
 import 'package:image_picker/image_picker.dart';
 
+/// Manages authentication states and user-related operations
 class AuthService extends ChangeNotifier {
+  // Firebase instances
   final FirebaseAuth _auth = FirebaseAuth.instance;
-  UserModel? _userModel;
-  UserRepository userRepository;
+  final FirebaseStorage _storage = FirebaseStorage.instance;
+
+  // Services and repositories
+  final UserRepository _userRepository;
   final StravaService _stravaService;
   final StartupService _startupService;
-  bool isLoading = true;
 
+  // State
+  UserModel? _userModel;
+  bool _isLoading = true;
+
+  // Getters
+  UserModel? get currentUser => _userModel;
+  bool get isLoading => _isLoading;
+
+  // Constructor
   AuthService({
-    required this.userRepository,
+    required UserRepository userRepository,
     required StravaService stravaService,
     required StartupService startupService,
-  })  : _stravaService = stravaService,
+  })  : _userRepository = userRepository,
+        _stravaService = stravaService,
         _startupService = startupService {
-    _auth.authStateChanges().listen((User? user) async {
-      print('\x1B[32m ---------- [ User update ] ---------- \x1B[0m');
-      try {
-        _updateUserModel(user);
-
-        if (user != null) {
-          await _startupService.handleUserSignIn(_userModel!);
-        } else {
-          await _startupService.handleUserSignOut();
-        }
-
-        isLoading = false;
-        notifyListeners();
-      } catch (e) {
-        print('Error in auth state changes: $e');
-        isLoading = false;
-        notifyListeners();
-      }
-    });
+    _initializeAuthStateListener();
   }
 
-  UserModel? get currentUser => _userModel;
+  // Listeners and Initialization
+  void _initializeAuthStateListener() {
+    _auth.authStateChanges().listen(_handleAuthStateChange);
+  }
+
+  Future<void> _handleAuthStateChange(User? user) async {
+    _updateUserModel(user);
+
+    if (user != null) {
+      await _startupService.handleUserSignIn(_userModel!);
+    }
+
+    _isLoading = false;
+    notifyListeners();
+  }
 
   void _updateUserModel(User? user) {
-    if (user != null) {
-      _userModel = UserModel.fromFirebaseUser(user);
-    } else {
-      _userModel = null;
-    }
+    _userModel = user != null ? UserModel.fromFirebaseUser(user) : null;
   }
 
+  // Authentication methods
   Future<void> signInWithEmail(String email, String password) async {
-    UserCredential result = await _auth.signInWithEmailAndPassword(
+    final result = await _auth.signInWithEmailAndPassword(
       email: email,
       password: password,
     );
@@ -65,165 +72,127 @@ class AuthService extends ChangeNotifier {
   }
 
   Future<void> signInWithGoogle() async {
-    try {
-      final GoogleSignInAccount? googleUser = await GoogleSignIn().signIn();
-      final GoogleSignInAuthentication? googleAuth =
-          await googleUser?.authentication;
+    final googleUser = await GoogleSignIn().signIn();
+    if (googleUser == null) return;
 
-      final credential = GoogleAuthProvider.credential(
-        accessToken: googleAuth?.accessToken,
-        idToken: googleAuth?.idToken,
-      );
+    final googleAuth = await googleUser.authentication;
+    final credential = GoogleAuthProvider.credential(
+      accessToken: googleAuth.accessToken,
+      idToken: googleAuth.idToken,
+    );
 
-      final UserCredential userCredential =
-          await FirebaseAuth.instance.signInWithCredential(credential);
-      _updateUserModel(userCredential.user);
-      notifyListeners();
-    } catch (e) {
-      print(e.toString());
-      rethrow;
-    }
+    final userCredential = await _auth.signInWithCredential(credential);
+    _updateUserModel(userCredential.user);
+    notifyListeners();
   }
 
   Future<void> signInWithFacebook() async {
-    try {
-      final LoginResult result = await FacebookAuth.instance.login();
-      if (result.status == LoginStatus.success) {
-        final AccessToken accessToken = result.accessToken!;
-        final OAuthCredential facebookAuthCredential =
-            FacebookAuthProvider.credential(accessToken.tokenString);
-        final UserCredential userCredential = await FirebaseAuth.instance
-            .signInWithCredential(facebookAuthCredential);
-        _updateUserModel(userCredential.user);
-        notifyListeners();
-      } else {
-        print(result.status);
-        print(result.message);
-        throw (result.status);
-      }
-    } catch (e) {
-      print(e.toString());
-      rethrow;
-    }
+    final result = await FacebookAuth.instance.login();
+    if (result.status != LoginStatus.success) return;
+
+    final credential =
+        FacebookAuthProvider.credential(result.accessToken!.tokenString);
+    final userCredential = await _auth.signInWithCredential(credential);
+    _updateUserModel(userCredential.user);
+    notifyListeners();
   }
 
-  // Register user with email
   Future<void> signUpWithEmail(
       String email, String password, String displayName) async {
-    try {
-      UserCredential result = await _auth.createUserWithEmailAndPassword(
-        email: email,
-        password: password,
-      );
+    final result = await _auth.createUserWithEmailAndPassword(
+      email: email,
+      password: password,
+    );
 
-      await result.user?.updateDisplayName(displayName);
-      await result.user?.reload();
-      _updateUserModel(_auth.currentUser);
-      userRepository.updatePublicDisplayname(currentUser!.uid, displayName);
-
-      notifyListeners();
-    } catch (e) {
-      print(e.toString());
-      rethrow;
-    }
+    await result.user?.updateDisplayName(displayName);
+    await result.user?.reload();
+    _updateUserModel(_auth.currentUser);
+    await _userRepository.updatePublicDisplayname(
+        currentUser!.uid, displayName);
+    notifyListeners();
   }
 
-  // Update Profile picture
-  Future<void> updateUserPhoto(BuildContext context) async {
-    final ImagePicker picker = ImagePicker();
-    final XFile? image = await picker.pickImage(source: ImageSource.gallery);
-    if (image == null) return;
-    if (!context.mounted) return;
+  // Profile management methods
+  Future<void> updateUserPhoto(CropImageConfig cropConfig) async {
+    final user = _auth.currentUser;
+    if (user == null) return;
 
-    try {
-      final croppedImage = await ImageCropper().cropImage(
-        sourcePath: image.path,
-        aspectRatio: CropAspectRatio(ratioX: 1, ratioY: 1),
-        compressQuality: 50,
-        uiSettings: [
-          AndroidUiSettings(
-            toolbarTitle: "Crop image",
-            toolbarColor: Theme.of(context).colorScheme.surface,
-            toolbarWidgetColor: Theme.of(context).colorScheme.onSurface,
-            activeControlsWidgetColor: Theme.of(context).colorScheme.primary,
-            backgroundColor: Theme.of(context).colorScheme.surface,
-            hideBottomControls: true,
-            aspectRatioPresets: [
-              CropAspectRatioPreset.square,
-            ],
-          ),
-        ],
-      );
-      User? user = _auth.currentUser;
+    final croppedImage = await _getProfileImage(cropConfig);
+    if (croppedImage == null) return;
 
-      if (user != null && croppedImage != null) {
-        //Upload sent in image
-        final userId = user.uid;
-        final storage = FirebaseStorage.instance;
-        final storageRef = storage.ref().child('user_images').child(userId);
-        final imageRef = storageRef.child(userId);
-        final imageBytes = await croppedImage.readAsBytes();
-        await imageRef.putData(imageBytes);
+    final imageUrl = await _uploadProfileImage(user.uid, croppedImage);
+    await _updateUserProfileImage(user, imageUrl);
+  }
 
-        // Get url of uploaded image and update user photoUlr
-        String url = await imageRef.getDownloadURL();
-        await user.updatePhotoURL(url);
-        await userRepository.updatePublicImageUrl(user.uid, url);
+  Future<CroppedFile?> _getProfileImage(CropImageConfig cropConfig) async {
+    final picker = ImagePicker();
+    final image = await picker.pickImage(source: ImageSource.gallery);
+    if (image == null) return null;
 
-        await user.reload();
-        _updateUserModel(_auth.currentUser);
-        notifyListeners();
-      } else {
-        print("No user is currently signed in");
-      }
-    } catch (e) {
-      print("Error updating user photo: $e");
-      rethrow;
-    }
+    return ImageCropper().cropImage(
+      sourcePath: image.path,
+      aspectRatio: CropAspectRatio(ratioX: 1, ratioY: 1),
+      compressQuality: 50,
+      uiSettings: [cropConfig.toAndroidSettings()],
+    );
+  }
+
+  Future<String> _uploadProfileImage(
+      String userId, CroppedFile croppedImage) async {
+    final storageRef = _storage.ref().child('user_images').child(userId);
+    final imageRef = storageRef.child(userId);
+    final imageBytes = await croppedImage.readAsBytes();
+    await imageRef.putData(imageBytes);
+    return imageRef.getDownloadURL();
+  }
+
+  Future<void> _updateUserProfileImage(User user, String imageUrl) async {
+    await user.updatePhotoURL(imageUrl);
+    await _userRepository.updatePublicImageUrl(user.uid, imageUrl);
+    await user.reload();
+    _updateUserModel(_auth.currentUser);
+    notifyListeners();
   }
 
   Future<void> updateDisplayName(String newDisplayName) async {
-    User? user = _auth.currentUser;
-    await user?.updateDisplayName(newDisplayName);
-    await user?.reload();
+    final user = _auth.currentUser;
+    if (user == null) return;
+
+    await user.updateDisplayName(newDisplayName);
+    await user.reload();
     _updateUserModel(_auth.currentUser);
-    await userRepository.updatePublicDisplayname(user!.uid, newDisplayName);
+    await _userRepository.updatePublicDisplayname(user.uid, newDisplayName);
     notifyListeners();
   }
 
   Future<void> updatePassword(
       String currentPassword, String newPassword) async {
-    final user = FirebaseAuth.instance.currentUser;
-    if (user == null || user.email == null) {
-      throw Exception("No authenticated user found or user email is null");
-    }
+    final user = _auth.currentUser;
+    if (user?.email == null) return;
 
     final cred = EmailAuthProvider.credential(
-        email: user.email!, password: currentPassword);
+        email: user!.email!, password: currentPassword);
 
     await user.reauthenticateWithCredential(cred);
-
     await user.updatePassword(newPassword);
   }
 
   Future<void> forgotPassword(String email) async {
-    await FirebaseAuth.instance.sendPasswordResetEmail(email: email);
+    await _auth.sendPasswordResetEmail(email: email);
   }
 
   String getUserProviderId() {
-    return _auth.currentUser!.providerData[0].providerId;
+    return _auth.currentUser?.providerData[0].providerId ?? '';
   }
 
   Future<void> signOut() async {
-    final AccessToken? facebookAccessToken =
-        await FacebookAuth.instance.accessToken;
-    if (facebookAccessToken != null) {
+    if (await FacebookAuth.instance.accessToken != null) {
       await FacebookAuth.instance.logOut();
     }
     await GoogleSignIn().signOut();
     await _auth.signOut();
     _userModel = null;
-    await _stravaService.logOut();
+    _stravaService.clearStravaState();
     notifyListeners();
   }
 }

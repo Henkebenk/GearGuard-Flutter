@@ -9,7 +9,9 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
+/// A view for adding a performed maintenance to the user's profile.
 class AddMaintenanceView extends StatelessWidget {
+  /// The unique identifier of the bike being maintained
   final String bikeId;
 
   AddMaintenanceView({required this.bikeId});
@@ -17,14 +19,15 @@ class AddMaintenanceView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Consumer<AddMaintenanceViewmodel>(builder: (context, viewmodel, _) {
-      final currentBike = viewmodel.getCurrentBike(bikeId);
+      final currentBike = viewmodel.fetchCurrentBike(bikeId);
       return Scaffold(
         appBar: _buildAppBar(context),
         body: SafeArea(
           child: SingleChildScrollView(
             child: Padding(
               padding: EdgeInsets.all(16),
-              child: _buildAddBikeContent(context, viewmodel, currentBike!),
+              child:
+                  _buildAddMaintenanceContent(context, viewmodel, currentBike!),
             ),
           ),
         ),
@@ -32,7 +35,8 @@ class AddMaintenanceView extends StatelessWidget {
     });
   }
 
-  Widget _buildAddBikeContent(BuildContext context,
+  /// Builds the main content of the Add Maintenance view
+  Widget _buildAddMaintenanceContent(BuildContext context,
       AddMaintenanceViewmodel viewmodel, BikeModel currentBike) {
     return Column(
       children: [
@@ -42,6 +46,7 @@ class AddMaintenanceView extends StatelessWidget {
   }
 }
 
+/// Builds the form containing for entering maintenance details
 Form _buildMaintenanceDataForm(AddMaintenanceViewmodel viewmodel,
     BuildContext context, BikeModel currentBike) {
   return Form(
@@ -49,33 +54,27 @@ Form _buildMaintenanceDataForm(AddMaintenanceViewmodel viewmodel,
     child: Column(
       children: [
         _buildDateButton(viewmodel, context),
-        SizedBox(
-          height: 16,
-        ),
+        SizedBox(height: 16),
         _buildDistanceField(viewmodel, context),
-        SizedBox(
-          height: 16,
-        ),
+        SizedBox(height: 16),
         _buildNotesField(viewmodel, context),
-        SizedBox(
-          height: 16,
-        ),
+        SizedBox(height: 16),
         _buildComponentList(viewmodel, currentBike, context),
-        SizedBox(
-          height: 16,
-        ),
+        SizedBox(height: 16),
         _buildAddMaintenanceButton(context, viewmodel),
       ],
     ),
   );
 }
 
+/// Builds a button that opens a date picker for selecting maintenance date
 OutlinedButton _buildDateButton(
     AddMaintenanceViewmodel viewmodel, BuildContext context) {
   return OutlinedButton(
     style: ButtonStyle(
       padding: WidgetStatePropertyAll<EdgeInsets>(
-          EdgeInsets.fromLTRB(12, 16, 12, 16)),
+        EdgeInsets.fromLTRB(12, 16, 12, 16),
+      ),
       shape: WidgetStatePropertyAll(
         RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(24),
@@ -89,10 +88,9 @@ OutlinedButton _buildDateButton(
           Icons.date_range,
           color: Theme.of(context).colorScheme.onSurfaceVariant,
         ),
-        SizedBox(
-          width: 12,
-        ),
+        SizedBox(width: 12),
         Text(
+          // Shows 'Today' if selected date is today, otherwise shows the date
           (viewmodel.selectedDate.toLocal().toString().split(' ')[0] ==
                   DateTime.now().toLocal().toString().split(' ')[0])
               ? AppLocalizations.of(context)!.today
@@ -108,6 +106,7 @@ OutlinedButton _buildDateButton(
   );
 }
 
+/// Builds the save button for submitting the maintenance record
 Center _buildAddMaintenanceButton(
     BuildContext context, AddMaintenanceViewmodel viewmodel) {
   return Center(
@@ -124,6 +123,8 @@ Center _buildAddMaintenanceButton(
   );
 }
 
+/// Builds a list of selectable components for the bike
+/// Components are displayed with their maintenance status and service intervals
 Widget _buildComponentList(AddMaintenanceViewmodel viewmodel,
     BikeModel currentBike, BuildContext context) {
   return Column(
@@ -133,9 +134,7 @@ Widget _buildComponentList(AddMaintenanceViewmodel viewmodel,
         text: AppLocalizations.of(context)!.components,
         leftDiv: false,
       ),
-      SizedBox(
-        height: 16,
-      ),
+      SizedBox(height: 16),
       Container(
         decoration: BoxDecoration(
           border: Border.all(
@@ -173,6 +172,8 @@ Widget _buildComponentList(AddMaintenanceViewmodel viewmodel,
   );
 }
 
+/// Builds an individual component item in the list
+/// Shows component details and allows selection for maintenance
 Widget _buildComponentItem(AddMaintenanceViewmodel viewmodel,
     BuildContext context, ComponentModel component, int bikeMileage) {
   return CheckboxListTile(
@@ -183,63 +184,8 @@ Widget _buildComponentItem(AddMaintenanceViewmodel viewmodel,
     title: Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Flexible(
-          flex: 1,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                component.brand,
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w400,
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
-              ),
-              Text(
-                component.model,
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w400,
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
-              ),
-            ],
-          ),
-        ),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            Text(
-              "${(component.serviceInterval - (bikeMileage - component.lastService)).abs()}km",
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w400,
-                color: ((component.serviceInterval -
-                            (bikeMileage - component.lastService)) <
-                        0)
-                    ? Theme.of(context).colorScheme.error
-                    : Theme.of(context).colorScheme.primary,
-              ),
-            ),
-            Text(
-              ((component.serviceInterval -
-                          (bikeMileage - component.lastService)) <
-                      0)
-                  ? AppLocalizations.of(context)!.overdue
-                  : AppLocalizations.of(context)!.to_service,
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w400,
-                color: ((component.serviceInterval -
-                            (bikeMileage - component.lastService)) <
-                        0)
-                    ? Theme.of(context).colorScheme.error
-                    : Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
-            ),
-          ],
-        )
+        _buildComponentItemBrandModel(component, context),
+        _buildComponentItemServiceInterval(component, bikeMileage, context)
       ],
     ),
     secondary: SvgPicture.asset(
@@ -253,6 +199,75 @@ Widget _buildComponentItem(AddMaintenanceViewmodel viewmodel,
   );
 }
 
+/// Builds the service interval display for a component
+/// Shows remaining distance until service and status (overdue/to service)
+Column _buildComponentItemServiceInterval(
+    ComponentModel component, int bikeMileage, BuildContext context) {
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.end,
+    children: [
+      Text(
+        "${(component.serviceInterval - (bikeMileage - component.lastService)).abs()}km",
+        style: TextStyle(
+          fontSize: 16,
+          fontWeight: FontWeight.w400,
+          // Shows red if service is overdue, primary color if not
+          color: ((component.serviceInterval -
+                      (bikeMileage - component.lastService)) <
+                  0)
+              ? Theme.of(context).colorScheme.error
+              : Theme.of(context).colorScheme.primary,
+        ),
+      ),
+      Text(
+        ((component.serviceInterval - (bikeMileage - component.lastService)) <
+                0)
+            ? AppLocalizations.of(context)!.overdue
+            : AppLocalizations.of(context)!.to_service,
+        style: TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w400,
+          color: ((component.serviceInterval -
+                      (bikeMileage - component.lastService)) <
+                  0)
+              ? Theme.of(context).colorScheme.error
+              : Theme.of(context).colorScheme.onSurfaceVariant,
+        ),
+      ),
+    ],
+  );
+}
+
+/// Builds the brand and model display for a component
+Flexible _buildComponentItemBrandModel(
+    ComponentModel component, BuildContext context) {
+  return Flexible(
+    flex: 1,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          component.brand,
+          style: TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w400,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
+        ),
+        Text(
+          component.model,
+          style: TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w400,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+/// Builds the input field for distance traveled since last service
 TextFormField _buildDistanceField(
     AddMaintenanceViewmodel viewmodel, BuildContext context) {
   return TextFormField(
@@ -273,6 +288,7 @@ TextFormField _buildDistanceField(
   );
 }
 
+/// Builds the input field for maintenance notes
 TextFormField _buildNotesField(
     AddMaintenanceViewmodel viewmodel, BuildContext context) {
   return TextFormField(
@@ -294,6 +310,7 @@ TextFormField _buildNotesField(
   );
 }
 
+/// Builds the app bar with title and back button
 AppBar _buildAppBar(BuildContext context) {
   return AppBar(
     title: Text(AppLocalizations.of(context)!.add_maintenance),
@@ -306,6 +323,7 @@ AppBar _buildAppBar(BuildContext context) {
   );
 }
 
+/// Handles the submission of maintenance data
 Future<void> _handleAddMaitenance(
     BuildContext context, AddMaintenanceViewmodel viewmodel) async {
   bool formsPassed = viewmodel.formKey.currentState!.validate();

@@ -12,6 +12,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
+/// A view for displaying information specific to a users bike
 class ViewBikeView extends StatelessWidget {
   final String bikeId;
 
@@ -25,8 +26,9 @@ class ViewBikeView extends StatelessWidget {
         final currentBike = viewModel.getCurrentBike(bikeId);
 
         if (currentBike == null) {
-          return Text("ERROR");
+          return Text("Bike not found");
         }
+
         return Scaffold(
           appBar: _buildAppBar(
             context,
@@ -42,6 +44,7 @@ class ViewBikeView extends StatelessWidget {
     );
   }
 
+  /// Builds the main content of the Bike view
   Column _buildViewBikeContent(
     BikeModel currentBike,
     BuildContext context,
@@ -79,6 +82,8 @@ class ViewBikeView extends StatelessWidget {
     );
   }
 
+  /// Builds section for manually syncing bike distance with strava,
+  /// Only visible to bikes imported via strava
   Widget _buildSyncWithStravaSection(
       BuildContext context, ViewBikeViewmodel viewmodel) {
     return ElevatedButton(
@@ -108,6 +113,8 @@ class ViewBikeView extends StatelessWidget {
     );
   }
 
+  /// Builds section for registering the ridden distance manually,
+  /// Only visible to bikes who are not imported via strava
   Column _buildRegisterMileageSection(
       BuildContext context, ViewBikeViewmodel viewmodel) {
     return Column(
@@ -135,6 +142,7 @@ class ViewBikeView extends StatelessWidget {
     );
   }
 
+  /// Builds the button for logging the distance ridden
   ElevatedButton _buildLogMileageButton(
       BuildContext context, ViewBikeViewmodel viewmodel) {
     return ElevatedButton(
@@ -157,6 +165,7 @@ class ViewBikeView extends StatelessWidget {
     );
   }
 
+  /// Handles submission of distance data
   Future<void> _handleLogMileage(
       BuildContext context, ViewBikeViewmodel viewmodel) async {
     try {
@@ -179,6 +188,7 @@ class ViewBikeView extends StatelessWidget {
     }
   }
 
+  /// Builds a text field for distance input
   Container _buildMileageInputField(
       BuildContext context, ViewBikeViewmodel viewmodel) {
     return Container(
@@ -216,6 +226,8 @@ class ViewBikeView extends StatelessWidget {
     );
   }
 
+  /// Builds an increment button for the ridden distance
+  /// Part of custom spinner
   ElevatedButton _buildIncrementMileageButton(
       ViewBikeViewmodel viewmodel, BuildContext context) {
     return ElevatedButton(
@@ -237,6 +249,8 @@ class ViewBikeView extends StatelessWidget {
     );
   }
 
+  /// Builds an decrement button for the ridden distance
+  /// Part of custom spinner
   ElevatedButton _buildDecrementMileageButton(
       ViewBikeViewmodel viewmodel, BuildContext context) {
     return ElevatedButton(
@@ -258,6 +272,7 @@ class ViewBikeView extends StatelessWidget {
     );
   }
 
+  /// Builds the section for adding a performed maintanance to the current bike
   Column _buildAddMaintenanceSection(BuildContext context) {
     return Column(
       children: [
@@ -285,6 +300,7 @@ class ViewBikeView extends StatelessWidget {
     );
   }
 
+  /// Builds the section for displaying bike detials
   Column _buildDetailsSection(BikeModel currentBike, BuildContext context) {
     return Column(
       children: [
@@ -310,6 +326,7 @@ class ViewBikeView extends StatelessWidget {
     );
   }
 
+  /// Builds section for displaying grid of bike components
   Column _buildComponentsSection(BikeModel currentBike, BuildContext context) {
     return Column(
       children: [
@@ -322,6 +339,7 @@ class ViewBikeView extends StatelessWidget {
     );
   }
 
+  /// Builds the grid of components
   GridView _buildComponentGrid(BikeModel currentBike) {
     return GridView.builder(
       shrinkWrap: true,
@@ -344,6 +362,7 @@ class ViewBikeView extends StatelessWidget {
     );
   }
 
+  /// Builds a button for adding a new component
   GestureDetector _buildSmallAddComponentCard(BuildContext context) {
     return GestureDetector(
       onTap: () => {
@@ -363,6 +382,7 @@ class ViewBikeView extends StatelessWidget {
     );
   }
 
+  /// Builds a container for a single component item
   Card _buildSmallComponentCard(
       BuildContext context, ComponentModel component, int bikeMileage) {
     return Card(
@@ -401,6 +421,7 @@ class ViewBikeView extends StatelessWidget {
     );
   }
 
+  /// Buids a container for displaying the image of the bike
   ClipRRect _buildBikeImage(BikeModel currentBike) {
     return ClipRRect(
       borderRadius: BorderRadius.circular(24),
@@ -420,6 +441,7 @@ class ViewBikeView extends StatelessWidget {
     );
   }
 
+  /// Builds the app bar with title, back button, edit button and settings button
   AppBar _buildAppBar(BuildContext context, String title) {
     return AppBar(
       title: Text(title),

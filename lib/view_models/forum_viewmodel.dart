@@ -6,68 +6,86 @@ import 'package:gearguard/repositories/forum_repository.dart';
 import 'package:gearguard/repositories/user_repository.dart';
 import 'package:gearguard/services/auth_service.dart';
 
+/// Viewmodel for displaying and interacting with forum posts
 class ForumViewmodel extends ChangeNotifier {
+  // Services and repositories
   final ForumRepository forumRepository;
   final UserRepository userRepository;
   final AuthService authService;
-  ForumCategoryModel? _category = ForumCategoryModel.all;
 
+  // State
+  ForumCategoryModel? _category = ForumCategoryModel.all;
   List<ForumPostModel> _posts = [];
   bool _isLoading = false;
 
+  // Cache for user details to avoid multiple API calls
+  final Map<String, ForumUserDetail?> _userDetailsCache = {};
+
+  // Getters
   List<ForumPostModel> get posts => _posts;
   bool get isLoading => _isLoading;
   ForumCategoryModel? get currentCategory => _category;
 
-  ForumViewmodel(
-      {required this.forumRepository,
-      required this.userRepository,
-      required this.authService}) {
+  // Constructor
+  ForumViewmodel({
+    required this.forumRepository,
+    required this.userRepository,
+    required this.authService,
+  }) {
     fetchPosts();
   }
 
-  Future<void> fetchPosts() async {
-    _isLoading = true;
-    notifyListeners();
-
-    if (_category == ForumCategoryModel.all) {
-      print("Fetching without category");
-      forumRepository.getPosts().listen((posts) {
-        _posts = posts;
-        _isLoading = false;
-        notifyListeners();
-      });
-    } else {
-      forumRepository.getPostsByCategory(_category!.name).listen((posts) {
-        _posts = posts;
-        _isLoading = false;
-        notifyListeners();
-      });
-    }
-  }
-
-  Future<ForumUserDetail?> getForumUserDetails(String userId) {
-    return userRepository.getForumUserDetails(userId);
-  }
-
-  Future<void> addPost(String userId, String title, String content,
-      ForumCategoryModel category) async {
-    final post = ForumPostModel(
-      id: '',
-      userId: userId,
-      title: title,
-      content: content,
-      category: category,
-      createdAt: DateTime.now(),
-    );
-    await forumRepository.addPost(post);
-  }
-
+  // Setters
   void setCategory(ForumCategoryModel value) {
     _category = value;
     fetchPosts();
   }
 
+  // Utility methods
+  Future<void> fetchPosts() async {
+    _isLoading = true;
+    notifyListeners();
+
+    if (_category == ForumCategoryModel.all) {
+      forumRepository.getPosts().listen((posts) async {
+        _posts = posts;
+        _isLoading = false;
+
+        await _fetchUserDetailsForPosts(posts);
+        notifyListeners();
+      });
+    } else {
+      forumRepository.getPostsByCategory(_category!.name).listen((posts) async {
+        _posts = posts;
+        _isLoading = false;
+
+        await _fetchUserDetailsForPosts(posts);
+        notifyListeners();
+      });
+    }
+  }
+
+  /// Fetch user details and store them in the cache
+  Future<void> _fetchUserDetailsForPosts(List<ForumPostModel> posts) async {
+    final userIds = posts.map((post) => post.userId).toSet();
+    for (final userId in userIds) {
+      if (!_userDetailsCache.containsKey(userId)) {
+        try {
+          final userDetails = await userRepository.getForumUserDetails(userId);
+          _userDetailsCache[userId] = userDetails;
+        } catch (e) {
+          _userDetailsCache[userId] = null;
+        }
+      }
+    }
+  }
+
+  /// Get cached user details
+  ForumUserDetail? getUserDetails(String userId) {
+    return _userDetailsCache[userId];
+  }
+
+  // Like-related operations
   bool isLikedByCurrentUser(String postId) {
     final user = authService.currentUser;
     if (user == null) return false;
@@ -77,14 +95,7 @@ class ForumViewmodel extends ChangeNotifier {
   }
 
   Future<void> toggleLike(String postId) async {
-    if (authService.currentUser == null) {
-      return;
-    }
-    try {
-      await forumRepository.toggleLike(postId, authService.currentUser!.uid);
-    } catch (e) {
-      print('Error toggling like: $e');
-      rethrow;
-    }
+    if (authService.currentUser == null) return;
+    await forumRepository.toggleLike(postId, authService.currentUser!.uid);
   }
 }

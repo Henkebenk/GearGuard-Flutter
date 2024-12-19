@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
 
+/// A view for signing up as a new user
 class SignUpView extends StatelessWidget {
   const SignUpView({super.key});
 
@@ -23,6 +24,7 @@ class SignUpView extends StatelessWidget {
     );
   }
 
+  /// Builds the main content of the Sign Up view
   Widget _buildSignUpContent(BuildContext context) {
     return Consumer<SignUpViewmodel>(
       builder: (context, viewmodel, _) {
@@ -46,6 +48,7 @@ class SignUpView extends StatelessWidget {
     );
   }
 
+  /// Builds the app bar with title and back button
   AppBar _buildAppBar(BuildContext context) {
     return AppBar(
       title: Text(AppLocalizations.of(context)!.sign_up),
@@ -56,6 +59,7 @@ class SignUpView extends StatelessWidget {
     );
   }
 
+  /// Builds a text field for display name input
   Widget _buildDisplayNameField(
       BuildContext context, SignUpViewmodel viewmodel) {
     return TextFormField(
@@ -71,6 +75,7 @@ class SignUpView extends StatelessWidget {
     );
   }
 
+  /// Builds a text field for email input
   Widget _buildEmailField(BuildContext context, SignUpViewmodel viewmodel) {
     return TextFormField(
       decoration: InputDecoration(
@@ -85,6 +90,7 @@ class SignUpView extends StatelessWidget {
     );
   }
 
+  /// Builds a text field for password input
   Widget _buildPasswordField(BuildContext context, SignUpViewmodel viewmodel) {
     return TextFormField(
       decoration: InputDecoration(
@@ -100,6 +106,7 @@ class SignUpView extends StatelessWidget {
     );
   }
 
+  /// Builds a text field for the confirmation password input
   Widget _buildConfirmPasswordField(
       BuildContext context, SignUpViewmodel viewmodel) {
     return TextFormField(
@@ -115,6 +122,7 @@ class SignUpView extends StatelessWidget {
     );
   }
 
+  /// Builds the button to sign up a new user
   Widget _buildSignUpButton(BuildContext context, SignUpViewmodel viewmodel) {
     return ElevatedButton(
       style: ElevatedButton.styleFrom(
@@ -125,6 +133,7 @@ class SignUpView extends StatelessWidget {
     );
   }
 
+  /// Handles submission of user credentials
   void _handleSignUp(BuildContext context, SignUpViewmodel viewmodel) async {
     if (viewmodel.formKey.currentState!.validate()) {
       await viewmodel.signUp();

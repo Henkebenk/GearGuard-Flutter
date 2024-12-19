@@ -3,6 +3,8 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
+/// A widget for navigating between the pages,
+/// Is built only once and is persistent thanks to shellroutes
 class BottomNavigationBarScaffold extends StatefulWidget {
   final StatefulNavigationShell child;
 

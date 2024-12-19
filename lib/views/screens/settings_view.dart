@@ -9,6 +9,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
+/// A view for displaying app settings
 class SettingsView extends StatelessWidget {
   const SettingsView({super.key});
 
@@ -24,6 +25,7 @@ class SettingsView extends StatelessWidget {
     );
   }
 
+  /// Builds the main content of the Settings view
   Padding _buildSettingsContent(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.all(16.0),
@@ -38,6 +40,7 @@ class SettingsView extends StatelessWidget {
     );
   }
 
+  /// Builds the account settings section
   Column _buildAccountSettings(BuildContext context) {
     return Column(
       children: [
@@ -52,13 +55,16 @@ class SettingsView extends StatelessWidget {
             }
             return Column(
               children: [
-                SettingsButton(
-                  onPressed: () => viewmodel.connectStrava(),
-                  svgIconUrl: 'assets/icons/strava_clean.svg',
-                  label: viewmodel.isConnectedToStrava
-                      ? '${AppLocalizations.of(context)!.sync_with_strava} (Connected)'
-                      : AppLocalizations.of(context)!.sync_with_strava,
-                ),
+                viewmodel.isConnectedToStrava
+                    ? SettingsButton(
+                        onPressed: () => viewmodel.disconnectStrava(),
+                        svgIconUrl: 'assets/icons/strava_clean.svg',
+                        label: AppLocalizations.of(context)!
+                            .disconnect_from_strava)
+                    : SettingsButton(
+                        onPressed: () => viewmodel.connectStrava(),
+                        svgIconUrl: 'assets/icons/strava_clean.svg',
+                        label: AppLocalizations.of(context)!.sync_with_strava),
                 if (viewmodel.getUserProviderId() != null &&
                     viewmodel.getUserProviderId() == 'password')
                   SettingsButton(
@@ -102,6 +108,7 @@ class SettingsView extends StatelessWidget {
     );
   }
 
+  /// Builds the system settings section
   Column _buildSystemSettings(BuildContext context) {
     return Column(
       children: [
@@ -133,6 +140,7 @@ class SettingsView extends StatelessWidget {
     );
   }
 
+  /// Builds the app bar with title and back button
   AppBar _buildAppBar(BuildContext context) {
     return AppBar(
       title: Text(AppLocalizations.of(context)!.settings),

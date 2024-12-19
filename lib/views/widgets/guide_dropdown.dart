@@ -4,6 +4,8 @@ import 'package:gearguard/utils/get_localized_string.dart';
 import 'package:gearguard/view_models/guides_viewmodel.dart';
 import 'package:provider/provider.dart';
 
+/// A widget that opens a dropdownmenu for selecting a guide category,
+/// Used to filter all guides
 class GuideDropdown extends StatelessWidget {
   const GuideDropdown({super.key});
 

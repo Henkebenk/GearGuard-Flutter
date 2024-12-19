@@ -11,21 +11,14 @@ import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
+/// A view for viewing user-posted posts on the community forum
 class ForumView extends StatelessWidget {
   const ForumView({super.key});
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text(AppLocalizations.of(context)!.forum),
-        actions: [
-          ForumDropwdown(),
-          SizedBox(
-            width: 8,
-          )
-        ],
-      ),
+      appBar: _buildAppBar(context),
       floatingActionButton: ElevatedButton(
         onPressed: () => context.go('/forum/create'),
         style: ElevatedButton.styleFrom(
@@ -37,150 +30,157 @@ class ForumView extends StatelessWidget {
       body: SafeArea(
         child: Consumer<ForumViewmodel>(
           builder: (context, viewmodel, _) {
-            return Padding(
-              padding: const EdgeInsets.only(left: 8, right: 8),
-              child: viewmodel.isLoading
-                  ? const Center(child: CircularProgressIndicator())
-                  : viewmodel.posts.isEmpty
-                      ? _buildNoPostsMessage(
-                          context, viewmodel.currentCategory?.name)
-                      : ListView.separated(
-                          separatorBuilder: (BuildContext context, int index) =>
-                              const Divider(),
-                          itemCount: viewmodel.posts.length,
-                          itemBuilder: (context, index) {
-                            final post = viewmodel.posts[index];
-                            return Container(
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(24),
-                              ),
-                              child: FutureBuilder<ForumUserDetail?>(
-                                future:
-                                    viewmodel.getForumUserDetails(post.userId),
-                                builder: (context, snapshot) {
-                                  Widget userImageWidget;
-                                  if (snapshot.connectionState ==
-                                      ConnectionState.waiting) {
-                                    userImageWidget =
-                                        const CircularProgressIndicator();
-                                  } else if (snapshot.hasError) {
-                                    userImageWidget = const Icon(Icons.error);
-                                  } else if (snapshot.data == null) {
-                                    userImageWidget = const Text("Error");
-                                  } else if (snapshot.data!.imageUrl == '') {
-                                    userImageWidget = CircleAvatar(
-                                      radius: 42,
-                                      child: Text(
-                                        snapshot.data?.displayName[0] ?? 'N/A',
-                                        style: TextStyle(
-                                          fontSize: 12,
-                                        ),
-                                      ),
-                                    );
-                                  } else {
-                                    userImageWidget = ClipRRect(
-                                      borderRadius: BorderRadius.circular(64),
-                                      child: Image.network(
-                                          snapshot.data?.imageUrl ?? '',
-                                          fit: BoxFit.cover),
-                                    );
-                                  }
-
-                                  return Card(
-                                    child: Padding(
-                                      padding: const EdgeInsets.all(12.0),
-                                      child: Column(
-                                        children: [
-                                          Row(
-                                            children: [
-                                              SizedBox(
-                                                width: 24,
-                                                height: 24,
-                                                child: userImageWidget,
-                                              ),
-                                              SizedBox(
-                                                width: 4,
-                                              ),
-                                              Column(
-                                                crossAxisAlignment:
-                                                    CrossAxisAlignment.start,
-                                                children: [
-                                                  Row(
-                                                    children: [
-                                                      Text(
-                                                        snapshot.data
-                                                                ?.displayName ??
-                                                            '•••',
-                                                        style: TextStyle(
-                                                            fontWeight:
-                                                                FontWeight.w600,
-                                                            fontSize: 12),
-                                                      ),
-                                                      Text(
-                                                        " • ${getTimeAgo(post.createdAt, context)}",
-                                                        style: TextStyle(
-                                                            color: Theme.of(
-                                                                    context)
-                                                                .colorScheme
-                                                                .onSurfaceVariant,
-                                                            fontSize: 12),
-                                                      )
-                                                    ],
-                                                  ),
-                                                  Text(
-                                                    getLocalizedString(
-                                                        post.category.name,
-                                                        context),
-                                                    style: TextStyle(
-                                                        color: Theme.of(context)
-                                                            .colorScheme
-                                                            .onSurfaceVariant,
-                                                        fontSize: 12),
-                                                  )
-                                                ],
-                                              )
-                                            ],
-                                          ),
-                                          ListTile(
-                                            contentPadding: EdgeInsets.all(0),
-                                            title: Text(
-                                              post.title,
-                                              style: TextStyle(
-                                                  fontWeight: FontWeight.w600),
-                                            ),
-                                            subtitle: Text(post.content),
-                                            onTap: () {
-                                              context
-                                                  .go('/forum/post/${post.id}');
-                                            },
-                                          ),
-                                          Row(
-                                            children: [
-                                              _buildLikeButton(
-                                                  viewmodel, post, context),
-                                              SizedBox(
-                                                width: 8,
-                                              ),
-                                              _buidCommentButton(
-                                                  viewmodel, post, context),
-                                            ],
-                                          )
-                                        ],
-                                      ),
-                                    ),
-                                  );
-                                },
-                              ),
-                            );
-                          },
-                        ),
-            );
+            return _buildForumContent(viewmodel, context);
           },
         ),
       ),
     );
   }
 
+  /// Builds the app bar with title and back button
+  AppBar _buildAppBar(BuildContext context) {
+    return AppBar(
+      title: Text(AppLocalizations.of(context)!.forum),
+      actions: [
+        // Dropdown for filtering by category
+        ForumDropwdown(),
+        SizedBox(
+          width: 8,
+        )
+      ],
+    );
+  }
+
+  /// Builds the main content of the Forum view
+  Padding _buildForumContent(ForumViewmodel viewmodel, BuildContext context) {
+    return Padding(
+        padding: const EdgeInsets.only(left: 8, right: 8),
+        child: viewmodel.isLoading
+            ? const Center(child: CircularProgressIndicator())
+            : viewmodel.posts.isEmpty
+                ? _buildNoPostsMessage(context, viewmodel.currentCategory?.name)
+                : _buildPostsSection(viewmodel));
+  }
+
+  /// Builds the list of posts
+  ListView _buildPostsSection(ForumViewmodel viewmodel) {
+    return ListView.separated(
+      separatorBuilder: (BuildContext context, int index) => const Divider(),
+      itemCount: viewmodel.posts.length,
+      itemBuilder: (context, index) {
+        final post = viewmodel.posts[index];
+        final userDetail = viewmodel.getUserDetails(post.userId);
+
+        // Sets an avatar icon based on the user profile image,
+        // If none exists, use the display name initials
+        Widget userImageWidget;
+        if (userDetail == null) {
+          userImageWidget = const Icon(Icons.error);
+        } else if (userDetail.imageUrl == '') {
+          userImageWidget = CircleAvatar(
+            radius: 42,
+            child: Text(
+              userDetail.displayName[0],
+              style: TextStyle(fontSize: 12),
+            ),
+          );
+        } else {
+          userImageWidget = ClipRRect(
+            borderRadius: BorderRadius.circular(64),
+            child: Image.network(userDetail.imageUrl, fit: BoxFit.cover),
+          );
+        }
+
+        return _buildPostItem(
+            userImageWidget, userDetail, post, context, viewmodel);
+      },
+    );
+  }
+
+  /// Builds an individuald post item
+  Card _buildPostItem(Widget userImageWidget, ForumUserDetail? userDetail,
+      ForumPostModel post, BuildContext context, ForumViewmodel viewmodel) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(12.0),
+        child: Column(
+          children: [
+            Row(
+              children: [
+                _buildUserAvatar(userImageWidget),
+                SizedBox(width: 4),
+                _buildAuthorDetails(userDetail, post, context)
+              ],
+            ),
+            _buildPostBody(post, context),
+            Row(
+              children: [
+                _buildLikeButton(viewmodel, post, context),
+                SizedBox(width: 8),
+                _buidCommentButton(viewmodel, post, context),
+              ],
+            )
+          ],
+        ),
+      ),
+    );
+  }
+
+  // Builds the body of the individual post
+  ListTile _buildPostBody(ForumPostModel post, BuildContext context) {
+    return ListTile(
+      contentPadding: EdgeInsets.all(0),
+      title: Text(
+        post.title,
+        style: TextStyle(fontWeight: FontWeight.w600),
+      ),
+      subtitle: Text(post.content),
+      onTap: () {
+        context.go('/forum/post/${post.id}');
+      },
+    );
+  }
+
+  /// Builds a field for the author details
+  Column _buildAuthorDetails(
+      ForumUserDetail? userDetail, ForumPostModel post, BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Text(
+              userDetail?.displayName ?? '•••',
+              style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12),
+            ),
+            Text(
+              " • ${getTimeAgo(post.createdAt, context)}",
+              style: TextStyle(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  fontSize: 12),
+            )
+          ],
+        ),
+        Text(
+          getLocalizedString(post.category.name, context),
+          style: TextStyle(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+              fontSize: 12),
+        )
+      ],
+    );
+  }
+
+  // Builds the avatar icon for the user, based on
+  SizedBox _buildUserAvatar(Widget userImageWidget) {
+    return SizedBox(
+      width: 24,
+      height: 24,
+      child: userImageWidget,
+    );
+  }
+
+  // Builds a button for the post comment
   OutlinedButton _buidCommentButton(
       ForumViewmodel viewmodel, ForumPostModel post, BuildContext context) {
     return OutlinedButton(
@@ -204,6 +204,7 @@ class ForumView extends StatelessWidget {
     );
   }
 
+  // Builds a button for the post like
   OutlinedButton _buildLikeButton(
       ForumViewmodel viewmodel, ForumPostModel post, BuildContext context) {
     return OutlinedButton(
@@ -239,6 +240,7 @@ class ForumView extends StatelessWidget {
     );
   }
 
+  // Builds placeholder for when no posts exists for the selected category
   Widget _buildNoPostsMessage(BuildContext context, String? category) {
     return Center(
       child: Padding(

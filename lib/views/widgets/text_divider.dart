@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+/// A widget for separating sections by a divider with text
 class TextDivider extends StatelessWidget {
   final bool leftDiv;
   final bool rightDiv;

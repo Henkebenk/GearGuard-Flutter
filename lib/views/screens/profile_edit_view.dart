@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
 
+/// A view for editing profile information such as display name and image
 class ProfileEditView extends StatelessWidget {
   const ProfileEditView({super.key});
 
@@ -23,6 +24,7 @@ class ProfileEditView extends StatelessWidget {
     );
   }
 
+  /// Builds the main content of the Profile Edit view
   Widget _buildProfileEditContent(BuildContext context) {
     return Consumer<ProfileEditViewmodel>(
       builder: (context, viewmodel, _) {
@@ -38,6 +40,7 @@ class ProfileEditView extends StatelessWidget {
     );
   }
 
+  /// Builds the form for entering user details
   Widget _buildEditDisplayNameForm(
       BuildContext context, ProfileEditViewmodel viewmodel) {
     return Form(
@@ -52,6 +55,7 @@ class ProfileEditView extends StatelessWidget {
     );
   }
 
+  /// Builds the button for submitting user details
   Widget _buildSaveChangesButton(
       BuildContext context, ProfileEditViewmodel viewmodel) {
     return ElevatedButton(
@@ -63,6 +67,7 @@ class ProfileEditView extends StatelessWidget {
     );
   }
 
+  /// Handles the submission of user data
   Future<void> _handleSaveChanges(
       BuildContext context, ProfileEditViewmodel viewmodel) async {
     if (viewmodel.formKey.currentState!.validate()) {
@@ -78,12 +83,16 @@ class ProfileEditView extends StatelessWidget {
     }
   }
 
+  /// Builds a text field for display name input
   Widget _buildDisplayNameField(
       BuildContext context, ProfileEditViewmodel viewmodel) {
     return TextFormField(
       decoration: InputDecoration(
         border: const OutlineInputBorder(
-            borderRadius: BorderRadius.all(Radius.circular(24))),
+          borderRadius: BorderRadius.all(
+            Radius.circular(24),
+          ),
+        ),
         labelText: viewmodel.user!.displayName,
         hintText: AppLocalizations.of(context)!.new_display_name,
         prefixIcon: const Icon(Icons.person),
@@ -93,12 +102,14 @@ class ProfileEditView extends StatelessWidget {
     );
   }
 
+  /// Builds a button for adding an image to the profile,
+  /// Opens the Image Picker widget
   Widget _buildEditProfilePictureButton(
       BuildContext context, ProfileEditViewmodel viewmodel) {
     return GestureDetector(
       onTap: viewmodel.isLoading
           ? null
-          : () => viewmodel.uploadNewProfilePicture(context),
+          : () => viewmodel.uploadNewProfileImage(context),
       child: Stack(
         alignment: Alignment.center,
         children: [
@@ -118,6 +129,8 @@ class ProfileEditView extends StatelessWidget {
     );
   }
 
+  /// Builds the avatar for the users profile,
+  /// If no image is selected, the intials are displayed
   Widget _buildProfileAvatar(
       BuildContext context, ProfileEditViewmodel viewmodel) {
     return Stack(
@@ -144,6 +157,7 @@ class ProfileEditView extends StatelessWidget {
     );
   }
 
+  /// Builds the app bar with title and back button
   AppBar _buildAppBar(BuildContext context) {
     return AppBar(
       title: Text(AppLocalizations.of(context)!.edit_profile),

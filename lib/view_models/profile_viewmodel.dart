@@ -6,23 +6,33 @@ import 'package:gearguard/repositories/bike_repository.dart';
 import 'package:gearguard/repositories/maintenance_repository.dart';
 import 'package:gearguard/services/auth_service.dart';
 
+/// Viewmodel for presenting user-related data to the profile view
 class ProfileViewmodel extends ChangeNotifier {
+  // Services and repositories
   final AuthService authService;
   final BikeRepository bikeRepository;
   final MaintenanceRepository maintenanceRepository;
+
+  // State
   List<BikeModel> _bikes = [];
   List<MaintenanceModel> _maintenances = [];
   UserModel? _user;
 
+  // Getters
   List<BikeModel> get bikes => _bikes;
   List<MaintenanceModel> get maintenances => _maintenances;
   UserModel? get user => _user;
 
-  ProfileViewmodel({required this.authService, required this.bikeRepository, required this.maintenanceRepository}) {
+  // Constructor
+  ProfileViewmodel(
+      {required this.authService,
+      required this.bikeRepository,
+      required this.maintenanceRepository}) {
     authService.addListener(_onAuthStateChanged);
     _onAuthStateChanged();
   }
 
+  // Listeners and Initialization
   void _onAuthStateChanged() {
     _user = authService.currentUser;
     if (user != null) {

@@ -9,20 +9,23 @@ import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:image_cropper/image_cropper.dart';
 import 'package:image_picker/image_picker.dart';
 
+/// Viewmodel for managing the "Add component" functionality to a users bike
 class AddComponentViewmodel extends ChangeNotifier {
-  final GlobalKey<FormState> formKey = GlobalKey<FormState>();
+  // Services and repositories
   final AuthService authService;
   final BikeRepository bikeRepository;
+
+  // State
+  final GlobalKey<FormState> formKey = GlobalKey<FormState>();
   UserModel? _user;
   BikeModel? _currentBike;
   List<BikeModel> _bikes = [];
-
   CroppedFile? _croppedImage;
   bool _isLoading = false;
   bool _showIntervalTip = false;
+  ComponentCategoryModel? _category;
   String _brand = '';
   String _model = '';
-  ComponentCategoryModel? _category;
   int _mileage = 0;
   int _serviceInterval = 0;
   int _lastService = 0;
@@ -30,14 +33,8 @@ class AddComponentViewmodel extends ChangeNotifier {
   bool _hasBeenServiced = false;
   String _lastServiceType = "never";
 
-  AddComponentViewmodel(
-      {required this.authService, required this.bikeRepository}) {
-    authService.addListener(_onAuthStateChanged);
-    _onAuthStateChanged();
-  }
-
+  // Getters
   int get recommendedInterval => _recommendedInterval;
-
   bool get showIntervalTip => _showIntervalTip;
   bool get hasBeenServiced => _hasBeenServiced;
   bool get isLoading => _isLoading;
@@ -45,6 +42,14 @@ class AddComponentViewmodel extends ChangeNotifier {
   String? get currentBikeId => _currentBike?.id;
   ComponentCategoryModel? get currentCategory => _category;
 
+  // Constructor
+  AddComponentViewmodel(
+      {required this.authService, required this.bikeRepository}) {
+    authService.addListener(_onAuthStateChanged);
+    _onAuthStateChanged();
+  }
+
+  // Listeners and Initialization
   void _onAuthStateChanged() {
     _user = authService.currentUser;
     if (_user != null) {
@@ -67,14 +72,7 @@ class AddComponentViewmodel extends ChangeNotifier {
     notifyListeners();
   }
 
-  BikeModel? getCurrentBike(String bikeId) {
-    _currentBike = _bikes.firstWhere(
-      (bike) => bike.id == bikeId,
-    );
-    notifyListeners();
-    return _currentBike;
-  }
-
+  // Setters
   void setBrand(String value) {
     _brand = value;
     notifyListeners();
@@ -125,6 +123,7 @@ class AddComponentViewmodel extends ChangeNotifier {
     notifyListeners();
   }
 
+  // Validation
   String? validateBrand(BuildContext context, String? value) {
     if (value == null || value.isEmpty) {
       return AppLocalizations.of(context)!.brand_empty;
@@ -183,7 +182,17 @@ class AddComponentViewmodel extends ChangeNotifier {
     return null;
   }
 
-  Future<void> uploadComponentPicture(
+  // Utility methods
+  BikeModel? fetchCurrentBike(String bikeId) {
+    _currentBike = _bikes.firstWhere(
+      (bike) => bike.id == bikeId,
+    );
+    notifyListeners();
+    return _currentBike;
+  }
+
+  // Image handling
+  Future<void> uploadComponentImage(
     BuildContext context,
   ) async {
     _isLoading = true;
@@ -218,8 +227,8 @@ class AddComponentViewmodel extends ChangeNotifier {
     notifyListeners();
   }
 
+  // Adding component to firebase
   Future<void> addComponent() async {
-    // TODO: MAKE SURE CATEGORY IS SET
     DateTime currentTime = DateTime.now();
     String? imageUrl;
 

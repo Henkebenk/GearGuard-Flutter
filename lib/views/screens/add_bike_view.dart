@@ -8,6 +8,7 @@ import 'package:provider/provider.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:strava_client/strava_client.dart';
 
+/// A view for adding a new bike to the user's profile.
 class AddBikeView extends StatelessWidget {
   const AddBikeView({super.key});
 
@@ -26,11 +27,12 @@ class AddBikeView extends StatelessWidget {
     );
   }
 
+  /// Builds the main content of the Add Bike view
   Consumer<AddBikeViewmodel> _buildAddBikeContent() {
     return Consumer<AddBikeViewmodel>(builder: (context, viewmodel, _) {
       return Column(
         children: [
-          _buildAddPictureButton(viewmodel, context),
+          _buildAddImageButton(viewmodel, context),
           SizedBox(height: 32),
           _buildImportFromStravaButton(viewmodel, context),
           _buildStravaBikesSection(viewmodel, context),
@@ -41,6 +43,7 @@ class AddBikeView extends StatelessWidget {
     });
   }
 
+  /// Builds the form for entering bike details
   Form _buildBikeDataForm(AddBikeViewmodel viewmodel, BuildContext context) {
     return Form(
       key: viewmodel.formKey,
@@ -72,6 +75,7 @@ class AddBikeView extends StatelessWidget {
     );
   }
 
+  /// Builds the button to add a new Bike
   Center _buildAddBikeButton(BuildContext context, AddBikeViewmodel viewmodel) {
     return Center(
       child: ElevatedButton(
@@ -87,6 +91,7 @@ class AddBikeView extends StatelessWidget {
     );
   }
 
+  /// Builds a text field for mileage input
   TextFormField _buildMileageField(
       AddBikeViewmodel viewmodel, BuildContext context) {
     return TextFormField(
@@ -108,6 +113,7 @@ class AddBikeView extends StatelessWidget {
     );
   }
 
+  /// Builds a text field for type input
   TextFormField _buildTypeField(
       AddBikeViewmodel viewmodel, BuildContext context) {
     return TextFormField(
@@ -125,6 +131,7 @@ class AddBikeView extends StatelessWidget {
     );
   }
 
+  /// Builds a text field for year model input
   TextFormField _buildYearField(
       AddBikeViewmodel viewmodel, BuildContext context) {
     return TextFormField(
@@ -144,6 +151,7 @@ class AddBikeView extends StatelessWidget {
     );
   }
 
+  /// Builds a text field for model input
   TextFormField _buildModelField(
       AddBikeViewmodel viewmodel, BuildContext context) {
     return TextFormField(
@@ -162,6 +170,7 @@ class AddBikeView extends StatelessWidget {
     );
   }
 
+  /// Builds a text field for brand input
   TextFormField _buildBrandField(
       AddBikeViewmodel viewmodel, BuildContext context) {
     return TextFormField(
@@ -180,6 +189,8 @@ class AddBikeView extends StatelessWidget {
     );
   }
 
+  /// Builds a button to toggle the visibility of strava bikes
+  /// (only visible for users with linked strava accounts)
   ElevatedButton _buildImportFromStravaButton(
       AddBikeViewmodel viewmodel, BuildContext context) {
     return ElevatedButton(
@@ -217,6 +228,7 @@ class AddBikeView extends StatelessWidget {
     );
   }
 
+  /// Builds the container where the available strava bikes should be displayed
   Widget _buildStravaBikesSection(
       AddBikeViewmodel viewmodel, BuildContext context) {
     List<SummaryGear> stravaUserBikes = viewmodel.stravaUserBikes;
@@ -243,6 +255,8 @@ class AddBikeView extends StatelessWidget {
     );
   }
 
+  /// Builds the listTiles that represents a strava bike,
+  /// selecting one locks relevant input fields
   Widget _buildStravaBikeItem(AddBikeViewmodel viewmodel, BuildContext context,
       SummaryGear stravaUserBike) {
     String bikeDistanceFull = stravaUserBike.distance.toString();
@@ -297,12 +311,13 @@ class AddBikeView extends StatelessWidget {
     );
   }
 
-  GestureDetector _buildAddPictureButton(
+  /// Builds a button for adding a image to the bike
+  GestureDetector _buildAddImageButton(
       AddBikeViewmodel viewmodel, BuildContext context) {
     return GestureDetector(
       onTap: viewmodel.isLoading
           ? null
-          : () => _handleAddBikePicture(context, viewmodel),
+          : () => _handleAddBikeImage(context, viewmodel),
       child: Stack(
         alignment: Alignment.center,
         children: [
@@ -324,56 +339,15 @@ class AddBikeView extends StatelessWidget {
     );
   }
 
-  Card _buildUploadedImageCard(AddBikeViewmodel viewmodel) {
-    return Card(
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(24.0),
-      ),
-      elevation: 4,
-      semanticContainer: true,
-      clipBehavior: Clip.antiAliasWithSaveLayer,
-      child: Image.file(
-        File(viewmodel.croppedImage!.path),
-        fit: BoxFit.cover,
-      ),
-    );
-  }
-
-  Card _buildNoImageCard() {
-    return Card(
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(24.0),
-      ),
-      elevation: 4,
-      semanticContainer: true,
-      clipBehavior: Clip.antiAliasWithSaveLayer,
-      child: Icon(
-        Icons.add_photo_alternate,
-      ),
-    );
-  }
-
-  AppBar _buildAppBar(BuildContext context) {
-    return AppBar(
-      title: Text(AppLocalizations.of(context)!.add_bike),
-      leading: IconButton(
-        onPressed: () {
-          context.go('/profile');
-        },
-        icon: const Icon(Icons.arrow_back),
-      ),
-    );
-  }
-
-  Future<void> _handleAddBikePicture(
+  /// Handles the adding of a bike image, Opens the Image Picker widget
+  Future<void> _handleAddBikeImage(
       BuildContext context, AddBikeViewmodel viewmodel) async {
-    print("TRYING TO ADD PIC");
     try {
-      await viewmodel.uploadBikePicture(context);
+      await viewmodel.loadBikeImage(context);
       if (context.mounted) {
         CustomSnackBar.show(
           context: context,
-          message: "Succesfully uploaded picture!", //TODO: ADD TRANSLATION
+          message: "Succesfully uploaded image!", //TODO: ADD TRANSLATION
           icon: Icons.check_circle,
         );
       }
@@ -381,13 +355,14 @@ class AddBikeView extends StatelessWidget {
       if (context.mounted) {
         CustomSnackBar.show(
           context: context,
-          message: "Failed to upload picture",
+          message: "Failed to upload image",
           icon: Icons.error,
         );
       }
     }
   }
 
+  /// Handles the submission of bike data
   Future<void> _handleAddBike(
       BuildContext context, AddBikeViewmodel viewmodel) async {
     if (viewmodel.formKey.currentState!.validate()) {
@@ -412,5 +387,49 @@ class AddBikeView extends StatelessWidget {
         }
       }
     }
+  }
+
+  /// Displays the currently uploaded bike image
+  Card _buildUploadedImageCard(AddBikeViewmodel viewmodel) {
+    return Card(
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(24.0),
+      ),
+      elevation: 4,
+      semanticContainer: true,
+      clipBehavior: Clip.antiAliasWithSaveLayer,
+      child: Image.file(
+        File(viewmodel.croppedImage!.path),
+        fit: BoxFit.cover,
+      ),
+    );
+  }
+
+  /// Placeholder to display when no bike image is uploaded
+  Card _buildNoImageCard() {
+    return Card(
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(24.0),
+      ),
+      elevation: 4,
+      semanticContainer: true,
+      clipBehavior: Clip.antiAliasWithSaveLayer,
+      child: Icon(
+        Icons.add_photo_alternate,
+      ),
+    );
+  }
+
+  /// Builds the app bar with title and back button
+  AppBar _buildAppBar(BuildContext context) {
+    return AppBar(
+      title: Text(AppLocalizations.of(context)!.add_bike),
+      leading: IconButton(
+        onPressed: () {
+          context.go('/profile');
+        },
+        icon: const Icon(Icons.arrow_back),
+      ),
+    );
   }
 }

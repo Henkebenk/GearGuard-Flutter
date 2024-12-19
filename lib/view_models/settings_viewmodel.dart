@@ -5,13 +5,15 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:strava_client/strava_client.dart';
 import 'package:gearguard/services/auth_service.dart';
 
+/// Viewmodel for managing the app settings
 class SettingsViewmodel extends ChangeNotifier {
-  static const String _localeKey = 'app_locale';
-
+  // Services and repositories
   final AuthService _authService;
   final List<Locale> _supportedLocales;
   final StravaService _stravaService;
 
+  // State
+  static const String _localeKey = 'app_locale';
   late Locale _currentLocale;
   bool _isConnectedToStrava = false;
   bool _isLoading = false;
@@ -19,12 +21,14 @@ class SettingsViewmodel extends ChangeNotifier {
   SharedPreferences? _prefs;
   TokenResponse? token;
 
+  // Getters
   bool get isLoading => _isLoading;
   String? get error => _error;
   bool get isConnectedToStrava => _stravaService.isAuthenticatedWithStrava;
   Locale get currentLocale => _currentLocale;
   List<Locale> get supportedLocales => _supportedLocales;
 
+  // Constructor
   SettingsViewmodel({
     required List<Locale> supportedLocales,
     required AuthService authService,
@@ -36,6 +40,7 @@ class SettingsViewmodel extends ChangeNotifier {
     _initPrefs();
   }
 
+  // Listeners and Initialization using shared preferences
   Future<void> _initPrefs() async {
     _prefs = await SharedPreferences.getInstance();
     _loadFromPrefs();
@@ -52,6 +57,16 @@ class SettingsViewmodel extends ChangeNotifier {
     notifyListeners();
   }
 
+  // Setters
+  void setLocale(Locale locale) {
+    if (_currentLocale != locale && _supportedLocales.contains(locale)) {
+      _currentLocale = locale;
+      _saveToPrefs();
+      notifyListeners();
+    }
+  }
+
+  // Utility methods
   Locale _getDefaultLocale() {
     final deviceLocale = PlatformDispatcher.instance.locale;
     return _supportedLocales.contains(deviceLocale)
@@ -61,14 +76,6 @@ class SettingsViewmodel extends ChangeNotifier {
 
   Future<void> _saveToPrefs() async {
     await _prefs?.setString(_localeKey, _currentLocale.languageCode);
-  }
-
-  void setLocale(Locale locale) {
-    if (_currentLocale != locale && _supportedLocales.contains(locale)) {
-      _currentLocale = locale;
-      _saveToPrefs();
-      notifyListeners();
-    }
   }
 
   String getDisplayLanguage(Locale locale) {
@@ -99,13 +106,7 @@ class SettingsViewmodel extends ChangeNotifier {
     }
   }
 
-//   _____   _______   _____             __      __
-//  / ____| |__   __| |  __ \      /\    \ \    / /    /\
-// | (___      | |    | |__) |    /  \    \ \  / /    /  \
-//  \___ \     | |    |  _  /    / /\ \    \ \/ /    / /\ \
-//  ____) |    | |    | | \ \   / ____ \    \  /    / ____ \
-// |_____/     |_|    |_|  \_\ /_/    \_\    \/    /_/    \_\
-
+  // Manual strava connection
   Future<void> connectStrava() async {
     _isLoading = true;
     notifyListeners();

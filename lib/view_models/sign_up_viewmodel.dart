@@ -2,15 +2,21 @@ import 'package:flutter/material.dart';
 import 'package:gearguard/services/auth_service.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
+/// Viewmodel for managing the signing up process
 class SignUpViewmodel extends ChangeNotifier {
-  final GlobalKey<FormState> formKey = GlobalKey<FormState>();
+  // Services and repositories
   final AuthService authService;
+
+  // State
+  final GlobalKey<FormState> formKey = GlobalKey<FormState>();
   String _displayName = '';
   String _email = '';
   String _password = '';
 
+  // Constructor
   SignUpViewmodel({required this.authService});
 
+  // Setters
   void setDisplayName(String value) {
     _displayName = value;
     notifyListeners();
@@ -26,13 +32,13 @@ class SignUpViewmodel extends ChangeNotifier {
     notifyListeners();
   }
 
+  // Validation
   String? validateDisplayName(BuildContext context, String? value) {
     if (value == null || value.isEmpty) {
       return AppLocalizations.of(context)!.display_name_empty;
     }
     if (value.length < 3) {
       return AppLocalizations.of(context)!.display_name_short;
-
     }
     return null;
   }
@@ -41,7 +47,8 @@ class SignUpViewmodel extends ChangeNotifier {
     if (value == null || value.isEmpty) {
       return AppLocalizations.of(context)!.email_empty;
     }
-    
+
+    // Using regex to ensure a valid email format
     final emailRegex = RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$');
     if (!emailRegex.hasMatch(value)) {
       return AppLocalizations.of(context)!.email_wrong_format;
@@ -52,6 +59,7 @@ class SignUpViewmodel extends ChangeNotifier {
   String? validatePassword(BuildContext context, String? value) {
     List<String> errors = [];
 
+    // Using regex to ensure a strong password
     if (value == null || value.isEmpty) {
       return AppLocalizations.of(context)!.password_empty;
     }
@@ -71,18 +79,18 @@ class SignUpViewmodel extends ChangeNotifier {
       errors.add(AppLocalizations.of(context)!.password_contain_special_char);
     }
 
-    if (errors.isEmpty){
+    if (errors.isEmpty) {
       return null;
     } else {
       String output = '';
 
+      // Append all errors so they appear ontop of eachother
       for (String error in errors) {
         output = "$output- $error\n";
       }
 
       return output;
     }
-
   }
 
   String? validateConfirmPassword(BuildContext context, String? value) {
@@ -92,6 +100,7 @@ class SignUpViewmodel extends ChangeNotifier {
     return null;
   }
 
+  // Try to sign up
   Future<void> signUp() async {
     await authService.signUpWithEmail(_email, _password, _displayName);
   }

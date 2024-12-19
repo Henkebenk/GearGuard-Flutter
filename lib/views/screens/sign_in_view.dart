@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
+/// A view for signing the user in via email and passowrd or goolge/facebook
 class SignInView extends StatelessWidget {
   const SignInView({super.key});
 
@@ -18,6 +19,7 @@ class SignInView extends StatelessWidget {
     );
   }
 
+  /// Builds the main content of the Sign In view
   Widget _buildSignInContent(BuildContext context) {
     return Consumer<SignInViewmodel>(
       builder: (context, viewmodel, _) {
@@ -31,6 +33,7 @@ class SignInView extends StatelessWidget {
     );
   }
 
+  /// Builds the header of the page
   Expanded buildUpperSignInContent(
       BuildContext context, SignInViewmodel viewmodel) {
     return Expanded(
@@ -54,6 +57,7 @@ class SignInView extends StatelessWidget {
     );
   }
 
+  //// Buidls the formfor entering login credentials
   Form _buildSignInForm(SignInViewmodel viewmodel, BuildContext context) {
     return Form(
       key: viewmodel.formKey,
@@ -88,6 +92,7 @@ class SignInView extends StatelessWidget {
     );
   }
 
+  /// Builds the button for continuing with Facebook
   ElevatedButton _buildSignInWIthFacebookButton(
       SignInViewmodel viewmodel, BuildContext context) {
     return ElevatedButton(
@@ -108,6 +113,7 @@ class SignInView extends StatelessWidget {
     );
   }
 
+  /// Builds the button for continuing with Google
   ElevatedButton _buildSignInWithGoogleButton(
       SignInViewmodel viewmodel, BuildContext context) {
     return ElevatedButton(
@@ -128,6 +134,7 @@ class SignInView extends StatelessWidget {
     );
   }
 
+  /// Builds the button to send the user to the forgot password page
   Center _buildForgotPasswordButton(BuildContext context) {
     return Center(
       child: TextButton(
@@ -137,6 +144,7 @@ class SignInView extends StatelessWidget {
     );
   }
 
+  /// Builds the button to sign the user in via email and password
   Center _buildEmailSignInButton(
       SignInViewmodel viewmodel, BuildContext context) {
     return Center(
@@ -153,6 +161,7 @@ class SignInView extends StatelessWidget {
     );
   }
 
+  /// Handles the submission of the user credentials
   void _handleSignIn(BuildContext context, SignInViewmodel viewmodel) async {
     if (viewmodel.formKey.currentState!.validate()) {
       try {
@@ -170,6 +179,7 @@ class SignInView extends StatelessWidget {
     }
   }
 
+  /// Builds a text field for password input
   TextFormField _buildPasswordField(
       SignInViewmodel viewmodel, BuildContext context) {
     return TextFormField(
@@ -188,6 +198,7 @@ class SignInView extends StatelessWidget {
     );
   }
 
+  /// Builds a text field for email input
   TextFormField _buildEmailField(
       SignInViewmodel viewmodel, BuildContext context) {
     return TextFormField(
@@ -205,6 +216,7 @@ class SignInView extends StatelessWidget {
     );
   }
 
+  /// Builds the GearGuard banner logo
   SvgPicture _buildBannerLogo(BuildContext context) {
     return SvgPicture.asset(
       'assets/icons/gearguard_full.svg',
@@ -215,6 +227,7 @@ class SignInView extends StatelessWidget {
     );
   }
 
+  /// Builds the section where the user can be redirected to sign up page
   Padding buildSignInFooter(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.all(8.0),

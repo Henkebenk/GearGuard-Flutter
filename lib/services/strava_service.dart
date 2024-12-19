@@ -1,17 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:strava_client/strava_client.dart';
 
+/// Integrates strava api into the app
 class StravaService extends ChangeNotifier {
+  // Services and repositories
   final StravaClient stravaClient;
+
+  // State
   bool _isAuthenticatedWithStrava = false;
   DetailedAthlete? _authorizedAthlete;
   TokenResponse? _currentToken;
 
-  StravaService(this.stravaClient);
-
+  // Getters
   bool get isAuthenticatedWithStrava => _isAuthenticatedWithStrava;
   DetailedAthlete? get authorizedAthlete => _authorizedAthlete;
   TokenResponse? get currentToken => _currentToken;
+
+  // Constructor
+  StravaService(this.stravaClient);
 
   Future<bool> connectToStrava() async {
     try {
@@ -33,24 +39,24 @@ class StravaService extends ChangeNotifier {
     }
   }
 
+  // Strava connection
   Future<bool> disconnectFromStrava() async {
     try {
       await deauthorize();
-      _isAuthenticatedWithStrava = false;
-      _currentToken = null;
-      _authorizedAthlete = null;
+      clearStravaState();
       return true;
     } catch (e) {
       return false;
     }
   }
 
-  Future<void> logOut() async {
+  void clearStravaState() {
     _isAuthenticatedWithStrava = false;
     _currentToken = null;
     _authorizedAthlete = null;
   }
 
+  // Strava authentication flow
   Future<TokenResponse> authenticate(
       List<AuthenticationScope> scopes, String redirectUrl) async {
     return stravaClient.authentication.authenticate(
@@ -66,6 +72,7 @@ class StravaService extends ChangeNotifier {
     return stravaClient.authentication.deAuthorize();
   }
 
+  // Utility methods
   Future<DetailedAthlete?> getAuthorizedAthlete() async {
     if (isAuthenticatedWithStrava) {
       _authorizedAthlete =

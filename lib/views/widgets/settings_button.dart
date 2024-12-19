@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+/// A widget for displaying a settings item
 class SettingsButton extends StatelessWidget {
   final VoidCallback onPressed;
   final IconData? iconData;

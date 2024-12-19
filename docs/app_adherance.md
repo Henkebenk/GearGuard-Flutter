@@ -1,1 +1,1 @@
-Follows MVVM arcitechture that aligns with googles [Recommendations for Android architecture](https://developer.android.com/topic/architecture/recommendations)
+Follows MVVM arcitechture that aligns with flutters [Guide to app architecture](https://docs.flutter.dev/app-architecture/guide)

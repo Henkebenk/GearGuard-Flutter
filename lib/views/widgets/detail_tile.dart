@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+/// A widget for displaying detailed information
 class DetailTile extends StatelessWidget {
   final String type;
   final String detail;

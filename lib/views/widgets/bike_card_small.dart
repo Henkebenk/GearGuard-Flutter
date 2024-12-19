@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:gearguard/models/bike_model.dart';
 
+/// A Widget for displaying a biek in a small card
 class BikeCardSmall extends StatelessWidget {
   final BikeModel bike;
 

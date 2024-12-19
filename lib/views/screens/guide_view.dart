@@ -9,6 +9,7 @@ import 'package:provider/provider.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:go_router/go_router.dart';
 
+/// A view for displaying a specific guide using Flutter Markdown
 class GuideView extends StatelessWidget {
   final String guideId;
   const GuideView({super.key, required this.guideId});
@@ -19,6 +20,7 @@ class GuideView extends StatelessWidget {
       builder: (context, viewmodel, _) {
         final currentGuide = viewmodel.getCurrentGuide(guideId);
 
+        // Displays loading indicator or error message if guide does not exist
         if (viewmodel.isLoading) {
           return const Scaffold(
             body: Center(child: CircularProgressIndicator()),
@@ -26,53 +28,19 @@ class GuideView extends StatelessWidget {
         }
 
         if (currentGuide == null) {
-          return const Scaffold(
-            body: Center(child: Text('Guide not found')),
+          return Scaffold(
+            body: Center(
+                child: Text(AppLocalizations.of(context)!.guides_not_found)),
           );
         }
 
         return Scaffold(
-          appBar: AppBar(
-            title: Text(AppLocalizations.of(context)!.guide),
-            leading: IconButton(
-              icon: Icon(Icons.arrow_back),
-              onPressed: () {
-                viewmodel.clearCurrentGuide();
-                context.pop();
-              },
-            ),
-          ),
+          appBar: _buildAppBar(context, viewmodel),
           body: SafeArea(
             child: SingleChildScrollView(
               child: Padding(
                 padding: const EdgeInsets.only(left: 8, right: 8),
-                child: Card(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(12.0, 16, 12, 16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          currentGuide.title,
-                          style: TextStyle(fontSize: 24),
-                        ),
-                        _buildTimeCatDifficultySection(currentGuide, context),
-                        SizedBox(
-                          height: 16,
-                        ),
-                        _buildGuideContent(currentGuide, context),
-                        SizedBox(
-                          height: 32,
-                        ),
-                        _buildAuthorDetails(context, currentGuide),
-                        SizedBox(
-                          height: 16,
-                        ),
-                        _buildTagSection(currentGuide),
-                      ],
-                    ),
-                  ),
-                ),
+                child: _buildGuideContent(currentGuide, context),
               ),
             ),
           ),
@@ -81,30 +49,83 @@ class GuideView extends StatelessWidget {
     );
   }
 
+  /// Builds the main content of the Guide view
+  Card _buildGuideContent(GuideModel currentGuide, BuildContext context) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(12.0, 16, 12, 16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              currentGuide.title,
+              style: TextStyle(fontSize: 24),
+            ),
+            _buildTimeCatDifficultySection(currentGuide, context),
+            SizedBox(
+              height: 16,
+            ),
+            _buildGuideBody(currentGuide, context),
+            SizedBox(
+              height: 32,
+            ),
+            _buildAuthorDetails(context, currentGuide),
+            SizedBox(
+              height: 16,
+            ),
+            _buildTagSection(currentGuide),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// Builds the app bar with title and back button
+  AppBar _buildAppBar(BuildContext context, GuideViewmodel viewmodel) {
+    return AppBar(
+      title: Text(AppLocalizations.of(context)!.guide),
+      leading: IconButton(
+        icon: Icon(Icons.arrow_back),
+        onPressed: () {
+          viewmodel.clearCurrentGuide();
+          context.pop();
+        },
+      ),
+    );
+  }
+
+  /// Builds section for the guides tags
   Builder _buildTagSection(GuideModel currentGuide) {
     return Builder(
       builder: (context) => Wrap(
         runSpacing: 4,
         spacing: 4,
-        children: currentGuide.tags
-            .map(
-              (tag) => Container(
-                decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(12),
-                    color: Theme.of(context).colorScheme.surfaceContainerHigh),
-                padding: EdgeInsets.fromLTRB(8, 4, 8, 4),
-                child: Text(
-                  tag,
-                  style: TextStyle(
-                      color: Theme.of(context).colorScheme.onSurfaceVariant),
-                ),
-              ),
-            )
-            .toList(),
+        children: List.generate(
+          currentGuide.tags.length,
+          (index) => _buildTag(context, currentGuide.tags[index]),
+        ),
       ),
     );
   }
 
+  /// Builds a single tag item
+  Widget _buildTag(BuildContext context, String tag) {
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(12),
+        color: Theme.of(context).colorScheme.surfaceContainerHigh,
+      ),
+      padding: EdgeInsets.fromLTRB(8, 4, 8, 4),
+      child: Text(
+        tag,
+        style: TextStyle(
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
+        ),
+      ),
+    );
+  }
+
+  /// Builds section for length of guide, category and difficulty
   Row _buildTimeCatDifficultySection(
       GuideModel currentGuide, BuildContext context) {
     return Row(
@@ -134,6 +155,7 @@ class GuideView extends StatelessWidget {
     );
   }
 
+  /// Builds section for details about author and timestamps
   Column _buildAuthorDetails(BuildContext context, GuideModel currentGuide) {
     return Column(
       children: [
@@ -173,8 +195,8 @@ class GuideView extends StatelessWidget {
     );
   }
 
-  MarkdownBody _buildGuideContent(
-      GuideModel currentGuide, BuildContext context) {
+  /// Builds the body of the guide and styles it using Flutter Markdown package
+  MarkdownBody _buildGuideBody(GuideModel currentGuide, BuildContext context) {
     return MarkdownBody(
       data: currentGuide.content,
       selectable: true,

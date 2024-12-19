@@ -6,6 +6,7 @@ import 'package:gearguard/view_models/add_component_viewmodel.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
+/// A widget that opens a dropdownmeny to select a category
 class CategoryDropdown extends StatelessWidget {
   const CategoryDropdown({super.key});
 

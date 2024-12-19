@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:gearguard/view_models/settings_viewmodel.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
+/// A widget that opens a dropdownmenu for selecting a locale
 class LocaleDropdown extends StatelessWidget {
   const LocaleDropdown({super.key});
 

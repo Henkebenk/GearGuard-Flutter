@@ -5,6 +5,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:gearguard/models/component_model.dart';
 import 'package:go_router/go_router.dart';
 
+/// A widget for displaying bike data on the home page
 class BikeCardLarge extends StatelessWidget {
   final BikeModel bike;
   BikeCardLarge({required this.bike});
@@ -17,188 +18,210 @@ class BikeCardLarge extends StatelessWidget {
 
     return Stack(
       children: [
-        Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.all(Radius.circular(24)),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.4),
-                blurRadius: 4,
-                offset: Offset(0, 5),
-              ),
-            ],
+        _buildBikeImage(),
+        _buildBikeImageOverlay(),
+        _buildBikeDetails(context),
+      ],
+    );
+  }
+
+  Positioned _buildBikeDetails(BuildContext context) {
+    return Positioned(
+      bottom: 0,
+      left: 0,
+      right: 0,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(left: 8, top: 8, right: 8),
+            child: _buildBikeDescription(context),
           ),
-          width: double.maxFinite,
-          height: double.maxFinite,
-          child: ClipRRect(
-            clipBehavior: Clip.antiAliasWithSaveLayer,
-            borderRadius: BorderRadius.circular(24),
-            child: (bike.imageUrl != null)
-                ? CachedNetworkImage(
-                    imageUrl: bike.imageUrl!,
-                    fit: BoxFit.cover,
-                    progressIndicatorBuilder:
-                        (context, url, downloadProgress) => Center(
-                      child: CircularProgressIndicator(
-                          value: downloadProgress.progress),
-                    ),
-                    errorWidget: (context, url, error) => Center(
-                      child: Icon(Icons.error),
-                    ),
-                  )
-                : Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      Icon(Icons.error),
-                      Text("Image not found"),
-                    ],
+          if (bike.components.isNotEmpty) _buildBikeComponents(),
+          SizedBox(height: 16),
+        ],
+      ),
+    );
+  }
+
+  /// Builds bike components section with indicators about the distance left
+  Column _buildBikeComponents() {
+    return Column(
+      children: [
+        SizedBox(
+          height: 8,
+        ),
+        ShaderMask(
+          shaderCallback: (Rect bounds) {
+            return LinearGradient(
+              begin: Alignment.centerLeft,
+              end: Alignment.centerRight,
+              colors: [
+                const Color.fromARGB(100, 0, 0, 0),
+                Colors.white,
+                Colors.white,
+                const Color.fromARGB(100, 0, 0, 0),
+              ],
+              stops: [0.0, 0.05, 0.95, 1.0],
+            ).createShader(bounds);
+          },
+          blendMode: BlendMode.dstIn,
+          child: SizedBox(
+            height: 64,
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  SizedBox(
+                    width: 8,
                   ),
-          ),
-        ),
-        Container(
-          clipBehavior: Clip.antiAliasWithSaveLayer,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(23),
-            gradient: LinearGradient(
-              colors: [const Color.fromARGB(212, 0, 0, 0), Colors.transparent],
-              stops: [0.1, 0.4],
-              begin: Alignment.bottomCenter,
-              end: Alignment.topCenter,
-            ),
-          ),
-        ),
-        Positioned(
-          bottom: 0,
-          left: 0,
-          right: 0,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Padding(
-                padding: const EdgeInsets.only(left: 8, top: 8, right: 8),
-                child: Row(
-                  // mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Flexible(
-                      flex: 2,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            "${bike.brand} ${bike.model}",
-                            style: TextStyle(
-                              fontSize: 24.0,
-                              fontWeight: FontWeight.w600,
-                              color: Colors.white,
-                            ),
-                          ),
-                          Row(
-                            children: [
-                              SvgPicture.asset(
-                                height: 20,
-                                'assets/icons/distance.svg',
-                                colorFilter: ColorFilter.mode(
-                                    const Color.fromARGB(255, 209, 209, 209),
-                                    BlendMode.srcIn),
-                              ),
-                              SizedBox(
-                                width: 4,
-                              ),
-                              Text(
-                                "${bike.mileage}km",
-                                style: TextStyle(
-                                    fontSize: 20.0,
-                                    fontWeight: FontWeight.w500,
-                                    color: const Color.fromARGB(
-                                        255, 209, 209, 209)),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-                    Spacer(),
-                    TextButton(
-                      onPressed: () => context.go('/profile/bike/${bike.id}'),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color.fromARGB(125, 0, 0, 0),
-                      ),
-                      child: Icon(
-                        Icons.chevron_right,
-                        color: Colors.white,
-                      ),
-                    )
-                  ],
-                ),
+                  Row(
+                    children: bike.components
+                        .map((component) => Row(
+                              children: [
+                                SizedBox(
+                                  width: 8,
+                                ),
+                                MaintenanceIconButton(
+                                  component: component,
+                                  bikeMileage: bike.mileage,
+                                ),
+                                SizedBox(
+                                  width: 8,
+                                ),
+                              ],
+                            ))
+                        .toList(),
+                  ),
+                  SizedBox(
+                    width: 8,
+                  ),
+                ],
               ),
-              if (bike.components.isNotEmpty)
-                Column(
-                  children: [
-                    SizedBox(
-                      height: 8,
-                    ),
-                    ShaderMask(
-                      shaderCallback: (Rect bounds) {
-                        return LinearGradient(
-                          begin: Alignment.centerLeft,
-                          end: Alignment.centerRight,
-                          colors: [
-                            const Color.fromARGB(100, 0, 0, 0),
-                            Colors.white,
-                            Colors.white,
-                            const Color.fromARGB(100, 0, 0, 0),
-                          ],
-                          stops: [0.0, 0.05, 0.95, 1.0],
-                        ).createShader(bounds);
-                      },
-                      blendMode: BlendMode.dstIn,
-                      child: SizedBox(
-                        height: 64,
-                        child: SingleChildScrollView(
-                          scrollDirection: Axis.horizontal,
-                          child: Row(
-                            children: [
-                              SizedBox(
-                                width: 8,
-                              ),
-                              Row(
-                                children: bike.components
-                                    .map((component) => Row(
-                                          children: [
-                                            SizedBox(
-                                              width: 8,
-                                            ),
-                                            MaintenanceIconButton(
-                                              component: component,
-                                              bikeMileage: bike.mileage,
-                                            ),
-                                            SizedBox(
-                                              width: 8,
-                                            ),
-                                          ],
-                                        ))
-                                    .toList(),
-                              ),
-                              SizedBox(
-                                width: 8,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              SizedBox(height: 16),
-            ],
+            ),
           ),
         ),
       ],
     );
   }
+
+  /// Builds the description of the biek including name and distance
+  Row _buildBikeDescription(BuildContext context) {
+    return Row(
+      children: [
+        Flexible(
+          flex: 2,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                "${bike.brand} ${bike.model}",
+                style: TextStyle(
+                  fontSize: 24.0,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.white,
+                ),
+              ),
+              Row(
+                children: [
+                  SvgPicture.asset(
+                    height: 20,
+                    'assets/icons/distance.svg',
+                    colorFilter: ColorFilter.mode(
+                        const Color.fromARGB(255, 209, 209, 209),
+                        BlendMode.srcIn),
+                  ),
+                  SizedBox(
+                    width: 4,
+                  ),
+                  Text(
+                    "${bike.mileage}km",
+                    style: TextStyle(
+                        fontSize: 20.0,
+                        fontWeight: FontWeight.w500,
+                        color: const Color.fromARGB(255, 209, 209, 209)),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+        Spacer(),
+        TextButton(
+          onPressed: () => context.go('/profile/bike/${bike.id}'),
+          style: ElevatedButton.styleFrom(
+            backgroundColor: const Color.fromARGB(125, 0, 0, 0),
+          ),
+          child: Icon(
+            Icons.chevron_right,
+            color: Colors.white,
+          ),
+        )
+      ],
+    );
+  }
+
+  /// Builds an overlay for the bike image, making it darker at the bottom
+  Container _buildBikeImageOverlay() {
+    return Container(
+      clipBehavior: Clip.antiAliasWithSaveLayer,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(23),
+        gradient: LinearGradient(
+          colors: [const Color.fromARGB(212, 0, 0, 0), Colors.transparent],
+          stops: [0.1, 0.4],
+          begin: Alignment.bottomCenter,
+          end: Alignment.topCenter,
+        ),
+      ),
+    );
+  }
+
+  /// Builds the bike image
+  Container _buildBikeImage() {
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.all(Radius.circular(24)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.4),
+            blurRadius: 4,
+            offset: Offset(0, 5),
+          ),
+        ],
+      ),
+      width: double.maxFinite,
+      height: double.maxFinite,
+      child: ClipRRect(
+        clipBehavior: Clip.antiAliasWithSaveLayer,
+        borderRadius: BorderRadius.circular(24),
+        child: (bike.imageUrl != null)
+            ? CachedNetworkImage(
+                imageUrl: bike.imageUrl!,
+                fit: BoxFit.cover,
+                progressIndicatorBuilder: (context, url, downloadProgress) =>
+                    Center(
+                  child: CircularProgressIndicator(
+                      value: downloadProgress.progress),
+                ),
+                errorWidget: (context, url, error) => Center(
+                  child: Icon(Icons.error),
+                ),
+              )
+            : Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Icon(Icons.error),
+                  Text("Image not found"),
+                ],
+              ),
+      ),
+    );
+  }
 }
 
+/// A widget for dispalying a component along with its wear
 class MaintenanceIconButton extends StatelessWidget {
   const MaintenanceIconButton(
       {super.key, required this.component, required this.bikeMileage});
@@ -247,9 +270,7 @@ class MaintenanceIconButton extends StatelessWidget {
               ),
               iconSize: 42,
               style: IconButton.styleFrom(
-                // backgroundColor: Theme.of(context).colorScheme.surfaceContainer,
                 padding: const EdgeInsets.all(8),
-                // disabledBackgroundColor: Theme.of(context).colorScheme.surfaceContainer,
                 disabledBackgroundColor: Colors.transparent,
               ),
             ),

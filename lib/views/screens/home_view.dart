@@ -6,6 +6,8 @@ import 'package:gearguard/view_models/home_viewmodel.dart';
 import 'package:gearguard/views/widgets/bike_card_carousel.dart';
 import 'package:provider/provider.dart';
 
+/// A view for displaying the users bike in a carousel,
+/// Also displays a welcome message
 class HomeView extends StatelessWidget {
   const HomeView({super.key});
 
@@ -19,7 +21,7 @@ class HomeView extends StatelessWidget {
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _buildHeader(context),
+                  _buildHomeContent(context),
                   viewmodel.bikes.isNotEmpty
                       ? BikeCardCarousel()
                       : _buildNoBikeMessage(context)
@@ -32,6 +34,7 @@ class HomeView extends StatelessWidget {
     );
   }
 
+  /// Message indicating that the user has no bikes added to their profile
   Widget _buildNoBikeMessage(BuildContext context) {
     return Center(
       child: Column(
@@ -64,7 +67,7 @@ class HomeView extends StatelessWidget {
             child: ElevatedButton.icon(
               onPressed: () => context.go('/profile'),
               label: Text(AppLocalizations.of(context)!.go_to_profile),
-              icon:Icon(Icons.arrow_back),
+              icon: Icon(Icons.arrow_back),
             ),
           )
         ],
@@ -72,7 +75,8 @@ class HomeView extends StatelessWidget {
     );
   }
 
-  Widget _buildHeader(BuildContext context) {
+  /// Builds the main content of the Home view
+  Widget _buildHomeContent(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(left: 2, top: 32, right: 16, bottom: 8),
       child: Row(
@@ -86,6 +90,7 @@ class HomeView extends StatelessWidget {
     );
   }
 
+  /// Builds the GearGuard logo
   Widget _buildLogo(BuildContext context) {
     return SvgPicture.asset(
       height: 56,
@@ -97,15 +102,16 @@ class HomeView extends StatelessWidget {
     );
   }
 
+  /// Builds the greeting message
   Widget _buildGreeting(BuildContext context) {
     return Consumer<HomeViewmodel>(
       builder: (context, homeViewModel, child) {
         final user = homeViewModel.user;
-        if (user == null) return Text("ERROR");
+        if (user == null) return Text("•••");
 
         String? userFirstName = user.displayName?.split(" ")[0];
         return Text(
-          _getGreetingText(context, userFirstName),
+          "${_greeting(context)},\n$userFirstName!",
           style: TextStyle(
             fontSize: 24,
             color: Theme.of(context).colorScheme.onSurface,
@@ -116,11 +122,7 @@ class HomeView extends StatelessWidget {
     );
   }
 
-  String _getGreetingText(BuildContext context, String? userFirstName) {
-    if (userFirstName == null || userFirstName.isEmpty) return "Hello!";
-    return "${_greeting(context)},\n$userFirstName!";
-  }
-
+  /// Returns the appropriate Localized greeting prefix based on time of day
   String _greeting(BuildContext context) {
     var hour = DateTime.now().hour;
     if (hour < 12) {

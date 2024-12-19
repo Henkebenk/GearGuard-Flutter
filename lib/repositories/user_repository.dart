@@ -6,20 +6,15 @@ class UserRepository {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
   Future<UserModel?> getUser(String userId) async {
-    try {
-      final snapshot = await _firestore.collection('users').doc(userId).get();
+    final snapshot = await _firestore.collection('users').doc(userId).get();
 
-      if (!snapshot.exists || snapshot.data() == null) {
-        return null;
-      }
-
-      final data = snapshot.data()!;
-      data['uid'] = userId;
-      return UserModel.fromMap(data);
-    } catch (e) {
-      print('Error getting user: $e');
+    if (!snapshot.exists || snapshot.data() == null) {
       return null;
     }
+
+    final data = snapshot.data()!;
+    data['uid'] = userId;
+    return UserModel.fromMap(data);
   }
 
   Future<ForumUserDetail> getForumUserDetails(String userId) async {

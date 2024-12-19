@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+/// A widget to display a difficulty level based on a int value 0-5
 class DifficultyIndicator extends StatelessWidget {
   const DifficultyIndicator({
     super.key,

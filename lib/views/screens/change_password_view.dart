@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
 
+/// A view that allows users to change their account password.
 class ChangePasswordView extends StatelessWidget {
   const ChangePasswordView({super.key});
 
@@ -21,6 +22,7 @@ class ChangePasswordView extends StatelessWidget {
     );
   }
 
+  /// Builds the app bar with title and back button
   AppBar _buildAppBar(BuildContext context) {
     return AppBar(
       title: Text(AppLocalizations.of(context)!.password_change),
@@ -31,6 +33,7 @@ class ChangePasswordView extends StatelessWidget {
     );
   }
 
+  /// Builds the main content structure of the Change Password view
   Widget _buildChangePasswordContent() {
     return Consumer<ChangePasswordViewmodel>(
       builder: (context, viewmodel, _) {
@@ -41,6 +44,7 @@ class ChangePasswordView extends StatelessWidget {
     );
   }
 
+  /// Builds the form containing all password input fields
   Widget _buildChangePasswordForm(
       ChangePasswordViewmodel viewmodel, BuildContext context) {
     return Form(
@@ -59,6 +63,7 @@ class ChangePasswordView extends StatelessWidget {
     );
   }
 
+  /// Builds the input field for current password
   Widget _buildCurrentPasswordField(
       BuildContext context, ChangePasswordViewmodel viewmodel) {
     return TextFormField(
@@ -74,6 +79,7 @@ class ChangePasswordView extends StatelessWidget {
     );
   }
 
+  /// Builds the input field for new password
   Widget _buildNewPasswordField(
       BuildContext context, ChangePasswordViewmodel viewmodel) {
     return TextFormField(
@@ -89,6 +95,7 @@ class ChangePasswordView extends StatelessWidget {
     );
   }
 
+  /// Builds the input field for password confirmation
   Widget _buildNewPasswordConfirmField(
       BuildContext context, ChangePasswordViewmodel viewmodel) {
     return TextFormField(
@@ -103,6 +110,7 @@ class ChangePasswordView extends StatelessWidget {
     );
   }
 
+  /// Builds the save button for submitting the password change
   Widget _buildChangePasswordButton(
       BuildContext context, ChangePasswordViewmodel viewmodel) {
     return ElevatedButton(
@@ -117,6 +125,7 @@ class ChangePasswordView extends StatelessWidget {
     );
   }
 
+  /// Handles the submission of the password change
   Future<void> _handleChangePassword(
       BuildContext context, ChangePasswordViewmodel viewmodel) async {
     if (viewmodel.formKey.currentState!.validate()) {

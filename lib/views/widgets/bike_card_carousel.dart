@@ -4,6 +4,7 @@ import 'package:gearguard/view_models/home_viewmodel.dart';
 import 'package:gearguard/views/widgets/bike_card_large.dart';
 import 'package:provider/provider.dart';
 
+/// A widget for displaying bike cards in a carousel
 class BikeCardCarousel extends StatefulWidget {
   const BikeCardCarousel({super.key});
 
@@ -60,6 +61,7 @@ class _BikeCardCarouselState extends State<BikeCardCarousel> {
     );
   }
 
+  /// bottom card indicators
   Widget indicatorCircle(int p) {
     return Container(
       height: 8,

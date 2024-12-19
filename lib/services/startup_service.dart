@@ -5,11 +5,14 @@ import 'package:gearguard/repositories/user_repository.dart';
 import 'package:gearguard/services/strava_service.dart';
 import 'package:gearguard/utils/round_down_kilometers.dart';
 
+/// Responsible for syncing bike data for strava users on startup
 class StartupService {
+  // Services and repositories
   final StravaService _stravaService;
   final UserRepository _userRepository;
   final BikeRepository _bikeRepository;
 
+  // Constructor
   StartupService({
     required StravaService stravaService,
     required UserRepository userRepository,
@@ -25,13 +28,10 @@ class StartupService {
     }
   }
 
+  // Strava functionality
   Future<void> fetchStravaBikes(UserModel user) async {
     await _stravaService.connectToStrava();
     await _syncStravaBikes(user.uid);
-  }
-
-  Future<void> handleUserSignOut() async {
-    //TODO: MAYBE ADD CELANUP
   }
 
   Future<void> _syncStravaBikes(String userId) async {
@@ -46,8 +46,6 @@ class StartupService {
           .firstOrNull;
 
       if (existingBike != null) {
-        print("FOUND STRAVA BIKE");
-
         BikeModel updatedBike = BikeModel(
             id: existingBike.id,
             userId: existingBike.userId,

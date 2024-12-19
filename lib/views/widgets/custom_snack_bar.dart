@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+/// A widget for displaying a custom styled snackbar message
 class CustomSnackBar {
   static void show({
     required BuildContext context,

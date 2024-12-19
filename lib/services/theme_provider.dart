@@ -3,17 +3,25 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+/// Provides user-selected theme throughout the app
 class ThemeProvider extends ChangeNotifier {
+  // State
   static const String _key = "is_dark_mode";
   bool _isDarkMode;
   SharedPreferences? _prefs;
 
+  // Getters
+  bool get isDarkMode => _isDarkMode;
+  ThemeMode get themeMode => _isDarkMode ? ThemeMode.dark : ThemeMode.light;
+
+  // Constructor
   ThemeProvider()
       : _isDarkMode =
             PlatformDispatcher.instance.platformBrightness == Brightness.dark {
     _initPrefs();
   }
 
+  // Manage user preferences
   Future<void> _initPrefs() async {
     _prefs = await SharedPreferences.getInstance();
     _loadFromPrefs();
@@ -28,16 +36,13 @@ class ThemeProvider extends ChangeNotifier {
     await _prefs?.setBool(_key, _isDarkMode);
   }
 
-  bool get isDarkMode => _isDarkMode;
-
-  ThemeMode get themeMode => _isDarkMode ? ThemeMode.dark : ThemeMode.light;
-
   void toggleTheme() {
     _isDarkMode = !_isDarkMode;
     _saveToPrefs();
     notifyListeners();
   }
 
+  // Theme data
   ThemeData get lightTheme {
     return ThemeData(
       textTheme: GoogleFonts.varelaRoundTextTheme(

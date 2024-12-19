@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+/// A widget to display a styled alert popup
 class CustomAlertDialog extends StatelessWidget {
   final String alertTitle;
   final String alertDescription;

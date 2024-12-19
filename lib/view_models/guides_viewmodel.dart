@@ -3,21 +3,33 @@ import 'package:gearguard/models/guide_category_model.dart';
 import 'package:gearguard/models/guide_model.dart';
 import 'package:gearguard/repositories/guide_repository.dart';
 
+/// Viewmodel for managing the presentation of available guides
 class GuidesViewmodel extends ChangeNotifier {
+  // Services and repositories
   final GuideRepository guideRepository;
-  GuideCategoryModel? _category = GuideCategoryModel.all;
 
+  // State
+  GuideCategoryModel? _category = GuideCategoryModel.all;
   List<GuideModel> _guides = [];
   bool _isLoading = false;
 
+  // Getters
   List<GuideModel> get guides => _guides;
   bool get isLoading => _isLoading;
   GuideCategoryModel? get currentCategory => _category;
 
+  // Constructor
   GuidesViewmodel({required this.guideRepository}) {
     fetchGuides();
   }
 
+  // Setters
+  void setCategory(GuideCategoryModel value) {
+    _category = value;
+    fetchGuides();
+  }
+
+  // Fetches guides based on selected category
   Future<void> fetchGuides() async {
     _isLoading = true;
     notifyListeners();
@@ -35,10 +47,5 @@ class GuidesViewmodel extends ChangeNotifier {
         notifyListeners();
       });
     }
-  }
-
-  void setCategory(GuideCategoryModel value) {
-    _category = value;
-    fetchGuides();
   }
 }

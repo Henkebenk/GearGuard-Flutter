@@ -58,16 +58,6 @@ class UserModel {
     };
   }
 
-  bool get isStravaTokenExpired {
-    if (stravaTokenExpiration == null) return true;
-    return DateTime.now()
-        .isAfter(stravaTokenExpiration!.subtract(Duration(minutes: 5)));
-  }
-
-  bool get isStravaConnected {
-    return stravaAccessToken != null && stravaAthleteId != null;
-  }
-
   UserModel copyWith({
     String? stravaAccessToken,
     String? stravaRefreshToken,
@@ -85,5 +75,15 @@ class UserModel {
           stravaTokenExpiration ?? this.stravaTokenExpiration,
       stravaAthleteId: stravaAthleteId ?? this.stravaAthleteId,
     );
+  }
+
+  bool get isStravaTokenExpired {
+    if (stravaTokenExpiration == null) return true;
+    return DateTime.now()
+        .isAfter(stravaTokenExpiration!.subtract(Duration(minutes: 5)));
+  }
+
+  bool get isStravaConnected {
+    return stravaAccessToken != null && stravaAthleteId != null;
   }
 }

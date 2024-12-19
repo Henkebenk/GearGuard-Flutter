@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
 
+/// A view that allows users to request a password reset.
 class ForgotPasswordView extends StatelessWidget {
   const ForgotPasswordView({super.key});
 
@@ -21,6 +22,7 @@ class ForgotPasswordView extends StatelessWidget {
     );
   }
 
+  /// Builds the main content structure of the Forgot Password view
   Widget _buildForgotPasswordContent() {
     return Consumer<ForgotPasswordViewmodel>(
       builder: (context, viewmodel, _) {
@@ -31,6 +33,7 @@ class ForgotPasswordView extends StatelessWidget {
     );
   }
 
+  /// Builds the form containing the email input field
   Form _buildPasswordResetForm(
       ForgotPasswordViewmodel viewmodel, BuildContext context) {
     return Form(
@@ -47,6 +50,7 @@ class ForgotPasswordView extends StatelessWidget {
     );
   }
 
+  /// Builds the submit button for requesting password reset
   ElevatedButton _buildForgotPasswordButton(
       ForgotPasswordViewmodel viewmodel, BuildContext context) {
     return ElevatedButton(
@@ -61,6 +65,7 @@ class ForgotPasswordView extends StatelessWidget {
     );
   }
 
+  /// Handles the submission of the password reset request
   Future<void> _handleSubmitEmail(
       BuildContext context, ForgotPasswordViewmodel viewmodel) async {
     if (viewmodel.formKey.currentState!.validate()) {
@@ -87,6 +92,7 @@ class ForgotPasswordView extends StatelessWidget {
     }
   }
 
+  /// Builds the input field for email address
   TextFormField _buildEmailField(
       BuildContext context, ForgotPasswordViewmodel viewmodel) {
     return TextFormField(
@@ -101,6 +107,7 @@ class ForgotPasswordView extends StatelessWidget {
     );
   }
 
+  /// Builds the app bar with title and back button
   AppBar _buildAppBar(BuildContext context) {
     return AppBar(
       title: Text(AppLocalizations.of(context)!.password_reset),

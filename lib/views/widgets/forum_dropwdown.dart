@@ -4,6 +4,8 @@ import 'package:gearguard/utils/get_localized_string.dart';
 import 'package:gearguard/view_models/forum_viewmodel.dart';
 import 'package:provider/provider.dart';
 
+/// A widget that opens a dropdownmenu for selecting a forum category,
+/// Used to filter all posts
 class ForumDropwdown extends StatelessWidget {
   const ForumDropwdown({super.key});
 

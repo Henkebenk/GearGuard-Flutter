@@ -4,20 +4,27 @@ import 'package:gearguard/models/user_model.dart';
 import 'package:gearguard/repositories/bike_repository.dart';
 import 'package:gearguard/services/auth_service.dart';
 
+/// Viewmodel for exposing user related details to home page
 class HomeViewmodel extends ChangeNotifier {
+  // Services and repositories
   final AuthService authService;
   final BikeRepository bikeRepository;
+
+  // State
   List<BikeModel> _bikes = [];
   UserModel? _user;
 
+  // Getters
   List<BikeModel> get bikes => _bikes;
   UserModel? get user => _user;
 
+  // Constructor
   HomeViewmodel({required this.authService, required this.bikeRepository}) {
     authService.addListener(_onAuthStateChanged);
     _onAuthStateChanged();
   }
 
+  // Listeners and Initialization
   void _onAuthStateChanged() {
     _user = authService.currentUser;
     if (user != null) {
@@ -37,7 +44,6 @@ class HomeViewmodel extends ChangeNotifier {
         notifyListeners();
       });
     }
-
     notifyListeners();
   }
 }
