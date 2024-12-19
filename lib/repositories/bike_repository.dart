@@ -122,7 +122,7 @@ class BikeRepository {
 
   // Deletes an existing bike along with its image
   Future<void> deleteBike(String userId, String bikeId) async {
-    final imageRef = _storage.ref().child('user_images/$userId/$bikeId');
+    final imageRef = _storage.ref().child('user_images/$userId/bikes/$bikeId');
     await imageRef.delete();
 
     await _firestore

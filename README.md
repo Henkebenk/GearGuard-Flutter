@@ -1,4 +1,4 @@
-![alt text](https://i.imgur.com/1RLb2Kt.png "GearGuard") 
+![alt text](https://i.imgur.com/bGKrcYN.png "GearGuard") 
 ## Description
 GearGuard is an app designed to help cyclists manage their bikes and stay ahead of maintenance tasks. The core functionality revolves around keeping track of bike components, scheduling maintenance and offering step-by-step guidance for DIY repairs. Users can register their bikes, receive notifications for regular upkeep, and follow step-by-step maintenance guides to ensure their bikes remain in good condition.
 

@@ -217,13 +217,29 @@ class SignInView extends StatelessWidget {
   }
 
   /// Builds the GearGuard banner logo
-  SvgPicture _buildBannerLogo(BuildContext context) {
-    return SvgPicture.asset(
-      'assets/icons/gearguard_full.svg',
-      colorFilter: ColorFilter.mode(
-        Theme.of(context).colorScheme.secondary,
-        BlendMode.srcIn,
-      ),
+  Widget _buildBannerLogo(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        SvgPicture.asset(
+          width: 64,
+          'assets/icons/gearguard_chain.svg',
+          colorFilter: ColorFilter.mode(
+            Theme.of(context).colorScheme.secondary,
+            BlendMode.srcIn,
+          ),
+        ),
+        SizedBox(
+          width: 8,
+        ),
+        Text(
+          "GearGuard",
+          style: TextStyle(
+            color: Theme.of(context).colorScheme.secondary,
+            fontSize: 36,
+          ),
+        )
+      ],
     );
   }
 

@@ -92,12 +92,15 @@ class HomeView extends StatelessWidget {
 
   /// Builds the GearGuard logo
   Widget _buildLogo(BuildContext context) {
-    return SvgPicture.asset(
-      height: 56,
-      'assets/icons/gearguard_chain.svg',
-      colorFilter: ColorFilter.mode(
-        Theme.of(context).colorScheme.secondary,
-        BlendMode.srcIn,
+    return Padding(
+      padding: const EdgeInsets.only(left: 16, right: 8),
+      child: SvgPicture.asset(
+        height: 56,
+        'assets/icons/gearguard_chain.svg',
+        colorFilter: ColorFilter.mode(
+          Theme.of(context).colorScheme.secondary,
+          BlendMode.srcIn,
+        ),
       ),
     );
   }
