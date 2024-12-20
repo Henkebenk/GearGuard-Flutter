@@ -186,33 +186,35 @@ class GuidesView extends StatelessWidget {
 
   /// Placeholder to display when no guides exist in the selected category
   Widget _buildNoGuideMessage(BuildContext context, String categoryName) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.only(left: 8, right: 8),
-        child: Column(
-          children: [
-            SizedBox(
-              height: 64,
-            ),
-            SvgPicture.asset(
-              height: 56,
-              'assets/icons/guide.svg',
-              colorFilter: ColorFilter.mode(
-                Theme.of(context).colorScheme.secondary,
-                BlendMode.srcIn,
+    return SingleChildScrollView(
+      child: Center(
+        child: Padding(
+          padding: const EdgeInsets.only(left: 8, right: 8),
+          child: Column(
+            children: [
+              SizedBox(
+                height: 64,
               ),
-            ),
-            SizedBox(
-              height: 32,
-            ),
-            Text(
-              "${AppLocalizations.of(context)!.guides_not_found} ${getLocalizedString(categoryName, context)}",
-              style: TextStyle(
-                fontSize: 24,
+              SvgPicture.asset(
+                height: 56,
+                'assets/icons/guide.svg',
+                colorFilter: ColorFilter.mode(
+                  Theme.of(context).colorScheme.secondary,
+                  BlendMode.srcIn,
+                ),
               ),
-              textAlign: TextAlign.center,
-            ),
-          ],
+              SizedBox(
+                height: 32,
+              ),
+              Text(
+                "${AppLocalizations.of(context)!.guides_not_found} ${getLocalizedString(categoryName, context)}",
+                style: TextStyle(
+                  fontSize: 24,
+                ),
+                textAlign: TextAlign.center,
+              ),
+            ],
+          ),
         ),
       ),
     );

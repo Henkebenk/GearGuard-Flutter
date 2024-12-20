@@ -17,6 +17,7 @@ class ForumViewmodel extends ChangeNotifier {
   ForumCategoryModel? _category = ForumCategoryModel.all;
   List<ForumPostModel> _posts = [];
   bool _isLoading = false;
+  String _searchTerm = '';
 
   // Cache for user details to avoid multiple API calls
   final Map<String, ForumUserDetailModel?> _userDetailsCache = {};
@@ -25,6 +26,7 @@ class ForumViewmodel extends ChangeNotifier {
   List<ForumPostModel> get posts => _posts;
   bool get isLoading => _isLoading;
   ForumCategoryModel? get currentCategory => _category;
+  String get searchTerm => _searchTerm;
 
   // Constructor
   ForumViewmodel({
@@ -41,27 +43,51 @@ class ForumViewmodel extends ChangeNotifier {
     fetchPosts();
   }
 
+  void setSearchTerm(String value) {
+    _searchTerm = value;
+    fetchPosts();
+  }
+
   // Utility methods
   Future<void> fetchPosts() async {
     _isLoading = true;
     notifyListeners();
 
     if (_category == ForumCategoryModel.all) {
-      forumRepository.getPosts().listen((posts) async {
-        _posts = posts;
-        _isLoading = false;
-
-        await _fetchUserDetailsForPosts(posts);
-        notifyListeners();
-      });
+      if (_searchTerm.isEmpty) {
+        forumRepository.getPosts().listen((posts) async {
+          _posts = posts;
+          _isLoading = false;
+          await _fetchUserDetailsForPosts(posts);
+          notifyListeners();
+        });
+      } else {
+        forumRepository.searchPosts(_searchTerm).listen((posts) async {
+          _posts = posts;
+          _isLoading = false;
+          await _fetchUserDetailsForPosts(posts);
+          notifyListeners();
+        });
+      }
     } else {
-      forumRepository.getPostsByCategory(_category!.name).listen((posts) async {
-        _posts = posts;
-        _isLoading = false;
-
-        await _fetchUserDetailsForPosts(posts);
-        notifyListeners();
-      });
+      if (_searchTerm.isEmpty) {
+        forumRepository
+            .getPostsByCategory(_category!.name)
+            .listen((posts) async {
+          _posts = posts;
+          _isLoading = false;
+          await _fetchUserDetailsForPosts(posts);
+          notifyListeners();
+        });
+      } else {
+        forumRepository.searchPosts(_searchTerm).listen((posts) async {
+          // Filter category locally
+          _posts = posts.where((post) => post.category == _category).toList();
+          _isLoading = false;
+          await _fetchUserDetailsForPosts(posts);
+          notifyListeners();
+        });
+      }
     }
   }
 

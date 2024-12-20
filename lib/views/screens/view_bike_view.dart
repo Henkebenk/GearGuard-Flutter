@@ -338,25 +338,32 @@ class ViewBikeView extends StatelessWidget {
     );
   }
 
-  /// Builds the grid of components
-  GridView _buildComponentGrid(BikeModel currentBike) {
-    return GridView.builder(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 3,
-        // childAspectRatio: 5 / 4,
-        crossAxisSpacing: 8,
-        mainAxisSpacing: 8,
-      ),
-      itemCount: currentBike.components.length + 1,
-      itemBuilder: (context, index) {
-        if (index != currentBike.components.length) {
-          return _buildSmallComponentCard(
-              context, currentBike.components[index], currentBike.mileage);
-        } else {
-          return _buildSmallAddComponentCard(context);
-        }
+  /// Builds the grid of components,
+  /// Uses Layout builder to increase crossaxis count on larger screens
+  Widget _buildComponentGrid(BikeModel currentBike) {
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints constraints) {
+        int crossAxisCount = constraints.maxWidth ~/ 200;
+        crossAxisCount = crossAxisCount.clamp(3, 6);
+
+        return GridView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: crossAxisCount,
+            crossAxisSpacing: 8,
+            mainAxisSpacing: 8,
+          ),
+          itemCount: currentBike.components.length + 1,
+          itemBuilder: (context, index) {
+            if (index != currentBike.components.length) {
+              return _buildSmallComponentCard(
+                  context, currentBike.components[index], currentBike.mileage);
+            } else {
+              return _buildSmallAddComponentCard(context);
+            }
+          },
+        );
       },
     );
   }

@@ -35,6 +35,26 @@ class ForumRepository {
             .toList());
   }
 
+  // Returns a stream of forum posts filtered by keyword
+  Stream<List<ForumPostModel>> searchPosts(String searchTerm) {
+    if (searchTerm.isEmpty) {
+      return getPosts();
+    }
+
+    searchTerm = searchTerm.toLowerCase();
+
+    return _firestore
+        .collection('forumPosts')
+        .orderBy('createdAt', descending: true)
+        .snapshots()
+        .map((snapshot) => snapshot.docs
+            .map((doc) => ForumPostModel.fromMap(doc.data(), doc.id))
+            .where((post) =>
+                post.title.toLowerCase().contains(searchTerm) ||
+                post.content.toLowerCase().contains(searchTerm))
+            .toList());
+  }
+
   // Returns a stream of a specific forum post by its ID
   Stream<ForumPostModel> getPostById(String postId) {
     return _firestore

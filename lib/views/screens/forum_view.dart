@@ -55,11 +55,36 @@ class ForumView extends StatelessWidget {
   Padding _buildForumContent(ForumViewmodel viewmodel, BuildContext context) {
     return Padding(
         padding: const EdgeInsets.only(left: 8, right: 8),
-        child: viewmodel.isLoading
-            ? const Center(child: CircularProgressIndicator())
-            : viewmodel.posts.isEmpty
-                ? _buildNoPostsMessage(context, viewmodel.currentCategory?.name)
-                : _buildPostsSection(viewmodel));
+        child: Column(
+          children: [
+            _buildSearchField(context, viewmodel),
+            Expanded(
+              child: viewmodel.isLoading
+                  ? const Center(child: CircularProgressIndicator())
+                  : viewmodel.posts.isEmpty
+                      ? _buildNoPostsMessage(
+                          context, viewmodel.currentCategory?.name, viewmodel)
+                      : _buildPostsSection(viewmodel),
+            ),
+          ],
+        ));
+  }
+
+  /// Builds a field for searching posts by a keyword
+  Padding _buildSearchField(BuildContext context, ForumViewmodel viewmodel) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8.0),
+      child: TextField(
+        decoration: InputDecoration(
+          hintText: AppLocalizations.of(context)!.search,
+          prefixIcon: Icon(Icons.search),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(24.0),
+          ),
+        ),
+        onChanged: viewmodel.setSearchTerm,
+      ),
+    );
   }
 
   /// Builds the list of posts
@@ -241,45 +266,59 @@ class ForumView extends StatelessWidget {
   }
 
   // Builds placeholder for when no posts exists for the selected category
-  Widget _buildNoPostsMessage(BuildContext context, String? category) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.only(left: 8, right: 8),
-        child: Column(
-          children: [
-            SizedBox(
-              height: 64,
-            ),
-            SvgPicture.asset(
-              height: 56,
-              'assets/icons/no_posts.svg',
-              colorFilter: ColorFilter.mode(
-                Theme.of(context).colorScheme.secondary,
-                BlendMode.srcIn,
+  Widget _buildNoPostsMessage(
+      BuildContext context, String? category, ForumViewmodel viewmodel) {
+    return SingleChildScrollView(
+      child: Center(
+        child: Padding(
+          padding: const EdgeInsets.only(left: 8, right: 8),
+          child: Column(
+            children: [
+              SizedBox(
+                height: 64,
               ),
-            ),
-            SizedBox(
-              height: 32,
-            ),
-            Text(
-              "${AppLocalizations.of(context)!.posts_not_found} ${getLocalizedString(category!, context)}",
-              style: TextStyle(
-                fontSize: 24,
+              SvgPicture.asset(
+                height: 56,
+                'assets/icons/no_posts.svg',
+                colorFilter: ColorFilter.mode(
+                  Theme.of(context).colorScheme.secondary,
+                  BlendMode.srcIn,
+                ),
               ),
-              textAlign: TextAlign.center,
-            ),
-            SizedBox(
-              height: 16,
-            ),
-            Directionality(
-              textDirection: TextDirection.rtl,
-              child: ElevatedButton.icon(
-                onPressed: () => context.go('/forum/create'),
-                label: Text(AppLocalizations.of(context)!.first_to_post),
-                icon: Icon(Icons.edit),
+              SizedBox(
+                height: 32,
               ),
-            )
-          ],
+              (viewmodel.searchTerm.isEmpty)
+                  ? Text(
+                      AppLocalizations.of(context)!.posts_not_found(
+                          getLocalizedString(category!, context)),
+                      style: TextStyle(
+                        fontSize: 24,
+                      ),
+                      textAlign: TextAlign.center,
+                    )
+                  : Text(
+                      AppLocalizations.of(context)!.posts_not_found_searh(
+                          getLocalizedString(category!, context),
+                          viewmodel.searchTerm),
+                      style: TextStyle(
+                        fontSize: 24,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+              SizedBox(
+                height: 16,
+              ),
+              Directionality(
+                textDirection: TextDirection.rtl,
+                child: ElevatedButton.icon(
+                  onPressed: () => context.go('/forum/create'),
+                  label: Text(AppLocalizations.of(context)!.first_to_post),
+                  icon: Icon(Icons.edit),
+                ),
+              )
+            ],
+          ),
         ),
       ),
     );

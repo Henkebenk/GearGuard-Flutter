@@ -78,7 +78,8 @@
     "time_days_ago": "{days} days ago",
     "time_months_ago": "{months} mo. ago",
     "time_years_ago": "{years} yr. ago",
-    "posts_not_found": "No posts found in",
+    "posts_not_found": "No posts found in {category}",
+    "posts_not_found_searh": "No posts found in {category} with the searchterm \"{searchterm}\"",
     "first_to_post": "Write post",
     "forum_category_all": "All",
     "forum_category_general": "General",
@@ -89,6 +90,7 @@
     "forum_category_upgrades": "Upgrades",
     "forum_category_support": "Support",
     "forum_category_other": "Other",
+    "search": "Search posts...",
 
     "create_post": "Create Post",
     "publish_post": "Publish post",

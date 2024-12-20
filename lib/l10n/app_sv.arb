@@ -78,7 +78,8 @@
     "time_days_ago": "{days} d",
     "time_months_ago": "{months} må",
     "time_years_ago": "{years} år",
-    "posts_not_found": "Inga inlägg hittades i",
+    "posts_not_found": "Inga inlägg hittades i {category}",
+    "posts_not_found_searh": "Inga inlägg hittades i {category} med söktermen \"{searchterm}\"",
     "first_to_post": "Skriv ett inlägg",
     "forum_category_all": "Allt",
     "forum_category_general": "Generellt",
@@ -89,6 +90,7 @@
     "forum_category_upgrades": "Uppgraderingar",
     "forum_category_support": "Hjälp",
     "forum_category_other": "Annat",
+    "search": "Sök inlägg...",
 
     "create_post": "Skapa inlägg",
     "body": "Innehåll",

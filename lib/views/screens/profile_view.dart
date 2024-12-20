@@ -221,23 +221,31 @@ class ProfileView extends StatelessWidget {
         final user = viewmodel.user;
         if (user == null) return Text("ERROR");
 
-        return GridView.builder(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 2,
-            childAspectRatio: 5 / 4,
-            crossAxisSpacing: 8,
-            mainAxisSpacing: 8,
-          ),
-          itemCount: viewmodel.bikes.length + 1,
-          itemBuilder: (context, index) {
-            if (index != viewmodel.bikes.length) {
-              var bike = viewmodel.bikes[index];
-              return _buildBikeCard(context, bike);
-            } else {
-              return _buildAddBikeCard(context);
-            }
+        // Layout Builder to incresa crossaxiscount on larger screens
+        return LayoutBuilder(
+          builder: (BuildContext context, BoxConstraints constraints) {
+            int crossAxisCount = constraints.maxWidth ~/ 300;
+            crossAxisCount = crossAxisCount.clamp(2, 4);
+
+            return GridView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: crossAxisCount,
+                childAspectRatio: 5 / 4,
+                crossAxisSpacing: 8,
+                mainAxisSpacing: 8,
+              ),
+              itemCount: viewmodel.bikes.length + 1,
+              itemBuilder: (context, index) {
+                if (index != viewmodel.bikes.length) {
+                  var bike = viewmodel.bikes[index];
+                  return _buildBikeCard(context, bike);
+                } else {
+                  return _buildAddBikeCard(context);
+                }
+              },
+            );
           },
         );
       },
