@@ -75,25 +75,33 @@ class GuidesView extends StatelessWidget {
   Builder _buildGuideDetails(GuideModel guide) {
     return Builder(
       builder: (context) => Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            "${guide.timeLength} min • ${getLocalizedString(guide.category.name, context)}",
-            style: TextStyle(
-              fontWeight: FontWeight.w600,
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-              fontSize: 12,
+          Flexible(
+            child: Text(
+              "${guide.timeLength} min • ${getLocalizedString(guide.category.name, context)}",
+              style: TextStyle(
+                fontWeight: FontWeight.w600,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+                fontSize: 12,
+              ),
             ),
           ),
-          Spacer(),
-          Text(
-            "${AppLocalizations.of(context)!.difficulty} ",
-            style: TextStyle(
-              fontWeight: FontWeight.w600,
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-              fontSize: 12,
-            ),
+          Row(
+            children: [
+              Text(
+                "${AppLocalizations.of(context)!.difficulty} ",
+                style: TextStyle(
+                  fontWeight: FontWeight.w600,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  fontSize: 12,
+                ),
+              ),
+              DifficultyIndicator(
+                  context: context, difficulty: guide.difficulty),
+            ],
           ),
-          DifficultyIndicator(context: context, difficulty: guide.difficulty),
         ],
       ),
     );
