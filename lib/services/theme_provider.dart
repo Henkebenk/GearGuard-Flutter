@@ -66,7 +66,10 @@ class ThemeProvider extends ChangeNotifier {
 
   ThemeData get darkTheme {
     return ThemeData(
-      textTheme: GoogleFonts.varelaRoundTextTheme(
+      // textTheme: GoogleFonts.varelaRoundTextTheme(
+      //   ThemeData.dark().textTheme,
+      // ),
+      textTheme: GoogleFonts.latoTextTheme(
         ThemeData.dark().textTheme,
       ),
       colorScheme: ColorScheme.fromSeed(

@@ -6,6 +6,7 @@ import 'package:gearguard/models/component_model.dart';
 import 'package:gearguard/models/maintenance_model.dart';
 import 'package:gearguard/view_models/profile_viewmodel.dart';
 import 'package:gearguard/views/widgets/bike_card_small.dart';
+import 'package:gearguard/views/widgets/maintenance_heatmap.dart';
 import 'package:gearguard/views/widgets/text_divider.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -78,6 +79,10 @@ class ProfileView extends StatelessWidget {
           text: AppLocalizations.of(context)!.maintenance_history,
           leftDiv: false,
         ),
+        SizedBox(
+          height: 8,
+        ),
+        MaintenanceHeatmap(maintenances: viewmodel.maintenances),
         SizedBox(
           height: 8,
         ),
@@ -306,12 +311,21 @@ class ProfileView extends StatelessWidget {
           width: 16,
         ),
         Flexible(
-          child: Text(
-            user.displayName ?? 'N/A',
-            style: TextStyle(
-              fontSize: 24,
-              fontWeight: FontWeight.w500,
-            ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                user.displayName ?? 'N/A',
+                style: TextStyle(
+                  fontSize: 24,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+              Text("Linköping, Sverige",
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.secondary,
+                  ))
+            ],
           ),
         ),
       ],
